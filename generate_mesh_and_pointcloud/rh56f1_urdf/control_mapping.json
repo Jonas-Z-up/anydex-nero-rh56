@@ -1,0 +1,20 @@
+{
+  "description": "Initial RH56F1 right-hand control-to-URDF mapping; zero alignment remains to be checked visually.",
+  "control_unit": "0.1 degree",
+  "joint_unit": "radian",
+  "feedback_tolerance": 5,
+  "channels": [
+    {"name": "little", "joint": "right_little_1_joint", "range": [900, 1740], "zero_control": 1740, "direction": -1, "joint_offset_rad": 0.0},
+    {"name": "ring", "joint": "right_ring_1_joint", "range": [900, 1740], "zero_control": 1740, "direction": -1, "joint_offset_rad": 0.0},
+    {"name": "middle", "joint": "right_middle_1_joint", "range": [900, 1740], "zero_control": 1740, "direction": -1, "joint_offset_rad": 0.0},
+    {"name": "index", "joint": "right_index_1_joint", "range": [900, 1740], "zero_control": 1740, "direction": -1, "joint_offset_rad": 0.0},
+    {"name": "thumb_bend", "joint": "right_thumb_2_joint", "range": [1100, 1350], "zero_control": 1350, "direction": -1, "joint_offset_rad": 0.0},
+    {"name": "thumb_rotation", "joint": "right_thumb_1_joint", "range": [600, 1800], "zero_control": 1800, "direction": -1, "joint_offset_rad": 0.0}
+  ],
+  "provenance": {
+    "control_ranges": "RH56F1_SDK/SDK/python/python/demo_serial.py: angleSet; user manual section 2.5.11; RH56F1角度资料.xlsx sheet 角度范围",
+    "coupling": "Read recursively from the supplied RH56F1_R.urdf mimic elements; constant-ratio model approximation, not the nonlinear Excel linkage curves.",
+    "zero_alignment": "Initial convention: four fingers at 174 degrees and thumb bend at 135 degrees are model bend zero; thumb rotation at 180 degrees is model rotation zero. These control endpoints are not proof of the CAD zero pose.",
+    "feedback_tolerance": "Allow up to 0.5 degree outside the target range only in explicit feedback mode; clamp to the nearest endpoint and report the adjustment. Motivated by observed open-hand feedback 174.2/174.4 degrees."
+  }
+}

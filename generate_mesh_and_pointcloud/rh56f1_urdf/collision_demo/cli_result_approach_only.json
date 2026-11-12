@@ -1,0 +1,228 @@
+{
+  "scene_points": 729,
+  "length_unit": "metre",
+  "parameters": {
+    "approach_distance_m": 0.04,
+    "path_step_m": 0.002,
+    "allowed_hit_voxels": 0
+  },
+  "accepted_input_indices": [],
+  "collision_input_indices": [
+    0
+  ],
+  "conversion_rejected": [],
+  "checked_candidates": [
+    {
+      "grasp_type": "Thumb_Index",
+      "hand_frame": "base_link",
+      "lookup_key": "index_1449",
+      "width_basis": "model_reference",
+      "candidate_width_m": 0.06,
+      "opening_margin_m": 0.0,
+      "requested_opening_m": 0.06,
+      "selected_opening_m": 0.06003116676547499,
+      "extra_opening_m": 3.116676547499503e-05,
+      "uses_minimum_opening": false,
+      "model_reference_width_m": 0.06003116676547499,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1449,
+        1350,
+        900
+      ],
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5078908123303499,
+        "right_index_2_joint": 0.5863599428353891,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "approach_offset_m": 0.0,
+      "T_scene_grasp": [
+        [
+          0.0,
+          -1.0,
+          0.0,
+          0.4
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.1
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.3
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_hand_grasp": [
+        [
+          0.6214950318600957,
+          0.7810167663548996,
+          0.061292218476370994,
+          0.05690037152569226
+        ],
+        [
+          -0.0381645638251824,
+          -0.04796042236874873,
+          0.9981198645224154,
+          0.028126060471970447
+        ],
+        [
+          0.7824879497099315,
+          -0.6226657277855813,
+          -3.469446951953614e-18,
+          0.15197538198509045
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_scene_hand": [
+        [
+          -0.7810167663548993,
+          0.04796042236874871,
+          0.6226657277855813,
+          0.34846134460434586
+        ],
+        [
+          0.6214950318600954,
+          -0.03816456382518238,
+          0.7824879497099316,
+          -0.05320878444007501
+        ],
+        [
+          0.06129221847637098,
+          0.9981198645224153,
+          -3.631717606138576e-18,
+          0.2684392703292282
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "translation": [
+        0.34846134460434586,
+        -0.05320878444007501,
+        0.2684392703292282
+      ],
+      "rotation_matrix": [
+        [
+          -0.7810167663548993,
+          0.04796042236874871,
+          0.6226657277855813
+        ],
+        [
+          0.6214950318600954,
+          -0.03816456382518238,
+          0.7824879497099316
+        ],
+        [
+          0.06129221847637098,
+          0.9981198645224153,
+          -3.631717606138576e-18
+        ]
+      ],
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08034304539953376,
+          0.02668650041528996,
+          0.1332857069131694
+        ],
+        "index": [
+          0.03345769765185076,
+          0.029565620528650933,
+          0.1706650570570115
+        ]
+      },
+      "scope": "Offline pregrasp conversion in the candidate's scene frame. Not a NERO flange/TCP pose; no closing motion, collision result or force command is supplied.",
+      "input_index": 0,
+      "score": 0.9,
+      "source_height_m": 0.02,
+      "source_depth_m": 0.0,
+      "object_id": -1,
+      "collision_check": {
+        "collision": true,
+        "final_collision": false,
+        "path_only_collision": true,
+        "max_hit_voxels": 9,
+        "final_hit_voxels": 0,
+        "first_collision_backoff_m": 0.04,
+        "checked_poses": 21,
+        "backoffs_m": [
+          0.04,
+          0.038,
+          0.036000000000000004,
+          0.034,
+          0.032,
+          0.03,
+          0.028,
+          0.026000000000000002,
+          0.024,
+          0.022,
+          0.02,
+          0.018000000000000002,
+          0.016,
+          0.013999999999999999,
+          0.012,
+          0.010000000000000002,
+          0.008,
+          0.005999999999999998,
+          0.003999999999999997,
+          0.0020000000000000018,
+          0.0
+        ],
+        "hit_voxels_per_pose": [
+          9,
+          7,
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "voxel_size_m": 0.003,
+        "allowed_hit_voxels": 0
+      }
+    }
+  ],
+  "scope": "Discrete pregrasp/straight approach occupancy screening of observed scene points. Does not check finger closure, self collision, NERO arm, IK or unobserved space; passing is not a full motion safety guarantee."
+}

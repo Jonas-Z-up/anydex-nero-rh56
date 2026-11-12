@@ -1,0 +1,1245 @@
+{
+  "capture": "/home/jonas/Project/AnyDexGrasp/1_own/data/scene_002",
+  "checkpoint": "/home/jonas/Project/AnyDexGrasp/logs/model/checkpoint.tar.18",
+  "checkpoint_sha256": "31f17275b430053dff78e70c287f80143caae303b29e083b0d93b00d79d66fb1",
+  "coordinate_frame": "aligned_color_optical",
+  "units": "metres",
+  "network": {
+    "num_depth": 5,
+    "num_angle": 48,
+    "half_views": false,
+    "num_seed": 1024
+  },
+  "inference": {
+    "z_min_m": 0.25,
+    "z_max_m": 1.0,
+    "roi_xy_m": null,
+    "voxel_size_m": 0.005,
+    "max_points": 20000,
+    "seed": 0,
+    "min_score": 0,
+    "min_approach_z": null,
+    "top_k": 5,
+    "nms_translation_m": 0.02,
+    "nms_rotation_deg": 20
+  },
+  "scene_points": 303648,
+  "input_points": 8183,
+  "decoded_object_candidates": 1024,
+  "exported_candidates": 5,
+  "convertible_candidates": 5,
+  "width_rejected_before_nms": [
+    {
+      "pre_nms_input_index": 0,
+      "score": 0.29528889060020447,
+      "width_m": 0.08966607600450516,
+      "requested_opening_m": 0.09466607600450516,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 1,
+      "score": 0.6859332919120789,
+      "width_m": 0.09532994776964188,
+      "requested_opening_m": 0.10032994776964188,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 3,
+      "score": 0.02404305525124073,
+      "width_m": 0.09387199580669403,
+      "requested_opening_m": 0.09887199580669404,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 5,
+      "score": 0.0018887646729126573,
+      "width_m": 0.08875075727701187,
+      "requested_opening_m": 0.09375075727701188,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 8,
+      "score": 0.24502453207969666,
+      "width_m": 0.08760634809732437,
+      "requested_opening_m": 0.09260634809732438,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 10,
+      "score": 0.40324774384498596,
+      "width_m": 0.09447932988405228,
+      "requested_opening_m": 0.09947932988405228,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 21,
+      "score": 0.24651123583316803,
+      "width_m": 0.09466995298862457,
+      "requested_opening_m": 0.09966995298862458,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 23,
+      "score": 0.04777842015028,
+      "width_m": 0.0922674834728241,
+      "requested_opening_m": 0.0972674834728241,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 26,
+      "score": 0.343939870595932,
+      "width_m": 0.09559869021177292,
+      "requested_opening_m": 0.10059869021177292,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 30,
+      "score": 0.003520267317071557,
+      "width_m": 0.09859763085842133,
+      "requested_opening_m": 0.10359763085842133,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 33,
+      "score": 0.0006830592756159604,
+      "width_m": 0.09429332613945007,
+      "requested_opening_m": 0.09929332613945008,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 34,
+      "score": 0.005777062848210335,
+      "width_m": 0.09706536680459976,
+      "requested_opening_m": 0.10206536680459977,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 36,
+      "score": 0.6414353251457214,
+      "width_m": 0.0937446728348732,
+      "requested_opening_m": 0.0987446728348732,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 37,
+      "score": 0.6738210916519165,
+      "width_m": 0.09612415730953217,
+      "requested_opening_m": 0.10112415730953217,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 40,
+      "score": 0.6398999691009521,
+      "width_m": 0.09960789978504181,
+      "requested_opening_m": 0.10460789978504181,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 45,
+      "score": 0.5278951525688171,
+      "width_m": 0.092193104326725,
+      "requested_opening_m": 0.09719310432672501,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 48,
+      "score": 0.3250750005245209,
+      "width_m": 0.08998899161815643,
+      "requested_opening_m": 0.09498899161815644,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 53,
+      "score": 0.7393922805786133,
+      "width_m": 0.0961737111210823,
+      "requested_opening_m": 0.10117371112108231,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 55,
+      "score": 0.04777374118566513,
+      "width_m": 0.09135183691978455,
+      "requested_opening_m": 0.09635183691978455,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 59,
+      "score": 0.5298811197280884,
+      "width_m": 0.09549940377473831,
+      "requested_opening_m": 0.10049940377473832,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 60,
+      "score": 0.002008856041356921,
+      "width_m": 0.09247467666864395,
+      "requested_opening_m": 0.09747467666864396,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 61,
+      "score": 0.19762900471687317,
+      "width_m": 0.09335049986839294,
+      "requested_opening_m": 0.09835049986839295,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 62,
+      "score": 0.14985992014408112,
+      "width_m": 0.09225590527057648,
+      "requested_opening_m": 0.09725590527057648,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 64,
+      "score": 0.007801104336977005,
+      "width_m": 0.09073770046234131,
+      "requested_opening_m": 0.09573770046234131,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 69,
+      "score": 0.0025779977440834045,
+      "width_m": 0.09688663482666016,
+      "requested_opening_m": 0.10188663482666016,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 70,
+      "score": 0.02039387822151184,
+      "width_m": 0.09344424307346344,
+      "requested_opening_m": 0.09844424307346344,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 74,
+      "score": 0.6281744837760925,
+      "width_m": 0.08883950114250183,
+      "requested_opening_m": 0.09383950114250184,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 77,
+      "score": 0.6264471411705017,
+      "width_m": 0.09374984353780746,
+      "requested_opening_m": 0.09874984353780747,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 80,
+      "score": 0.40305307507514954,
+      "width_m": 0.09659208357334137,
+      "requested_opening_m": 0.10159208357334137,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 84,
+      "score": 0.5633597373962402,
+      "width_m": 0.09622380882501602,
+      "requested_opening_m": 0.10122380882501603,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 86,
+      "score": 0.2552933692932129,
+      "width_m": 0.09727759659290314,
+      "requested_opening_m": 0.10227759659290314,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 88,
+      "score": 0.4078875184059143,
+      "width_m": 0.09586884081363678,
+      "requested_opening_m": 0.10086884081363678,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 91,
+      "score": 0.0037990910932421684,
+      "width_m": 0.09709138423204422,
+      "requested_opening_m": 0.10209138423204422,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 94,
+      "score": 0.002379997866228223,
+      "width_m": 0.09985127300024033,
+      "requested_opening_m": 0.10485127300024033,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 97,
+      "score": 0.5323166251182556,
+      "width_m": 0.09600763767957687,
+      "requested_opening_m": 0.10100763767957688,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 100,
+      "score": 0.5534482598304749,
+      "width_m": 0.09963808953762054,
+      "requested_opening_m": 0.10463808953762055,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 101,
+      "score": 0.001868339371867478,
+      "width_m": 0.09259763360023499,
+      "requested_opening_m": 0.09759763360023499,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 102,
+      "score": 0.7382118701934814,
+      "width_m": 0.09148901700973511,
+      "requested_opening_m": 0.09648901700973511,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 103,
+      "score": 0.1778467297554016,
+      "width_m": 0.0884007066488266,
+      "requested_opening_m": 0.0934007066488266,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 106,
+      "score": 0.5887941718101501,
+      "width_m": 0.09800474345684052,
+      "requested_opening_m": 0.10300474345684052,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 112,
+      "score": 0.3541255593299866,
+      "width_m": 0.09131181240081787,
+      "requested_opening_m": 0.09631181240081788,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 119,
+      "score": 0.002120862016454339,
+      "width_m": 0.09884430468082428,
+      "requested_opening_m": 0.10384430468082428,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 121,
+      "score": 0.0016285628080368042,
+      "width_m": 0.0930376648902893,
+      "requested_opening_m": 0.09803766489028931,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 122,
+      "score": 0.07316030561923981,
+      "width_m": 0.09666275233030319,
+      "requested_opening_m": 0.1016627523303032,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 124,
+      "score": 0.7307572960853577,
+      "width_m": 0.09444259107112885,
+      "requested_opening_m": 0.09944259107112885,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 126,
+      "score": 0.5912313461303711,
+      "width_m": 0.09314079582691193,
+      "requested_opening_m": 0.09814079582691193,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 130,
+      "score": 0.00923497136682272,
+      "width_m": 0.09863980114459991,
+      "requested_opening_m": 0.10363980114459992,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 132,
+      "score": 0.001359375542961061,
+      "width_m": 0.09051631391048431,
+      "requested_opening_m": 0.09551631391048432,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 133,
+      "score": 0.037039995193481445,
+      "width_m": 0.09949833899736404,
+      "requested_opening_m": 0.10449833899736405,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 138,
+      "score": 0.290998250246048,
+      "width_m": 0.0960349291563034,
+      "requested_opening_m": 0.10103492915630341,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 139,
+      "score": 0.3075248599052429,
+      "width_m": 0.0975295826792717,
+      "requested_opening_m": 0.1025295826792717,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 141,
+      "score": 0.6069833040237427,
+      "width_m": 0.09360789507627487,
+      "requested_opening_m": 0.09860789507627488,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 142,
+      "score": 0.39786824584007263,
+      "width_m": 0.09002647548913956,
+      "requested_opening_m": 0.09502647548913956,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 143,
+      "score": 0.5791020393371582,
+      "width_m": 0.09916859865188599,
+      "requested_opening_m": 0.10416859865188599,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 144,
+      "score": 0.7841030955314636,
+      "width_m": 0.0937081128358841,
+      "requested_opening_m": 0.0987081128358841,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 146,
+      "score": 0.0446888767182827,
+      "width_m": 0.08866897970438004,
+      "requested_opening_m": 0.09366897970438004,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 147,
+      "score": 0.5725284218788147,
+      "width_m": 0.09702455252408981,
+      "requested_opening_m": 0.10202455252408982,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 148,
+      "score": 0.6956302523612976,
+      "width_m": 0.09603593498468399,
+      "requested_opening_m": 0.101035934984684,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 149,
+      "score": 0.005317597184330225,
+      "width_m": 0.09653965383768082,
+      "requested_opening_m": 0.10153965383768082,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 150,
+      "score": 0.7093945145606995,
+      "width_m": 0.09445440024137497,
+      "requested_opening_m": 0.09945440024137497,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 151,
+      "score": 0.6611314415931702,
+      "width_m": 0.09141020476818085,
+      "requested_opening_m": 0.09641020476818085,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 152,
+      "score": 0.5521838665008545,
+      "width_m": 0.09237471222877502,
+      "requested_opening_m": 0.09737471222877503,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 153,
+      "score": 0.0008504902943968773,
+      "width_m": 0.08800101280212402,
+      "requested_opening_m": 0.09300101280212403,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 156,
+      "score": 0.13853031396865845,
+      "width_m": 0.0917823538184166,
+      "requested_opening_m": 0.0967823538184166,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 157,
+      "score": 0.0018802251433953643,
+      "width_m": 0.09042815864086151,
+      "requested_opening_m": 0.09542815864086152,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 158,
+      "score": 0.006538409739732742,
+      "width_m": 0.09758935868740082,
+      "requested_opening_m": 0.10258935868740082,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 161,
+      "score": 0.0026089835446327925,
+      "width_m": 0.0907631516456604,
+      "requested_opening_m": 0.0957631516456604,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 165,
+      "score": 0.027284517884254456,
+      "width_m": 0.09431673586368561,
+      "requested_opening_m": 0.09931673586368561,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 166,
+      "score": 0.5716955065727234,
+      "width_m": 0.09913542121648788,
+      "requested_opening_m": 0.10413542121648789,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 168,
+      "score": 0.6725970506668091,
+      "width_m": 0.095657117664814,
+      "requested_opening_m": 0.100657117664814,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 171,
+      "score": 0.0983535647392273,
+      "width_m": 0.09641988575458527,
+      "requested_opening_m": 0.10141988575458527,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 177,
+      "score": 0.47241538763046265,
+      "width_m": 0.09903230518102646,
+      "requested_opening_m": 0.10403230518102646,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 186,
+      "score": 0.5789362192153931,
+      "width_m": 0.09713704884052277,
+      "requested_opening_m": 0.10213704884052277,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 189,
+      "score": 0.15520744025707245,
+      "width_m": 0.09133534133434296,
+      "requested_opening_m": 0.09633534133434296,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 194,
+      "score": 0.0036974980030208826,
+      "width_m": 0.09852579236030579,
+      "requested_opening_m": 0.10352579236030579,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 195,
+      "score": 0.0025676533114165068,
+      "width_m": 0.08999720215797424,
+      "requested_opening_m": 0.09499720215797425,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 206,
+      "score": 0.16291819512844086,
+      "width_m": 0.09022317826747894,
+      "requested_opening_m": 0.09522317826747895,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 208,
+      "score": 0.003528566798195243,
+      "width_m": 0.08925142884254456,
+      "requested_opening_m": 0.09425142884254456,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 211,
+      "score": 0.10496983677148819,
+      "width_m": 0.0993928387761116,
+      "requested_opening_m": 0.10439283877611161,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 215,
+      "score": 0.47817277908325195,
+      "width_m": 0.09565827250480652,
+      "requested_opening_m": 0.10065827250480652,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 217,
+      "score": 0.6577114462852478,
+      "width_m": 0.09518755227327347,
+      "requested_opening_m": 0.10018755227327347,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 218,
+      "score": 0.36220869421958923,
+      "width_m": 0.09329049289226532,
+      "requested_opening_m": 0.09829049289226532,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 227,
+      "score": 0.43476158380508423,
+      "width_m": 0.09553322196006775,
+      "requested_opening_m": 0.10053322196006775,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 230,
+      "score": 0.4220186769962311,
+      "width_m": 0.09710626304149628,
+      "requested_opening_m": 0.10210626304149628,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 231,
+      "score": 0.003991671372205019,
+      "width_m": 0.09783332049846649,
+      "requested_opening_m": 0.1028333204984665,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 235,
+      "score": 0.6878577470779419,
+      "width_m": 0.09795033186674118,
+      "requested_opening_m": 0.10295033186674118,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 238,
+      "score": 0.4091857671737671,
+      "width_m": 0.09526138007640839,
+      "requested_opening_m": 0.10026138007640839,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 241,
+      "score": 0.6094967722892761,
+      "width_m": 0.09338314831256866,
+      "requested_opening_m": 0.09838314831256867,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 245,
+      "score": 0.0016130167059600353,
+      "width_m": 0.09756515920162201,
+      "requested_opening_m": 0.10256515920162201,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 246,
+      "score": 0.00732716778293252,
+      "width_m": 0.09479182213544846,
+      "requested_opening_m": 0.09979182213544846,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 247,
+      "score": 0.6802036762237549,
+      "width_m": 0.09959809482097626,
+      "requested_opening_m": 0.10459809482097626,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 254,
+      "score": 0.5291130542755127,
+      "width_m": 0.09904790669679642,
+      "requested_opening_m": 0.10404790669679642,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 257,
+      "score": 0.7672723531723022,
+      "width_m": 0.09492289274930954,
+      "requested_opening_m": 0.09992289274930954,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 260,
+      "score": 0.6068165898323059,
+      "width_m": 0.09911669045686722,
+      "requested_opening_m": 0.10411669045686722,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 265,
+      "score": 0.5953025221824646,
+      "width_m": 0.09734069555997849,
+      "requested_opening_m": 0.10234069555997849,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 266,
+      "score": 0.6889477968215942,
+      "width_m": 0.09448105096817017,
+      "requested_opening_m": 0.09948105096817017,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 272,
+      "score": 0.0016928197583183646,
+      "width_m": 0.08802425861358643,
+      "requested_opening_m": 0.09302425861358643,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 280,
+      "score": 0.20693708956241608,
+      "width_m": 0.09338173270225525,
+      "requested_opening_m": 0.09838173270225525,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 281,
+      "score": 0.6820319890975952,
+      "width_m": 0.09721723198890686,
+      "requested_opening_m": 0.10221723198890686,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 283,
+      "score": 0.705876350402832,
+      "width_m": 0.09198108315467834,
+      "requested_opening_m": 0.09698108315467835,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 284,
+      "score": 0.3755701780319214,
+      "width_m": 0.09490734338760376,
+      "requested_opening_m": 0.09990734338760376,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 286,
+      "score": 0.7544335126876831,
+      "width_m": 0.09319484233856201,
+      "requested_opening_m": 0.09819484233856202,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 289,
+      "score": 0.5334298014640808,
+      "width_m": 0.09465649724006653,
+      "requested_opening_m": 0.09965649724006653,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 290,
+      "score": 0.001565297832712531,
+      "width_m": 0.08767777681350708,
+      "requested_opening_m": 0.09267777681350708,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 291,
+      "score": 0.21155275404453278,
+      "width_m": 0.09321443736553192,
+      "requested_opening_m": 0.09821443736553193,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 293,
+      "score": 0.5361243486404419,
+      "width_m": 0.09303177148103714,
+      "requested_opening_m": 0.09803177148103714,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 294,
+      "score": 0.007952072657644749,
+      "width_m": 0.09180152416229248,
+      "requested_opening_m": 0.09680152416229248,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 295,
+      "score": 0.0019961900543421507,
+      "width_m": 0.09173427522182465,
+      "requested_opening_m": 0.09673427522182465,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 296,
+      "score": 0.6983327865600586,
+      "width_m": 0.09311816841363907,
+      "requested_opening_m": 0.09811816841363907,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 298,
+      "score": 0.3775552213191986,
+      "width_m": 0.09593886137008667,
+      "requested_opening_m": 0.10093886137008667,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 299,
+      "score": 0.6109582185745239,
+      "width_m": 0.09047947824001312,
+      "requested_opening_m": 0.09547947824001313,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 301,
+      "score": 0.3226657807826996,
+      "width_m": 0.09630130976438522,
+      "requested_opening_m": 0.10130130976438523,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 305,
+      "score": 0.002456631511449814,
+      "width_m": 0.09395892173051834,
+      "requested_opening_m": 0.09895892173051835,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 306,
+      "score": 0.007373489439487457,
+      "width_m": 0.09061801433563232,
+      "requested_opening_m": 0.09561801433563233,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 312,
+      "score": 0.45454081892967224,
+      "width_m": 0.09404319524765015,
+      "requested_opening_m": 0.09904319524765015,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 313,
+      "score": 0.007773514837026596,
+      "width_m": 0.0891246646642685,
+      "requested_opening_m": 0.0941246646642685,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 316,
+      "score": 0.2653258442878723,
+      "width_m": 0.09558434784412384,
+      "requested_opening_m": 0.10058434784412384,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 317,
+      "score": 0.7001309394836426,
+      "width_m": 0.09306596219539642,
+      "requested_opening_m": 0.09806596219539643,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 318,
+      "score": 0.002407561056315899,
+      "width_m": 0.09418253600597382,
+      "requested_opening_m": 0.09918253600597382,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 320,
+      "score": 0.0017990325577557087,
+      "width_m": 0.09727361053228378,
+      "requested_opening_m": 0.10227361053228379,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 322,
+      "score": 0.4849753975868225,
+      "width_m": 0.09638068079948425,
+      "requested_opening_m": 0.10138068079948426,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 323,
+      "score": 0.3939646780490875,
+      "width_m": 0.09416249394416809,
+      "requested_opening_m": 0.0991624939441681,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 325,
+      "score": 0.002195860957726836,
+      "width_m": 0.09052467346191406,
+      "requested_opening_m": 0.09552467346191407,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 327,
+      "score": 0.1924879550933838,
+      "width_m": 0.09023670852184296,
+      "requested_opening_m": 0.09523670852184296,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 335,
+      "score": 0.5213989019393921,
+      "width_m": 0.09811385720968246,
+      "requested_opening_m": 0.10311385720968247,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 338,
+      "score": 0.4010450541973114,
+      "width_m": 0.09547317028045654,
+      "requested_opening_m": 0.10047317028045655,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 341,
+      "score": 0.20522592961788177,
+      "width_m": 0.08977141231298447,
+      "requested_opening_m": 0.09477141231298447,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 345,
+      "score": 0.6594929695129395,
+      "width_m": 0.09429784119129181,
+      "requested_opening_m": 0.09929784119129181,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 346,
+      "score": 0.6006250381469727,
+      "width_m": 0.09954173862934113,
+      "requested_opening_m": 0.10454173862934113,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 347,
+      "score": 0.006287866737693548,
+      "width_m": 0.09460548311471939,
+      "requested_opening_m": 0.0996054831147194,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 349,
+      "score": 0.007347390986979008,
+      "width_m": 0.0967680811882019,
+      "requested_opening_m": 0.10176808118820191,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 356,
+      "score": 0.7224872708320618,
+      "width_m": 0.09649483859539032,
+      "requested_opening_m": 0.10149483859539032,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 366,
+      "score": 0.3320494592189789,
+      "width_m": 0.09226951003074646,
+      "requested_opening_m": 0.09726951003074646,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 370,
+      "score": 0.5325661301612854,
+      "width_m": 0.09726810455322266,
+      "requested_opening_m": 0.10226810455322266,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 373,
+      "score": 0.6130175590515137,
+      "width_m": 0.09586547315120697,
+      "requested_opening_m": 0.10086547315120697,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 376,
+      "score": 0.719848096370697,
+      "width_m": 0.09454594552516937,
+      "requested_opening_m": 0.09954594552516938,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 377,
+      "score": 0.6285878419876099,
+      "width_m": 0.09659989923238754,
+      "requested_opening_m": 0.10159989923238755,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 383,
+      "score": 0.5482516884803772,
+      "width_m": 0.09468596428632736,
+      "requested_opening_m": 0.09968596428632737,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 384,
+      "score": 0.47352781891822815,
+      "width_m": 0.09356832504272461,
+      "requested_opening_m": 0.09856832504272461,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 385,
+      "score": 0.0028250671457499266,
+      "width_m": 0.08979034423828125,
+      "requested_opening_m": 0.09479034423828125,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 388,
+      "score": 0.003778819227591157,
+      "width_m": 0.09307554364204407,
+      "requested_opening_m": 0.09807554364204407,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 390,
+      "score": 0.0018033029045909643,
+      "width_m": 0.09572796523571014,
+      "requested_opening_m": 0.10072796523571015,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 393,
+      "score": 0.780625581741333,
+      "width_m": 0.09518563002347946,
+      "requested_opening_m": 0.10018563002347947,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 396,
+      "score": 0.5476285815238953,
+      "width_m": 0.09756958484649658,
+      "requested_opening_m": 0.10256958484649659,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 399,
+      "score": 0.47570323944091797,
+      "width_m": 0.09678556025028229,
+      "requested_opening_m": 0.10178556025028229,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 402,
+      "score": 0.1936401128768921,
+      "width_m": 0.0928642675280571,
+      "requested_opening_m": 0.0978642675280571,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 405,
+      "score": 0.014631831087172031,
+      "width_m": 0.09942439198493958,
+      "requested_opening_m": 0.10442439198493958,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 406,
+      "score": 0.722064197063446,
+      "width_m": 0.09835734963417053,
+      "requested_opening_m": 0.10335734963417054,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 407,
+      "score": 0.6419364213943481,
+      "width_m": 0.09183219820261002,
+      "requested_opening_m": 0.09683219820261002,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 416,
+      "score": 0.5969622731208801,
+      "width_m": 0.09953657537698746,
+      "requested_opening_m": 0.10453657537698746,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 418,
+      "score": 0.1697143018245697,
+      "width_m": 0.09264272451400757,
+      "requested_opening_m": 0.09764272451400757,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 419,
+      "score": 0.47702333331108093,
+      "width_m": 0.09715772420167923,
+      "requested_opening_m": 0.10215772420167923,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 421,
+      "score": 0.7197567224502563,
+      "width_m": 0.09498949348926544,
+      "requested_opening_m": 0.09998949348926545,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 423,
+      "score": 0.7416356801986694,
+      "width_m": 0.09229402244091034,
+      "requested_opening_m": 0.09729402244091034,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 424,
+      "score": 0.60703444480896,
+      "width_m": 0.09302488714456558,
+      "requested_opening_m": 0.09802488714456559,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 425,
+      "score": 0.15380112826824188,
+      "width_m": 0.09072458744049072,
+      "requested_opening_m": 0.09572458744049073,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 428,
+      "score": 0.7077749371528625,
+      "width_m": 0.09158216416835785,
+      "requested_opening_m": 0.09658216416835785,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 429,
+      "score": 0.002695092698559165,
+      "width_m": 0.09961912035942078,
+      "requested_opening_m": 0.10461912035942078,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 438,
+      "score": 0.002420992124825716,
+      "width_m": 0.09036819636821747,
+      "requested_opening_m": 0.09536819636821747,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 444,
+      "score": 0.7971817255020142,
+      "width_m": 0.09362664073705673,
+      "requested_opening_m": 0.09862664073705674,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 445,
+      "score": 0.3548084795475006,
+      "width_m": 0.0916711688041687,
+      "requested_opening_m": 0.0966711688041687,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 447,
+      "score": 0.660747230052948,
+      "width_m": 0.09515740722417831,
+      "requested_opening_m": 0.10015740722417832,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 448,
+      "score": 0.010887379758059978,
+      "width_m": 0.09719677269458771,
+      "requested_opening_m": 0.10219677269458771,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 450,
+      "score": 0.5609281659126282,
+      "width_m": 0.0940503254532814,
+      "requested_opening_m": 0.09905032545328141,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 456,
+      "score": 0.4530163109302521,
+      "width_m": 0.09691008180379868,
+      "requested_opening_m": 0.10191008180379868,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 458,
+      "score": 0.3148726224899292,
+      "width_m": 0.09639368951320648,
+      "requested_opening_m": 0.10139368951320649,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 460,
+      "score": 0.7565072774887085,
+      "width_m": 0.09439446032047272,
+      "requested_opening_m": 0.09939446032047272,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 463,
+      "score": 0.3872402012348175,
+      "width_m": 0.09565489739179611,
+      "requested_opening_m": 0.10065489739179612,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 464,
+      "score": 0.5354890823364258,
+      "width_m": 0.09539566934108734,
+      "requested_opening_m": 0.10039566934108735,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 470,
+      "score": 0.464608371257782,
+      "width_m": 0.09635152667760849,
+      "requested_opening_m": 0.1013515266776085,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 473,
+      "score": 0.01911204494535923,
+      "width_m": 0.09181582927703857,
+      "requested_opening_m": 0.09681582927703858,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    },
+    {
+      "pre_nms_input_index": 474,
+      "score": 0.15628619492053986,
+      "width_m": 0.09329849481582642,
+      "requested_opening_m": 0.09829849481582642,
+      "reason": "Requested opening exceeds RH56F1 model maximum 92.498 mm"
+    }
+  ],
+  "maximum_model_opening_m": 0.09249771297893461,
+  "opening_margin_mm": 5.0,
+  "raw_grasps.npy": "Native GraspNet Nx17: translation is seed; depth retained.",
+  "grasps.npy": "RH56F1 input Nx17: translation = seed + rotation[:,0] * native_depth; depth = 0.",
+  "depth_offset_consumed": true,
+  "additional_approach_offset_m": 0,
+  "collision_scene": "/home/jonas/Project/AnyDexGrasp/1_own/data/scene_002/scene.npy",
+  "scope": "Offline candidates only. No arm/hand commands, no learned RH56F1 decision model."
+}

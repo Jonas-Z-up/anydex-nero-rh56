@@ -15,14 +15,11 @@ from ..transformation.pose import pose_array_2_matrix, pose_matrix_2_array, tran
 from .robotiq import Robotiq
 from .wsg import WSG
 from .Inspire.InspireHandR import InspireHandR
-from .DH3.DH3 import DH3
-from .Allegro.Allegro import Allegro
 # import ikfastpy
 
 from graspnetAPI import Grasp
 from .Inspire.InspireHandR_grasp import InspireHandRGrasp
-from .DH3.DH3_grasp import DH3Grasp
-from .Allegro.Allegro_grasp import AllegroGrasp, grasp_types
+
 
 def to_str(var):
     return '[' + str(list(np.reshape(np.asarray(var), (1, np.size(var)))[0]))[1:-1] + ']'
@@ -72,17 +69,6 @@ class UR_Camera_Gripper(urx.Robot):
             self.open_gripper = self.gripper.open_gripper
             self.close_gripper = self.gripper.close_gripper
             self.gripper_home = self.gripper.reset
-        elif self.gripper_type == 'DH3':
-            self.gripper = DH3(ip=self.gripper_port)
-            self.open_gripper = self.gripper.open_gripper
-            self.close_gripper = self.gripper.close_gripper
-            self.gripper_home = self.gripper.set_ready_pose
-        elif self.gripper_type == 'Allegro':
-            self.gripper = Allegro()
-            self.open_gripper = self.gripper.open_gripper
-            self.close_gripper = self.gripper.close_gripper
-            self.gripper_home = self.gripper.set_ready_pose
-            self.set_torque = self.gripper.set_torque
         else:
             raise NotImplementedError
         self.camera = camera
@@ -124,10 +110,6 @@ class UR_Camera_Gripper(urx.Robot):
             return np.array([[1, 0, 0, -0.020], [0, 1, 0, -0.083], [0, 0, 1, -0.153], [0, 0, 0, 1]], dtype=np.float32)
         elif self.gripper_type == 'InspireHandR':
             return np.array([[1, 0, 0, -0.025], [0, 1, 0, -0.07], [0, 0, 1, -0.0406], [0, 0, 0, 1]], dtype=np.float32)
-        elif self.gripper_type == 'DH3':
-            return np.array([[1, 0, 0, -0.027], [0, 1, 0, -0.114], [0, 0, 1, 0.0608], [0, 0, 0, 1]], dtype=np.float32)
-        elif self.gripper_type == 'Allegro':
-            return np.array([[1, 0, 0, -0.042], [0, 1, 0, -0.11], [0, 0, 1, 0.016], [0, 0, 0, 1]], dtype=np.float32)
         else:
             raise NotImplementedError
 
@@ -138,10 +120,6 @@ class UR_Camera_Gripper(urx.Robot):
         '''
         if self.gripper_type == 'InspireHandR':
             return np.array([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0], [0, 0, 0, 1]], dtype=np.float32)
-        elif self.gripper_type == 'DH3':
-            return np.array([[0, 1, 0, 0], [-1, 0, 0, 0], [0, 0, 1, 0.058], [0, 0, 0, 1]], dtype=np.float32)
-        elif self.gripper_type == 'Allegro':
-            return np.array([[-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0.049], [0, 0, 0, 1]], dtype=np.float32)
 
     def get_target_gripper_base_pose(self, gripper_camera_pose, use_ready_pose=False):
         '''
@@ -349,8 +327,7 @@ ss        **Output:**
         two_fingers_grasp_rotation = two_fingers_grasp_used.rotation_matrix
         two_fingers_grasp_matrix = translation_rotation_2_matrix(two_fingers_grasp_translation, two_fingers_grasp_rotation)
 
-        if isinstance(multifinger_grasp_used, Grasp) or isinstance(multifinger_grasp_used, InspireHandRGrasp) \
-            or isinstance(multifinger_grasp_used, DH3Grasp) or isinstance(multifinger_grasp_used, AllegroGrasp):
+        if isinstance(multifinger_grasp_used, Grasp) or isinstance(multifinger_grasp_used, InspireHandRGrasp):
             multifinger_translation = multifinger_grasp_used.translation
             multifinger_rotation = multifinger_grasp_used.rotation_matrix
 
@@ -372,10 +349,7 @@ ss        **Output:**
         target_gripper_pose = self.normalize(self.get_target_gripper_base_pose(two_fingers_grasp_matrix, use_ready_pose=use_ready_pose)[:3, 0])
         if self.gripper_type in ['InspireHandR', 'Allegro']:
             tcp_pose[:3, 3] = tcp_pose[:3, 3] + (multifinger_grasp_used.depth+0.014) * target_gripper_pose
-        elif self.gripper_type == 'DH3':
-            back_dis = self.angle[0] / 100 * 0.005
-            tcp_pose[:3, 3] = tcp_pose[:3, 3] + (multifinger_grasp_used.depth - back_dis) * target_gripper_pose
-
+       
         tcp_pre_pose = copy.deepcopy(tcp_pose)
         tcp_pre_pose[:3, 3] = tcp_pre_pose[:3, 3] - approach_dist * target_gripper_pose
 
@@ -392,12 +366,7 @@ ss        **Output:**
         data = dict()
         t1 = time.time()
         if execute_grasp:
-            if self.gripper_type == 'Allegro':
-                close_joint = np.array(grasp_types[str(int(multifinger_grasp_used.grasp_type))]['close_pose_matrix'])
-                close_torque = np.array(grasp_types[str(int(multifinger_grasp_used.grasp_type))]['close_pose_torque'])
-                self.close_gripper(close_joint, multifinger_grasp_used, close_torque)
-            else:
-                self.close_gripper()
+            self.close_gripper()
             tcp_pre_pre_pose = copy.deepcopy(tcp_pose)
             tcp_pre_pre_pose[:3, 3] = tcp_pre_pre_pose[:3, 3] - 0.004 * target_gripper_pose
             self.movel(tcp_pre_pre_pose, acc=acc, vel=vel)
@@ -405,8 +374,7 @@ ss        **Output:**
             self.movel(tcp_pre_pose, acc=acc, vel=vel)
             self.throw(acc=acc, vel=vel)
             self.open_gripper(multifinger_grasp_used.angle, sleep_time=gripper_time)
-            if self.gripper_type == 'Allegro':
-                self.set_torque(np.zeros(16))
+
         
         t2 = time.time()
         print(f'gripper time{t2 - t1}')

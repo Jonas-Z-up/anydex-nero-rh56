@@ -1,0 +1,25 @@
+{
+  "clear": {
+    "collision": false,
+    "final_collision": false,
+    "path_only_collision": false,
+    "max_hit_voxels": 0,
+    "accepted_input_indices": [
+      0
+    ]
+  },
+  "final_collision": {
+    "collision": true,
+    "final_collision": true,
+    "path_only_collision": false,
+    "max_hit_voxels": 64,
+    "accepted_input_indices": []
+  },
+  "approach_only": {
+    "collision": true,
+    "final_collision": false,
+    "path_only_collision": true,
+    "max_hit_voxels": 9,
+    "accepted_input_indices": []
+  }
+}

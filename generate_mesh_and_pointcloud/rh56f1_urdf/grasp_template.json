@@ -1,0 +1,31 @@
+{
+  "name": "Thumb_Index",
+  "status": "User confirmed both reference/frame previews; accepted for the initial offline candidate converter. Precise contact calibration remains approximate.",
+  "hand_frame": "base_link",
+  "approach_hint_in_hand": [0, 0, 1],
+  "frame_convention": "Columns of rotation: X approach, Y index-to-thumb, Z X cross Y. translation and rotation describe the grasp frame in base_link, in metres.",
+  "reference_selection": "On each force_sensor mesh, take the centre of its local XY bounding box and intersect the +Z ray with the outermost surface. Fixed local points follow the finger across poses; these are initial pad references, not measured contact centres or fingertip-distance endpoints.",
+  "references": {
+    "thumb": {
+      "link": "thumb_force_sensor",
+      "point_local_m": [0.005398841574788094, 0.0009640608914196491, -0.0007962449915594736],
+      "surface_triangle_id": 10229
+    },
+    "index": {
+      "link": "index_force_sensor",
+      "point_local_m": [-0.0006005535833537579, -0.013463402632623911, -0.003028693696731626],
+      "surface_triangle_id": 4638
+    }
+  },
+  "exclude_duplicate_tip_links": ["thumb_tip", "index_tip", "middle_tip", "ring_tip", "little_tip"],
+  "duplicate_note": "The tip and force_sensor meshes overlap within about 0.004 mm in their world bounding boxes in the checked pose. Keep force_sensor meshes once; retain palm and all five fingers.",
+  "poses": {
+    "open": {"controls": [1740, 1740, 1740, 1740, 1350, 900], "user_approx_tip_distance_mm": 100},
+    "index_1500": {"controls": [1740, 1740, 1740, 1500, 1350, 900], "user_approx_tip_distance_mm": 60}
+  },
+  "surface_samples": 100000,
+  "random_seed": 0,
+  "collision_voxel_size_m": 0.003,
+  "inward_offsets_m": [0, 0.0015, 0.003, 0.0045, 0.006, 0.0075, 0.009, 0.0105],
+  "collision_note": "Surface samples plus inward normal offsets follow the original generator's approximate thickening idea; they are not a solid occupancy guarantee. Only a 3 mm voxel sample is generated at this stage."
+}
