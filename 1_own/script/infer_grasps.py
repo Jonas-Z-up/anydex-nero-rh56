@@ -115,7 +115,7 @@ def infer(args):
     import MinkowskiEngine as ME
     from graspnetAPI import GraspGroup
     from models.minkowski_graspnet_single_point import MinkowskiGraspNet
-    from generate_mesh_and_pointcloud.rh56f1_urdf.convert_candidate import RH56F1Converter
+    from generate_mesh_and_pointcloud.rh56f1_urdf.core.convert_candidate import RH56F1Converter
 
     if args.output.exists():
         raise ValueError("Output already exists; choose a new --output directory: %s" % args.output)

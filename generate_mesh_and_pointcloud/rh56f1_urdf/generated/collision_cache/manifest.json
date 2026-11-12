@@ -1,0 +1,311 @@
+{
+  "schema_version": 1,
+  "fingerprint": "014411c171cd89ade5aa811ad2d4cb93c761839d2a063af1efcdb34ea9352443",
+  "sources": [
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/config/control_mapping.json",
+      "sha256": "fe65c3d7c7bf7c443735b86d189e707fcb17b449e305ba93e45aabb6eec9044c"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/config/grasp_template.json",
+      "sha256": "512cadffab44d6b74d5f8cb21f2318fd88ef5f6ef8a27e30250bc533b9f90d97"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/build_collision_cache.py",
+      "sha256": "c42cfc9fc48a1c3832cf0bd639df92850a8363cda01d8d288d5e090b2e2ddef8"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/generate_geometry.py",
+      "sha256": "b4c3943433f9a8597e6a94e3af392b96fa869d4d663eb792df18f1283bc6eeaa"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/paths.py",
+      "sha256": "77c3bef254e2d74574ee8f02056f2453d61f8c2190a78aba51411bedb6490849"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/rh56f1_kinematics.py",
+      "sha256": "bca34dc8de085484afbfdbd7f731f7158f640ff506b860bfdcbceca4d1ae7ab4"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/generated/width_lookup.json",
+      "sha256": "9106c0e6e68bc79a02e2c3112f9de456234a36cc4656fb947f64ff9a33218f0d"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/base_link.STL",
+      "sha256": "652c2a4b5208e68ab663da533c0936138fbd9b250f56d9e7ed86915f0fdd27da"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/index_force_sensor.STL",
+      "sha256": "208f4c76ab71708e8b44330d478547902f9c1b9510a77beaf669f22ae90dc1f8"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/index_tip.STL",
+      "sha256": "fe19c7085ec362e90e639910d9ccabee80143b219fd1c981bccab788f1f392ec"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/little_force_sensor.STL",
+      "sha256": "e1d3a7e6c4134eeedbe34940b60e61ecc516413d7651a8517f152b4a34b37152"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/little_tip.STL",
+      "sha256": "b0e90aee4186db11ab75c8ebf89ba0bae29bb53b5664ab468ecfa08693da24d3"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/middle_force_sensor.STL",
+      "sha256": "36b7355184ed5574a8811fa14a0458425051400478bbdffeedaa2ccd732fc165"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/middle_tip.STL",
+      "sha256": "7100fb2470042711857652e08bfa0d9a383f529e4f9fa904fd2540d8c02ccbef"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/plam_1.STL",
+      "sha256": "57412ac2352ee892605760292bc7390fd2b8b1a62187f9ce104040b4d34082ce"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/plam_2.STL",
+      "sha256": "90072a65a95daf2d60a7e4309eb1184031e5bda9b1c881ec6fbe37b403c27a92"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/plam_3.STL",
+      "sha256": "f98bac3a01e5be2787ae5b71b50f5ba43ff4f0585abe1957d2051b7328700fc1"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/plam_force_sensor.STL",
+      "sha256": "c24dbd7acb7b17b768f4be8c37716ea11b44e2f71125b61dbea37d37dc7a01e6"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_index_1.STL",
+      "sha256": "5ffba86376a5deae2e93de722f2ce9ebbf9d5b732b88b4c76687b491ff1a9d8a"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_index_2.STL",
+      "sha256": "339ded7d02d5100090acd6a041b1212877e47b666150ebbf2623627dd0dd7951"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_little_1.STL",
+      "sha256": "68b7ea0b56c6eef342b32dbcad935588d7d0ff4113485390ef8ee20124f9d2a7"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_little_2.STL",
+      "sha256": "f692bdeba45859897879124f3770b1894a8b68532924be830c97547d620dde55"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_middle_1.STL",
+      "sha256": "ee0b3aa451f183cbef94fbd12e76736d2d6ec488417d853cd83e2b1c7171db6f"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_middle_2.STL",
+      "sha256": "6e2453c72fdefbbb19a5fd1636bbd6b759e616a8186200db9ed117fdfd24d128"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_ring_1.STL",
+      "sha256": "cbead71575a9d37da0db2341f5f04581ac8c1f35da53d9cd0be2ceb8a05f79f2"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_ring_2.STL",
+      "sha256": "b59e55c26e5ee331ed5d91bbf2470214e5d47a85a9b1d23d37a11214ba4a1efb"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_thumb_1.STL",
+      "sha256": "4767ca7f43d0288d1f94f2ede9b336f3a5178cbb4beb5e228996d32d83454b4d"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_thumb_2.STL",
+      "sha256": "7c5ab8ce74b2c308f52575275d0a6e37447998e6af685b411be64049cc7c8dc2"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_thumb_3.STL",
+      "sha256": "54df9d6dec7ca6b00f11e7b60187d92b4e41a2fd15242318180d6bdf65b2f295"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_thumb_4.STL",
+      "sha256": "7b9513db5ac151072fabb24e4a53d2409ca239c667f4bc4f9be9ea472f22bdf9"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/ring_force_sensor.STL",
+      "sha256": "7d3dfab8d06dcfd6567181ee7357fc916a3490d693598b0a2239161b376da664"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/ring_tip.STL",
+      "sha256": "638688fc2ad812fbb5dd2fc70d892d21f3cd671f6379b8805169d154efd0fcc0"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/thumb_force_sensor.STL",
+      "sha256": "3404f8ec982e3a2f1622e275661fbf295f3384c61478c5355813abe3868e7d08"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/thumb_tip.STL",
+      "sha256": "451fec7c8a7157d80be1a96c2fd0d3c08521b7b6c7831747fdf849d0211de80c"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/urdf/RH56F1_R.urdf",
+      "sha256": "0a08548b113ef767abe5e38ae1d9c03fa7f2c609d859e29ef5eb482325e415e2"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/simulation/models/rh56f1_right_kinematic.xml",
+      "sha256": "45aa1389557c51c3fb9274097eac0a87dd8f25aecdc0e20f9233c3ae294219c1"
+    }
+  ],
+  "width_lookup_sha256": "9106c0e6e68bc79a02e2c3112f9de456234a36cc4656fb947f64ff9a33218f0d",
+  "geometry_frame": "base_link",
+  "length_unit": "metre",
+  "voxel_size_m": 0.003,
+  "method": "Area-weighted surface samples, inward normal offsets, occupied 3D grid cells. Approximate occupancy, not a complete solid model.",
+  "entries": {
+    "index_1495": {
+      "npz": "014411c171cd89ad/index_1495.npz",
+      "ply": "014411c171cd89ad/index_1495.ply",
+      "sha256": "435702521095f76508b7ba603fb8d55b43651c4f58b12211eabc1dfae37c8a2d",
+      "points": 32669,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1495,
+        1350,
+        900
+      ]
+    },
+    "index_1498": {
+      "npz": "014411c171cd89ad/index_1498.npz",
+      "ply": "014411c171cd89ad/index_1498.ply",
+      "sha256": "76457d0a6744b910487a96ce4a2bbc94d29138b037d1a2bc64884d34bb72097b",
+      "points": 32659,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1498,
+        1350,
+        900
+      ]
+    },
+    "index_1501": {
+      "npz": "014411c171cd89ad/index_1501.npz",
+      "ply": "014411c171cd89ad/index_1501.ply",
+      "sha256": "3c3582d6b1999b1d2c3ae71c991b023e06b6f5fe29d277fcf61132e7efe45333",
+      "points": 32647,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1501,
+        1350,
+        900
+      ]
+    },
+    "index_1504": {
+      "npz": "014411c171cd89ad/index_1504.npz",
+      "ply": "014411c171cd89ad/index_1504.ply",
+      "sha256": "cc1c7205816bb28ed6550475125c9a882670f7cf50facdae61cda5fabffc4a8f",
+      "points": 32642,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1504,
+        1350,
+        900
+      ]
+    },
+    "index_1508": {
+      "npz": "014411c171cd89ad/index_1508.npz",
+      "ply": "014411c171cd89ad/index_1508.ply",
+      "sha256": "1345aa3b79561bf49acf9989f3c0db28e245fb549ab7f16b7e3d2481299eaf06",
+      "points": 32645,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1508,
+        1350,
+        900
+      ]
+    },
+    "index_1514": {
+      "npz": "014411c171cd89ad/index_1514.npz",
+      "ply": "014411c171cd89ad/index_1514.ply",
+      "sha256": "3de94188b07b1bcf3f3d551ffa7ee84a4c956cf5158af4f8594f4b4b4a336144",
+      "points": 32650,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1514,
+        1350,
+        900
+      ]
+    },
+    "index_1623": {
+      "npz": "014411c171cd89ad/index_1623.npz",
+      "ply": "014411c171cd89ad/index_1623.ply",
+      "sha256": "4b5ca31f949930d12c800f998b511039e68db48e95ac56a29edf97e5445336c9",
+      "points": 32603,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1623,
+        1350,
+        900
+      ]
+    },
+    "index_1647": {
+      "npz": "014411c171cd89ad/index_1647.npz",
+      "ply": "014411c171cd89ad/index_1647.ply",
+      "sha256": "ee0f68d30cd3d6502340a290a32d3cbfb35af31bcc42ec7b0a8aa02eb35f075c",
+      "points": 32590,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1647,
+        1350,
+        900
+      ]
+    },
+    "index_1662": {
+      "npz": "014411c171cd89ad/index_1662.npz",
+      "ply": "014411c171cd89ad/index_1662.ply",
+      "sha256": "09657123138f68607287ed24e4c23f6764f688fb352407a1397457c540617030",
+      "points": 32578,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1662,
+        1350,
+        900
+      ]
+    },
+    "index_1663": {
+      "npz": "014411c171cd89ad/index_1663.npz",
+      "ply": "014411c171cd89ad/index_1663.ply",
+      "sha256": "d45ab446856b99f0c15b52c8cbca7f6ff74d9a3979d83bdd50a3eb3354360a6c",
+      "points": 32579,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1663,
+        1350,
+        900
+      ]
+    },
+    "index_1701": {
+      "npz": "014411c171cd89ad/index_1701.npz",
+      "ply": "014411c171cd89ad/index_1701.ply",
+      "sha256": "e842ef131044ff74af65e73d6f7abd77f05ec06ee7da979a5b79717758c13546",
+      "points": 32562,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1701,
+        1350,
+        900
+      ]
+    }
+  }
+}

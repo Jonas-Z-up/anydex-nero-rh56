@@ -56,15 +56,17 @@ cd /home/jonas/Project/AnyDexGrasp
 
 ## 3. 整手缓存与碰撞筛选
 
+手部建模、选点及缓存说明统一见 [RH56F1 前置准备](../generate_mesh_and_pointcloud/rh56f1_urdf/README.md)。
+
 仅当终端 `RH56F1 convertible` 大于零时继续。首次按用到的档位生成缓存可能需要一些时间，后续复用。
 
 ```bash
 /home/jonas/miniconda3/envs/mujoco/bin/python -B \
-  generate_mesh_and_pointcloud/rh56f1_urdf/build_collision_cache.py \
+  generate_mesh_and_pointcloud/rh56f1_urdf/4_build_collision_cache.py \
   --input-grasps 1_own/data/scene_001/inference/grasps.npy --opening-margin-mm 5
 
 /home/jonas/miniconda3/envs/anydex/bin/python -B \
-  generate_mesh_and_pointcloud/rh56f1_urdf/filter_collisions.py \
+  generate_mesh_and_pointcloud/rh56f1_urdf/6_filter_scene_collisions.py \
   --scene 1_own/data/scene_001/scene.npy \
   --grasps 1_own/data/scene_001/inference/grasps.npy \
   --opening-margin-mm 5 \
@@ -82,7 +84,7 @@ cd /home/jonas/Project/AnyDexGrasp
 
 ```bash
 /home/jonas/miniconda3/envs/anydex/bin/python -B \
-  generate_mesh_and_pointcloud/rh56f1_urdf/filter_collisions.py \
+  generate_mesh_and_pointcloud/rh56f1_urdf/6_filter_scene_collisions.py \
   --scene 1_own/data/scene_001/scene.npy \
   --grasps 1_own/data/scene_001/inference/grasps.npy \
   --opening-margin-mm 5 \

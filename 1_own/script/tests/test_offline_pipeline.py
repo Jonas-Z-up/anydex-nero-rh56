@@ -51,7 +51,7 @@ class OfflinePipelineTests(unittest.TestCase):
         self.assertEqual(result[0, 3], 0)
         self.assertEqual(raw[0, 3], 0.02)
         np.testing.assert_allclose(inference.contact_centered(result), result)
-        from generate_mesh_and_pointcloud.rh56f1_urdf.convert_candidate import RH56F1Converter
+        from generate_mesh_and_pointcloud.rh56f1_urdf.core.convert_candidate import RH56F1Converter
         converted = RH56F1Converter().from_numpy(result)["converted"][0]
         np.testing.assert_allclose(np.array(converted["T_scene_grasp"])[:3, 3], [0.4, 0.12, 0.3])
 
