@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0]=[str(ROOT),str(ROOT/'1_own')]
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
 from nero.kinematics import fk, ik, segment_distance
-from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, validate_plan
+from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_state, validate_plan
 from nero.robot_worker import Robot, validate_joints
 from nero.rpc import WorkerClient
 from nero.transforms import (candidate_to_flange,load_handeye,matrix_pose,mount_from_model,
@@ -86,6 +86,23 @@ class CaptureChecks(unittest.TestCase):
                          hand=dict(angles=self.c['hand']['observe_controls']))
         self.after=dict(self.before,timestamp=10.2)
         self.camera=dict(requested_wall_time=10.05,received_wall_time=10.1,serial=self.c['camera']['serial'])
+
+    def test_observation_feedback_required(self):
+        original=copy.deepcopy(self.before)
+        require_observation_state(self.before,self.c)
+        near=copy.deepcopy(self.before);near['joints'][0]+=np.deg2rad(.5)
+        require_observation_state(near,self.c)
+        pictured=copy.deepcopy(self.before)
+        pictured['joints']=np.deg2rad([-3.40,4.64,3.60,57.80,3.98,-.39,97.17]).tolist()
+        with self.assertRaisesRegex(ValueError,'J7 当前97.17° / 目标85.00°'):
+            require_observation_state(pictured,self.c)
+        with self.assertRaisesRegex(ValueError,'J7=97.17°'):
+            validate_joints(pictured['joints'],self.c)
+        wrong_hand=copy.deepcopy(self.before)
+        wrong_hand['hand']['angles']=self.c['hand']['pregrasp_controls']
+        with self.assertRaisesRegex(ValueError,'观测手型'):
+            require_observation_state(wrong_hand,self.c)
+        self.assertEqual(self.before,original)
 
     def test_capture_bracketing(self):
         capture_stationary(self.before,self.after,self.camera,self.c,10.3)
