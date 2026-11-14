@@ -18,7 +18,7 @@ ROOT = OWN.parent
 sys.path[:0] = [str(ROOT),str(OWN),str(OWN/'script')]
 from nero.config import DEFAULT_CONFIG, digest, load_config, resolve_path
 from nero.kinematics import chain, fk
-from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate
+from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_state
 from nero.rpc import WorkerClient, socket_call
 from nero.transforms import load_handeye, mount_from_model, pose_distance, transform
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.collision_cache import CollisionCache, control_key
@@ -227,6 +227,8 @@ def run(args):
     try:
         if not args.replay or (args.mock and args.execute):
             worker=start_worker(config,config_path,args.mock,args.execute)
+            # Report setup errors before allocating/loading the GPU network.
+            require_observation_state(worker.call('status'),config)
         if not args.inference:
             from infer_grasps import load_model
             model=load_model(resolve_path(config['inference']['checkpoint']),config['inference']['num_seed'])
@@ -252,13 +254,10 @@ def run(args):
                 print('回放：'+str(capture)+'；假定观测位：'+str(assumed),flush=True)
             else:
                 before=worker.call('status')
-                q=np.asarray(before['joints'])
-                if np.rad2deg(np.max(np.abs(q-np.deg2rad(config['arm']['observe_joints_deg']))))>config['arm']['joint_tolerance_deg']:
-                    raise ValueError('先用已有 GUI 将机械臂移到观测位 [0,0,0,60,0,0,85]°，再关闭 GUI 启动采集')
-                if np.max(np.abs(np.asarray(before['hand']['angles'])-config['hand']['observe_controls']))>config['hand']['angle_tolerance']:
-                    raise ValueError('先将手设置为配置的 observe_controls，再关闭 GUI 启动采集')
+                require_observation_state(before,config)
                 time.sleep(config['arm']['settle_s'])
                 before=worker.call('status')
+                require_observation_state(before,config)
                 capture=current_trial/'capture'
                 camera=socket_call(resolve_path(config['camera']['socket']),'snapshot',output=str(capture.resolve()))
                 after=worker.call('status')

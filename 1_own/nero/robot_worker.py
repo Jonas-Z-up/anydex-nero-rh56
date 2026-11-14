@@ -19,8 +19,13 @@ from nero.transforms import matrix_pose, pose_distance, pose_matrix, transform
 def validate_joints(values, config):
     q = np.asarray(values,dtype=float)
     limits = np.deg2rad(config['arm']['joint_limits_deg'])
-    if q.shape != (7,) or not np.isfinite(q).all() or np.any(q<limits[:,0]) or np.any(q>limits[:,1]):
-        raise ValueError('Joint target outside configured/model limits')
+    if q.shape != (7,) or not np.isfinite(q).all():
+        raise ValueError('Expected seven finite joint radians')
+    outside=np.flatnonzero((q<limits[:,0])|(q>limits[:,1]))
+    if len(outside):
+        details='; '.join('J%d=%.2f° (configured %.2f..%.2f°)'%
+                         (i+1,np.rad2deg(q[i]),*np.rad2deg(limits[i])) for i in outside)
+        raise ValueError('Joint angles outside configured/model limits: '+details)
     return q
 
 

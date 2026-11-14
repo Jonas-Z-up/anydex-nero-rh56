@@ -17,6 +17,34 @@ from nero.rpc import receive_line
 from capture_scene import intrinsics_dict, valid_scene
 
 
+WINDOW = 'D435: RGB (left) / aligned depth (right) - Q or Esc exits'
+
+
+def check_preview_display():
+    if sys.platform.startswith('linux') and not (os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
+        raise RuntimeError('未检测到图形桌面（DISPLAY/WAYLAND_DISPLAY）。请在本机桌面终端运行以显示图像；'
+                           '无窗口服务请加 --no-preview。')
+
+
+def preview_image(color_bgr,depth,scale,cv2,max_depth_m=1.5):
+    """Compose RGB/depth without drawing on the source camera buffers."""
+    color_bgr,depth=np.asarray(color_bgr),np.asarray(depth)
+    if color_bgr.ndim!=3 or color_bgr.shape[2]!=3 or depth.shape!=color_bgr.shape[:2]:
+        raise ValueError('Preview requires aligned HxWx3 colour and HxW depth')
+    if not np.isfinite([scale,max_depth_m]).all() or min(scale,max_depth_m)<=0:
+        raise ValueError('Preview depth scale/range must be positive and finite')
+    # Clip instead of convertScaleAbs, so invalid negative values cannot turn
+    # positive and distant depths saturate at the specified display range.
+    intensity=np.rint(np.clip(depth.astype(np.float32)*scale/max_depth_m,0,1)*255).astype(np.uint8)
+    depth_view=cv2.applyColorMap(intensity,cv2.COLORMAP_JET)
+    depth_view[depth==0]=0
+    frame=np.hstack([color_bgr,depth_view])
+    for label,x in [('RGB',10),('Aligned depth: 0-%g m (black = invalid)'%max_depth_m,color_bgr.shape[1]+10)]:
+        cv2.putText(frame,label,(x,25),cv2.FONT_HERSHEY_SIMPLEX,.55,(0,0,0),3,cv2.LINE_AA)
+        cv2.putText(frame,label,(x,25),cv2.FONT_HERSHEY_SIMPLEX,.55,(255,255,255),1,cv2.LINE_AA)
+    return frame
+
+
 def save_snapshot(output, frames, rs, cv2, profile, config, request_time):
     depth_frame, color_frame = frames.get_depth_frame(), frames.get_color_frame()
     if not depth_frame or not color_frame:
@@ -52,7 +80,9 @@ def save_snapshot(output, frames, rs, cv2, profile, config, request_time):
     return dict(output=str(output.resolve()), **metadata)
 
 
-def serve(config, preview=False):
+def serve(config, preview=True):
+    if preview:
+        check_preview_display()
     import cv2
     import pyrealsense2 as rs
     camera = config['camera']
@@ -69,17 +99,29 @@ def serve(config, preview=False):
     align = rs.align(rs.stream.color)
     server = socket.socket(socket.AF_UNIX,socket.SOCK_STREAM)
     bound = False
+    window_open = False
     try:
+        scale=profile.get_device().first_depth_sensor().get_depth_scale()
+        if preview:
+            cv2.namedWindow(WINDOW,cv2.WINDOW_NORMAL)
+            window_open=True
+            cv2.resizeWindow(WINDOW,camera['width']*2,camera['height'])
         for _ in range(camera['warmup']):
             pipe.wait_for_frames(5000)
         server.bind(str(path)); bound = True
         os.chmod(path,0o600); server.listen(1)
         print('D435 ready: '+str(path), flush=True)
+        print('预览已开启：左侧 RGB，右侧对齐深度；Q/Esc 或关闭窗口退出。' if preview else
+              '无窗口模式（--no-preview）；相机快照服务保持运行。',flush=True)
         while True:
             frames = align.process(pipe.wait_for_frames(5000))
+            if not frames.get_depth_frame() or not frames.get_color_frame():
+                continue
             if preview:
-                cv2.imshow('D435 streaming (Q closes)',np.asanyarray(frames.get_color_frame().get_data()))
-                if cv2.waitKey(1)&255 in (27,ord('q')):
+                frame=preview_image(np.asanyarray(frames.get_color_frame().get_data()),
+                                    np.asanyarray(frames.get_depth_frame().get_data()),scale,cv2)
+                cv2.imshow(WINDOW,frame)
+                if cv2.waitKey(1)&255 in (27,ord('q'),ord('Q')) or cv2.getWindowProperty(WINDOW,cv2.WND_PROP_VISIBLE)<1:
                     break
             if not select.select([server],[],[],0)[0]:
                 continue
@@ -105,14 +147,22 @@ def serve(config, preview=False):
         server.close(); pipe.stop()
         if bound:
             path.unlink(missing_ok=True)
-        cv2.destroyAllWindows()
+        if window_open:
+            cv2.destroyAllWindows()
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--config',type=Path,default=DEFAULT_CONFIG)
+    display=parser.add_mutually_exclusive_group()
+    display.add_argument('--preview',dest='preview',action='store_true',help='Show live RGB + aligned depth (default)')
+    display.add_argument('--no-preview',dest='preview',action='store_false',help='Run camera snapshot service without a GUI window')
+    parser.set_defaults(preview=True)
+    return parser,parser.parse_args(argv)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config',type=Path,default=DEFAULT_CONFIG)
-    parser.add_argument('--preview',action='store_true')
-    args = parser.parse_args()
+    parser,args = parse_args()
     try:
         serve(load_config(args.config),args.preview)
     except KeyboardInterrupt:

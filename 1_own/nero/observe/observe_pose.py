@@ -83,6 +83,7 @@ def main():
     args = parser.parse_args()
     model, data, addresses = load_preview()
     print("目标关节角（度）：", TARGET_DEG.tolist())
+    print('采图观测手型：',HAND_CONTROLS)
     print(f"手部固定张开；绕安装轴旋转 {HAND_YAW_DEG:g}° 修正掌背朝向。")
     print('手部旋转已写入公共模型；这里不再额外旋转。J7=85°。')
     print("本程序只显示运动学姿态，不验证接触阻挡或动力学。", flush=True)

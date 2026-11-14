@@ -15,12 +15,14 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0]=[str(ROOT),str(ROOT/'1_own')]
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
 from nero.kinematics import fk, ik, segment_distance
-from nero.planning import capture_stationary, estimate_table, observation_hand_path, paths_for_candidate, validate_plan
+from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, validate_plan
 from nero.robot_worker import Robot, validate_joints
 from nero.rpc import WorkerClient
 from nero.transforms import (candidate_to_flange,load_handeye,matrix_pose,mount_from_model,
                              pose_distance,pose_matrix,quaternion_matrix)
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.convert_candidate import RH56F1Converter
+from generate_mesh_and_pointcloud.rh56f1_urdf.core.collision_cache import control_key
+from generate_mesh_and_pointcloud.rh56f1_urdf.core.filter_collisions import RH56F1CollisionFilter
 
 spec=importlib.util.spec_from_file_location('collector',ROOT/'1_own/collect_rh56f1_grasp_data.py')
 collector=importlib.util.module_from_spec(spec);spec.loader.exec_module(collector)
@@ -170,6 +172,27 @@ class MotionChecks(unittest.TestCase):
         plan=paths_for_candidate(candidate,fk(q),h,m,q,c)
         np.testing.assert_allclose(np.rad2deg(plan['drop'][-1]),c['arm']['drop_joints_deg'])
         np.testing.assert_allclose(plan['return'][0],plan['drop'][-1])
+
+    def test_mid_thumb_rotation_collision_is_rejected(self):
+        c,q,mount,he,candidate,plan,_=fixture()
+        class RotationCache:
+            def __init__(self):
+                self.manifest=dict(entries={control_key(controls):dict(controls=controls)
+                                           for controls in observation_hand_path(c)})
+            def get(self,key):
+                controls=self.manifest['entries'][key]['controls']
+                cell=np.array([[20,0,10] if controls[5]==1300 else [30,0,10]])
+                return dict(controls=controls,voxel_indices=cell,voxel_size_m=.01,points_hand_m=(cell+.5)*.01)
+        cache=RotationCache();hand=fk(q)@mount
+        scene_base=apply_points(hand,[[.205,.005,.105]])
+        detector=RH56F1CollisionFilter(cache,0)
+        for controls in (c['hand']['observe_controls'],c['hand']['pregrasp_controls']):
+            proxy=dict(candidate,lookup_key=control_key(controls),controls=controls,
+                       T_scene_hand=hand.tolist(),T_scene_grasp=hand.tolist())
+            self.assertFalse(detector.check(scene_base,proxy)['collision'])
+        scene_camera=apply_points(np.linalg.inv(np.asarray(plan['T_base_camera'])),scene_base)
+        with self.assertRaisesRegex(ValueError,'hand_prepare'):
+            check_plan(plan,scene_camera,-1,mount,cache,candidate,c)
 
     def test_ik_limits_and_disconnected_plan(self):
         c,q,_,_,_,plan,_=fixture()

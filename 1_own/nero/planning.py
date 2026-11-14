@@ -23,6 +23,24 @@ def observation_hand_path(config):
     return hand_control_path(h['observe_controls'],h['pregrasp_controls'],h['transition_step_units'])
 
 
+def require_observation_state(state,config):
+    """Check startup state; deliberately never commands automatic positioning."""
+    degrees=np.rad2deg(np.asarray(state['joints'],dtype=float))
+    target=np.asarray(config['arm']['observe_joints_deg'],dtype=float)
+    if degrees.shape!=(7,) or not np.isfinite(degrees).all():
+        raise ValueError('Missing/invalid joint feedback at observation check')
+    error=degrees-target
+    bad=np.flatnonzero(np.abs(error)>config['arm']['joint_tolerance_deg'])
+    if len(bad):
+        details='；'.join('J%d 当前%.2f° / 目标%.2f° / 偏差%+.2f°'%(i+1,degrees[i],target[i],error[i]) for i in bad)
+        raise ValueError('尚未到观测位（各轴允许偏差 %.2f°）：%s。请用 GUI 调整后关闭 GUI 重试；程序不会自动回观测位。'%
+                         (config['arm']['joint_tolerance_deg'],details))
+    angles=np.asarray(state['hand']['angles'],dtype=float)
+    expected=config['hand']['observe_controls']
+    if angles.shape!=(6,) or not np.isfinite(angles).all() or np.max(np.abs(angles-expected))>config['hand']['angle_tolerance']:
+        raise ValueError('请先将手设置为观测手型 %s，再关闭 GUI 重试；程序不会在预览模式切换手型。'%expected)
+
+
 def estimate_table(scene_base):
     """Dominant horizontal surface; fail if support/span is insufficient.
 
