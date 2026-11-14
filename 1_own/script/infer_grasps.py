@@ -10,8 +10,10 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[2]
-for directory in (ROOT, ROOT / "models", ROOT / "utils", ROOT / "pointnet2", ROOT / "knn"):
+for directory in (ROOT, ROOT / "models", ROOT / "utils", ROOT / "pointnet2", ROOT / "knn", Path(__file__).resolve().parent):
     sys.path.insert(0, str(directory))
+
+from cgr_features import FEATURE_CONVENTION, canonicalize_grasp_features
 
 
 def inference_points(scene, z_min, z_max, roi=None):
@@ -32,7 +34,7 @@ def inference_points(scene, z_min, z_max, roi=None):
     return result
 
 
-def decode_predictions(end_points):
+def decode_predictions(end_points, *, return_features=False):
     """Decode batch size 1, 48 angles x 5 depths into native GraspNet Nx17.
 
     Keep the original symmetric score/width and depth-bin conventions, but
@@ -73,7 +75,74 @@ def decode_predictions(end_points):
     object_id = torch.full_like(depth, -1)
     result = torch.cat([best_score[:, None], width[:, None], height[:, None], depth[:, None],
                         rotation.reshape(-1, 9), seeds, object_id[:, None]], dim=1)
-    return result[keep].detach().cpu().numpy().astype(np.float64)
+    all_grasps = result.detach().cpu().numpy().astype(np.float64)
+    objectness = keep.detach().cpu().numpy().astype(bool)
+    if not return_features:
+        return all_grasps[objectness]
+
+    def numpy(tensor):
+        return tensor.detach().cpu().numpy().copy()
+
+    # Preserve EVERY seed before objectness/width/NMS/top-k, including duplicate
+    # seed samples. seed row and sparse point index are distinct identifiers.
+    logits = end_points["stage3_grasp_features"]
+    if logits.ndim != 3 or tuple(logits.shape[:2]) != (1, len(scores)) or logits.shape[2] < 480:
+        raise ValueError("Expected batch-1 stage3_grasp_features with at least 480 raw channels")
+    features = {
+        "raw_logits": numpy(logits[0, :, :480]).astype(np.float32),
+        "seed_xyz_m": numpy(seeds),
+        "sparse_point_indices": numpy(end_points["stage2_seed_inds"][0]).astype(np.int64),
+        "view_indices": numpy(end_points["stage2_view_inds"][0]).astype(np.int64),
+        "view_scores": numpy(end_points["stage2_view_scores"][0]),
+        "view_xyz": numpy(end_points["stage2_view_xyz"][0]),
+        "angle_classes": numpy(angle_class).astype(np.int64),
+        "depth_classes": numpy(depth_class).astype(np.int64),
+        "depth_m": numpy(depth),
+        "objectness_mask": objectness,
+        "decoded_grasps": all_grasps,
+        "decoded_seed_rows": np.flatnonzero(objectness),
+    }
+    if not np.isfinite(features["raw_logits"]).all():
+        raise ValueError("Non-finite CGR raw logits")
+    return all_grasps[objectness], features
+
+
+def nms_with_seed_rows(raw, seed_rows, top_k):
+    """Carry exact identity through the native NMS, even for identical grasps.
+
+    Temporarily use object_id as a row token (not an object label); restore
+    original rows afterwards. Check the native extension preserved each token.
+    """
+    from graspnetAPI import GraspGroup
+
+    seed_rows = np.asarray(seed_rows, dtype=np.int64)
+    if not len(raw):
+        return raw.copy(), seed_rows.copy(), seed_rows.copy()
+    tagged = raw.copy()
+    tagged[:, 16] = np.arange(len(raw))
+    group = GraspGroup(tagged).nms(translation_thresh=0.02, rotation_thresh=np.deg2rad(20))
+    group.sort_by_score()
+    kept = np.asarray(group.grasp_group_array)
+    tokens = kept[:, 16].astype(np.int64)
+    if (np.any(tokens < 0) or np.any(tokens >= len(raw)) or
+            not np.array_equal(kept, tagged[tokens])):
+        raise ValueError("NMS did not preserve candidate row tokens")
+    selected = tokens[:top_k]
+    return raw[selected].copy(), seed_rows[selected], seed_rows[tokens]
+
+
+def prepare_feature_export(features, output_seed_rows):
+    """Append final aligned decision inputs to the all-seed feature archive."""
+    selected = np.asarray(output_seed_rows, dtype=np.int64)
+    # This pipeline does not flip poses; do not silently apply the UR5's
+    # camera-dependent flip_ggarray rule to RH56F1.
+    flips = np.zeros(len(selected), dtype=bool)
+    prepared = canonicalize_grasp_features(
+        features["raw_logits"][selected], features["angle_classes"][selected], flips)
+    return dict(features, output_seed_rows=selected, output_if_flip=flips,
+                grasp_preds_features=prepared,
+                schema_version=np.array(1, dtype=np.int64),
+                feature_convention=np.array(FEATURE_CONVENTION))
 
 
 def contact_centered(grasps):
@@ -110,10 +179,21 @@ def preview(scene, colors, raw, count):
     o3d.visualization.draw_geometries(geometries, window_name="D435 / raw two-finger candidates / camera frame")
 
 
-def infer(args):
+def load_model(checkpoint, num_seed=2048):
+    """Load once for the collection loop; the standalone CLI still calls infer()."""
+    import torch
+    from models.minkowski_graspnet_single_point import MinkowskiGraspNet
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA unavailable; use the anydex environment")
+    model = MinkowskiGraspNet(num_depth=5, num_seed=num_seed, is_training=False, half_views=False)
+    state = torch.load(str(checkpoint), map_location="cpu")
+    model.load_state_dict(state["model_state_dict"], strict=True)
+    return model.to("cuda:0").eval()
+
+
+def infer(args, model=None):
     import torch
     import MinkowskiEngine as ME
-    from graspnetAPI import GraspGroup
     from models.minkowski_graspnet_single_point import MinkowskiGraspNet
     from generate_mesh_and_pointcloud.rh56f1_urdf.core.convert_candidate import RH56F1Converter
 
@@ -144,30 +224,35 @@ def infer(args):
     print("Scene points: %d; inference voxels: %d; used: %d" % (len(scene), voxel_count, len(points)), flush=True)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
-    model = MinkowskiGraspNet(num_depth=5, num_seed=args.num_seed, is_training=False, half_views=False)
-    checkpoint = torch.load(str(args.checkpoint), map_location="cpu")
-    model.load_state_dict(checkpoint["model_state_dict"], strict=True)
-    model = model.to("cuda:0").eval()
-    del checkpoint
+    if model is None:
+        model = load_model(args.checkpoint, args.num_seed)
     coordinates, features = ME.utils.sparse_collate([coords], [torch.from_numpy(points)])
     sparse = ME.SparseTensor(features, coordinates, device=torch.device("cuda:0"))
     print("Weights loaded (5 depths); running GPU inference...", flush=True)
     with torch.no_grad():
-        raw = decode_predictions(model({"sinput": sparse, "point_clouds": [sparse.F]}))
+        raw, cgr = decode_predictions(model({"sinput": sparse, "point_clouds": [sparse.F]}), return_features=True)
     raw_count = len(raw)
     mask = np.isfinite(raw).all(axis=1) & (raw[:, 0] >= args.min_score) & (raw[:, 1] > 0.01) & (raw[:, 1] < 0.1)
     if args.min_approach_z is not None:
         mask &= raw[:, 10] >= args.min_approach_z  # R[2,0] in flattened row-major R
     raw = raw[mask]
+    seed_rows = cgr["decoded_seed_rows"][mask]
+    cgr["basic_filter_seed_rows"] = seed_rows.copy()
     converter = RH56F1Converter()
     raw, width_rejected = compatible_widths(raw, float(converter.widths[-1]), args.opening_margin_mm / 1000)
-    # NMS and score sorting retain the exact same row pairing in both exports.
-    if len(raw):
-        group = GraspGroup(raw).nms(translation_thresh=0.02, rotation_thresh=np.deg2rad(20))
-        group.sort_by_score()
-        raw = np.asarray(group.grasp_group_array[:args.top_k], dtype=np.float64)
+    width_keep = np.ones(len(seed_rows), dtype=bool)
+    for rejection in width_rejected:
+        index = rejection["pre_nms_input_index"]
+        rejection["source_seed_row"] = int(seed_rows[index])
+        width_keep[index] = False
+    seed_rows = seed_rows[width_keep]
+    cgr["width_filter_seed_rows"] = seed_rows.copy()
+    raw, seed_rows, cgr["nms_seed_rows"] = nms_with_seed_rows(raw, seed_rows, args.top_k)
+    feature_export = prepare_feature_export(cgr, seed_rows)
     adapted = contact_centered(raw)
     converted = converter.from_numpy(adapted, opening_margin_m=args.opening_margin_mm / 1000)
+    for candidate in converted["converted"] + converted["rejected"]:
+        candidate["source_seed_row"] = int(seed_rows[candidate["input_index"]])
     digest = hashlib.sha256()
     with args.checkpoint.open("rb") as stream:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
@@ -187,6 +272,19 @@ def infer(args):
         "opening_margin_mm": args.opening_margin_mm,
         "raw_grasps.npy": "Native GraspNet Nx17: translation is seed; depth retained.",
         "grasps.npy": "RH56F1 input Nx17: translation = seed + rotation[:,0] * native_depth; depth = 0.",
+        "cgr_features.npz": {
+            "schema_version": 1, "feature_convention": FEATURE_CONVENTION,
+            "raw_logits": "All seeds Sx480, float32: 240 score logits then 240 width logits, each angle-major/depth-minor. No sigmoid.",
+            "grasp_preds_features": "Nx480 prepared inputs, row-aligned with raw_grasps.npy / grasps.npy. Do not normalize twice.",
+            "output_seed_rows": "Final row i -> all-seed row; collision input_index is the same final row i.",
+            "trace": "decoded/basic_filter/width_filter/nms/output_seed_rows track every selection stage; nms rows are score-sorted before top-k.",
+            "angle_classes": "All-seed decoder bin 0..23; theta=(class-12)*pi/24. Not the upstream training JSON's 12-bin angle type.",
+            "depth_classes": "All-seed bins 0..4 -> [0.005, 0.01, 0.02, 0.03, 0.04] metres, retained despite depth-zeroed grasps.npy.",
+            "output_if_flip": "All false: current RH56F1 poses are not flipped. Feature helper supports explicit future pose-flip flags.",
+            "upstream": ["models/minkowski_graspnet_single_point.py:MinkowskiGraspNet.forward",
+                         "robot_inspire.py:parse_preds/get_graspgroup_features",
+                         "dataset/multifinger_hand.py:MultifingerDataset.__getitem__"],
+        },
         "depth_offset_consumed": True, "additional_approach_offset_m": 0,
         "collision_scene": str((args.capture / "scene.npy").resolve()),
         "scope": "Offline candidates only. No arm/hand commands, no learned RH56F1 decision model.",
@@ -194,6 +292,7 @@ def infer(args):
     args.output.mkdir(parents=True, exist_ok=False)
     np.save(args.output / "raw_grasps.npy", raw)
     np.save(args.output / "grasps.npy", adapted)
+    np.savez_compressed(args.output / "cgr_features.npz", **feature_export)
     (args.output / "inference.json").write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     (args.output / "rh56f1_candidates.json").write_text(json.dumps(converted, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print("Exported: %d; RH56F1 convertible: %d; conversion rejected: %d" % (

@@ -1,0 +1,56 @@
+"""One configuration for rendering, calibration and collection (Python 3.8+)."""
+import hashlib
+import json
+from pathlib import Path
+import math
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG = ROOT / "1_own/config/nero_rh56f1.json"
+
+
+def resolve_path(value):
+    path = Path(value).expanduser()
+    return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
+
+
+def load_config(path=DEFAULT_CONFIG):
+    config = json.loads(Path(path).read_text(encoding="utf-8"))
+    if config.get("schema_version") != 1:
+        raise ValueError("Unsupported collection config")
+    a,c,h = config['arm'],config['collision'],config['hand']
+    limits = a['joint_limits_deg']
+    if len(limits)!=7 or any(len(pair)!=2 or not all(math.isfinite(v) for v in pair) or pair[0]>=pair[1] for pair in limits):
+        raise ValueError('Invalid seven joint limits')
+    for key in ('observe_joints_deg','drop_joints_deg'):
+        values=a[key]
+        if values is None and key=='drop_joints_deg':
+            continue
+        if len(values)!=7 or any(not math.isfinite(v) or not lo<=v<=hi for v,(lo,hi) in zip(values,limits)):
+            raise ValueError('Invalid joint preset: '+key)
+    bounds=[(900,1740)]*4+[(1100,1350),(600,1800)]
+    for key in ('observe_controls','pregrasp_controls','close_controls'):
+        values=h[key]
+        if len(values)!=6 or any(type(v) is not int or not lo<=v<=hi for v,(lo,hi) in zip(values,bounds)):
+            raise ValueError('Invalid six hand angles: '+key)
+    for key,pairs in [('forces',[(0,1000)]*4+[(0,1500)]*2),('speeds',[(1,2500)]*6),('mode',[(0,2)]*6)]:
+        values=h[key]
+        if len(values)!=6 or any(type(v) is not int or not lo<=v<=hi for v,(lo,hi) in zip(values,pairs)):
+            raise ValueError('Invalid hand '+key)
+    if not 1<=a['speed_percent']<=20:
+        raise ValueError('Initial arm speed must be 1..20 percent')
+    if type(h['transition_step_units']) is not int or not 1<=h['transition_step_units']<=100:
+        raise ValueError('Hand transition sampling step must be an integer in 1..100')
+    for section,keys in [(a,('feedback_max_age_s','motion_timeout_s','settle_s','max_joint_step_deg','transit_step_deg')),
+                         (c,('approach_mm','path_step_mm','table_clearance_mm','arm_radius_mm')),
+                         (h,('move_timeout_s','close_hold_s','angle_tolerance'))]:
+        if any(not math.isfinite(section[key]) or section[key]<=0 for key in keys):
+            raise ValueError('Motion/collision parameters must be positive and finite')
+    if c['table_height_m'] is not None and not math.isfinite(c['table_height_m']):
+        raise ValueError('Invalid table height')
+    if c['extra_depth_mm']!=0:
+        raise ValueError('First collection version supports only extra_depth_mm=0')
+    return config
+
+
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()

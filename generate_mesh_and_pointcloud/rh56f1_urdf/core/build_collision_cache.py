@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .collision_cache import file_digest, fingerprint
+from .collision_cache import control_key, file_digest, fingerprint
 from .convert_candidate import RH56F1Converter
 from .generate_geometry import DEFAULT_MODEL, HandGeometry, surface_samples, voxel_centres, write_ply
 from .paths import HERE, CONFIG, DEFAULT_CACHE, DEFAULT_TABLE
@@ -26,10 +26,15 @@ def geometry_sources(hand, table_path):
     return [{"path": str(path.resolve()), "sha256": file_digest(path)} for path in sorted(paths)]
 
 
-def prepare_cache(keys, directory=DEFAULT_CACHE, table_path=DEFAULT_TABLE):
+def prepare_cache(keys, directory=DEFAULT_CACHE, table_path=DEFAULT_TABLE, extra_controls=()):
     converter = RH56F1Converter(table_path)
     entries = {entry["key"]: entry for entry in converter.entries}
-    keys = sorted(set(keys))
+    extra_keys = []
+    for controls in extra_controls:
+        key = control_key(controls)
+        entries[key] = dict(key=key,controls=controls)
+        extra_keys.append(key)
+    keys = sorted(set(keys)|set(extra_keys))
     if not keys or any(key not in entries for key in keys):
         raise ValueError("Specify at least one valid lookup key")
     directory = Path(directory)
@@ -60,7 +65,7 @@ def prepare_cache(keys, directory=DEFAULT_CACHE, table_path=DEFAULT_TABLE):
                 continue
         entry = entries[key]
         frame = hand.frame_from_controls(entry["controls"])
-        if not np.allclose(frame["T_hand_grasp"], entry["T_hand_grasp"], atol=1e-10, rtol=0):
+        if 'T_hand_grasp' in entry and not np.allclose(frame["T_hand_grasp"], entry["T_hand_grasp"], atol=1e-10, rtol=0):
             raise ValueError("Lookup geometry is stale for %s; run 2_build_width_table.py first" % key)
         triangles = hand.mesh_in_hand_frame()
         points, normals = surface_samples(triangles, config["surface_samples"], config["random_seed"])
@@ -88,13 +93,14 @@ def prepare_cache(keys, directory=DEFAULT_CACHE, table_path=DEFAULT_TABLE):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    source = parser.add_mutually_exclusive_group(required=True)
+    source = parser.add_mutually_exclusive_group()
     source.add_argument("--width-mm", nargs="+", type=float)
     source.add_argument("--input-grasps", type=Path, help="Nx17 GraspNet candidates, metres")
     source.add_argument("--index-controls", nargs="+", type=int, help="Specific table controls, 1300..1740")
     parser.add_argument("--opening-margin-mm", type=float, default=0)
     parser.add_argument("--table", type=Path, default=DEFAULT_TABLE)
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
+    parser.add_argument('--controls-json',type=Path,help='Additional full six-channel poses (JSON list); not width-table entries')
     args = parser.parse_args()
     try:
         converter = RH56F1Converter(args.table)
@@ -109,10 +115,15 @@ def main():
                 raise ValueError("No convertible candidates; no cache files generated")
         elif args.index_controls is not None:
             keys = ["index_%d" % value for value in args.index_controls]
-        else:
+        elif args.width_mm is not None:
             keys = [converter.convert(value / 1000, [0, 0, 0], np.eye(3), opening_margin_m=margin)["lookup_key"]
                     for value in args.width_mm]
-        prepare_cache(keys, args.cache, args.table)
+        else:
+            keys = []
+        controls = json.loads(args.controls_json.read_text(encoding='utf-8')) if args.controls_json else []
+        if not keys and not controls:
+            raise ValueError('Specify width-table candidates or --controls-json')
+        prepare_cache(keys, args.cache, args.table,extra_controls=controls)
     except (ValueError, OSError, KeyError) as exc:
         parser.error(str(exc))
 

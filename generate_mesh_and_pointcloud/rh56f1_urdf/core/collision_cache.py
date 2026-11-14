@@ -22,6 +22,13 @@ def fingerprint(sources):
     return hashlib.sha256(json.dumps(sources, sort_keys=True).encode("utf-8")).hexdigest()
 
 
+def control_key(controls):
+    """Stable key for full hand poses outside the Thumb_Index width table."""
+    if len(controls)!=6 or any(type(v) is not int for v in controls):
+        raise ValueError('Expected six integer hand controls')
+    return 'controls_'+'_'.join(str(v) for v in controls)
+
+
 class CollisionCache:
     def __init__(self, directory=DEFAULT_CACHE, table_path=DEFAULT_TABLE):
         self.directory = Path(directory)

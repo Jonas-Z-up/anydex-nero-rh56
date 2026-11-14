@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "fingerprint": "014411c171cd89ade5aa811ad2d4cb93c761839d2a063af1efcdb34ea9352443",
+  "fingerprint": "a0d961a2ca251a208ce6632c39625d570bd8a2fdc4ad8bb810b9139fd7716617",
   "sources": [
     {
       "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/config/control_mapping.json",
@@ -12,7 +12,7 @@
     },
     {
       "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/build_collision_cache.py",
-      "sha256": "c42cfc9fc48a1c3832cf0bd639df92850a8363cda01d8d288d5e090b2e2ddef8"
+      "sha256": "d85161ca6887397a491deac5ffb4571b5331ee3aaba1703fc5e0c0515690ed5f"
     },
     {
       "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/generate_geometry.py",
@@ -153,156 +153,156 @@
   "voxel_size_m": 0.003,
   "method": "Area-weighted surface samples, inward normal offsets, occupied 3D grid cells. Approximate occupancy, not a complete solid model.",
   "entries": {
-    "index_1495": {
-      "npz": "014411c171cd89ad/index_1495.npz",
-      "ply": "014411c171cd89ad/index_1495.ply",
-      "sha256": "435702521095f76508b7ba603fb8d55b43651c4f58b12211eabc1dfae37c8a2d",
-      "points": 32669,
+    "controls_1740_1740_1740_1740_1350_1000": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1000.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1000.ply",
+      "sha256": "516403c9d59a7001dbca7f787a02bb2bd836c282774688313bac7016d8d01a0e",
+      "points": 32582,
       "controls": [
         1740,
         1740,
         1740,
-        1495,
+        1740,
         1350,
-        900
+        1000
       ]
     },
-    "index_1498": {
-      "npz": "014411c171cd89ad/index_1498.npz",
-      "ply": "014411c171cd89ad/index_1498.ply",
-      "sha256": "76457d0a6744b910487a96ce4a2bbc94d29138b037d1a2bc64884d34bb72097b",
-      "points": 32659,
+    "controls_1740_1740_1740_1740_1350_1100": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1100.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1100.ply",
+      "sha256": "33083fd50ea53391739e028b9a8ad11b03097442d33b08af86a19aeaa050122e",
+      "points": 32582,
       "controls": [
         1740,
         1740,
         1740,
-        1498,
+        1740,
         1350,
-        900
+        1100
       ]
     },
-    "index_1501": {
-      "npz": "014411c171cd89ad/index_1501.npz",
-      "ply": "014411c171cd89ad/index_1501.ply",
-      "sha256": "3c3582d6b1999b1d2c3ae71c991b023e06b6f5fe29d277fcf61132e7efe45333",
-      "points": 32647,
+    "controls_1740_1740_1740_1740_1350_1200": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1200.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1200.ply",
+      "sha256": "b521b70e98ef4a66d4c83b4432933a471a398686dc266b4b06f18f3af682a63c",
+      "points": 32598,
       "controls": [
         1740,
         1740,
         1740,
-        1501,
+        1740,
         1350,
-        900
+        1200
       ]
     },
-    "index_1504": {
-      "npz": "014411c171cd89ad/index_1504.npz",
-      "ply": "014411c171cd89ad/index_1504.ply",
-      "sha256": "cc1c7205816bb28ed6550475125c9a882670f7cf50facdae61cda5fabffc4a8f",
-      "points": 32642,
+    "controls_1740_1740_1740_1740_1350_1300": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1300.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1300.ply",
+      "sha256": "c8105f6c5622bc816ceb02de4c7535c90e9b8b7e8c807939f18361efe63e8ded",
+      "points": 32572,
       "controls": [
         1740,
         1740,
         1740,
-        1504,
+        1740,
         1350,
-        900
+        1300
       ]
     },
-    "index_1508": {
-      "npz": "014411c171cd89ad/index_1508.npz",
-      "ply": "014411c171cd89ad/index_1508.ply",
-      "sha256": "1345aa3b79561bf49acf9989f3c0db28e245fb549ab7f16b7e3d2481299eaf06",
-      "points": 32645,
+    "controls_1740_1740_1740_1740_1350_1400": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1400.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1400.ply",
+      "sha256": "1817cff5f4e308880ac7ed02d8ee6f748f70b13363c38f3898881989bf49dbb2",
+      "points": 32595,
       "controls": [
         1740,
         1740,
         1740,
-        1508,
+        1740,
         1350,
-        900
+        1400
       ]
     },
-    "index_1514": {
-      "npz": "014411c171cd89ad/index_1514.npz",
-      "ply": "014411c171cd89ad/index_1514.ply",
-      "sha256": "3de94188b07b1bcf3f3d551ffa7ee84a4c956cf5158af4f8594f4b4b4a336144",
-      "points": 32650,
-      "controls": [
-        1740,
-        1740,
-        1740,
-        1514,
-        1350,
-        900
-      ]
-    },
-    "index_1623": {
-      "npz": "014411c171cd89ad/index_1623.npz",
-      "ply": "014411c171cd89ad/index_1623.ply",
-      "sha256": "4b5ca31f949930d12c800f998b511039e68db48e95ac56a29edf97e5445336c9",
-      "points": 32603,
-      "controls": [
-        1740,
-        1740,
-        1740,
-        1623,
-        1350,
-        900
-      ]
-    },
-    "index_1647": {
-      "npz": "014411c171cd89ad/index_1647.npz",
-      "ply": "014411c171cd89ad/index_1647.ply",
-      "sha256": "ee0f68d30cd3d6502340a290a32d3cbfb35af31bcc42ec7b0a8aa02eb35f075c",
+    "controls_1740_1740_1740_1740_1350_1500": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1500.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1500.ply",
+      "sha256": "2fc8b3bc52f2f30903e822eca453012ff53ac940a434e2759c881641c43dbc2e",
       "points": 32590,
       "controls": [
         1740,
         1740,
         1740,
-        1647,
+        1740,
         1350,
-        900
+        1500
       ]
     },
-    "index_1662": {
-      "npz": "014411c171cd89ad/index_1662.npz",
-      "ply": "014411c171cd89ad/index_1662.ply",
-      "sha256": "09657123138f68607287ed24e4c23f6764f688fb352407a1397457c540617030",
-      "points": 32578,
+    "controls_1740_1740_1740_1740_1350_1600": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1600.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1600.ply",
+      "sha256": "2bcba5ab0c0372bae443f9903245ea54ce884b6877fe7f4a80a5fcf345cbfb02",
+      "points": 32549,
       "controls": [
         1740,
         1740,
         1740,
-        1662,
+        1740,
         1350,
-        900
+        1600
       ]
     },
-    "index_1663": {
-      "npz": "014411c171cd89ad/index_1663.npz",
-      "ply": "014411c171cd89ad/index_1663.ply",
-      "sha256": "d45ab446856b99f0c15b52c8cbca7f6ff74d9a3979d83bdd50a3eb3354360a6c",
-      "points": 32579,
+    "controls_1740_1740_1740_1740_1350_1700": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1700.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1700.ply",
+      "sha256": "f9124091e8ce8f6a28d3b63922ce6ecb19c87f78760ea4cda74c87360f60be86",
+      "points": 32515,
       "controls": [
         1740,
         1740,
         1740,
-        1663,
+        1740,
         1350,
-        900
+        1700
       ]
     },
-    "index_1701": {
-      "npz": "014411c171cd89ad/index_1701.npz",
-      "ply": "014411c171cd89ad/index_1701.ply",
-      "sha256": "e842ef131044ff74af65e73d6f7abd77f05ec06ee7da979a5b79717758c13546",
-      "points": 32562,
+    "controls_1740_1740_1740_1740_1350_1800": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1800.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_1800.ply",
+      "sha256": "9d031057719ffe6ef922ab152dc248fc012fb32f71b5c43dddb16013c33beb2a",
+      "points": 32405,
       "controls": [
         1740,
         1740,
         1740,
-        1701,
+        1740,
+        1350,
+        1800
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_900": {
+      "npz": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_900.npz",
+      "ply": "a0d961a2ca251a20/controls_1740_1740_1740_1740_1350_900.ply",
+      "sha256": "d2cf84793d066d4aa7811a9adf405b04c815ec2d61efb38911086a8a4a60e969",
+      "points": 32547,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        900
+      ]
+    },
+    "index_1740": {
+      "npz": "a0d961a2ca251a20/index_1740.npz",
+      "ply": "a0d961a2ca251a20/index_1740.ply",
+      "sha256": "727628adfb1aab08f3ff507ec1598519a5fbb8686c600c66f4a8ce0c24595120",
+      "points": 32547,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
         1350,
         900
       ]

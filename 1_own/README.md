@@ -1,6 +1,7 @@
-# D435 → AnyDexGrasp → RH56F1 离线流程
+# D435 → AnyDexGrasp → RH56F1
 
-本目录新增代码只采集图像、进行候选推理和预抓取转换，不导入机器人或手的驱动，不执行运动。
+离线脚本负责采图、推理和预抓取转换。新增 NERO 实物采集入口及双终端指令见
+[NERO/RH56F1 运行说明](nero/README.md)，仅带 `--execute` 的采集入口允许运动。
 以下命令均在 `/home/jonas/Project/AnyDexGrasp` 中运行。
 
 ## 程序与结果
@@ -9,7 +10,9 @@
 | --- | --- |
 | `D435/capture_scene.py` | 自动识别唯一 D435/D435i，采集对齐 RGB-D；使用 librealsense 的实际内参、畸变模型和深度比例生成点云 |
 | `script/infer_grasps.py` | 读取保存的场景，用五档深度网络推理、去重、排序，保存原始候选与 RH56F1 候选转换结果 |
+| `script/cgr_features.py` | 训练/推理共用的 480 维原始预测特征规范化；支持明确的角度类与位姿翻转标记 |
 | `script/tests/test_offline_pipeline.py` | 无硬件测试：无效深度过滤与颜色配对、推理裁剪、对称候选解码、抓取深度偏移及现有转换器衔接 |
+| `script/tests/test_cgr_features.py` | 与上游推理/训练函数数值对照、原始 logits 留存、NMS 索引追踪与空结果存取测试 |
 
 采集输出：`color.png`（彩色图）、`depth.npy`（原始 uint16 深度）、`camera.json`（相机参数和比例）、`scene.npy`（所有有效观测点，N×3，米）、`colors.npy`（对应 RGB，0..1）。
 
@@ -17,6 +20,7 @@
 
 - `raw_grasps.npy`：原始 GraspNet N×17，保留网络预测的抓取深度。
 - `grasps.npy`：供 RH56F1 碰撞流程使用的 N×17。原始深度已一次性计入抓取中心：`t_contact = t_seed + R[:,0] * depth`；depth 列置零，两份数组的行一一对应。
+- `cgr_features.npz`：所有 seed 的原始 480 维特征、角度/深度/view 元数据、分阶段筛选索引，以及与最终 N 个候选一一对应的决策输入；格式见下文。
 - `rh56f1_candidates.json`：预抓取控制值、手 base_link 位姿及宽度超限等拒绝原因。
 - `inference.json`：权重、推理参数、数量、坐标约定。
 
@@ -53,6 +57,55 @@ cd /home/jonas/Project/AnyDexGrasp
 可使用 `--z-min 0.3 --z-max 0.8`，或 `--roi -0.2 0.2 -0.15 0.15` 限定推理区域（相机 XY，米）。没有沿用原机械臂的固定工作空间/朝向过滤。
 如需只看朝相机前方接近的候选，可显式加 `--min-approach-z 0.5`；默认不限制，避免假定相机安装朝向。
 显存不足时可加 `--max-points 20000 --num-seed 1024` 或缩小 ROI；重新推理使用新的 `--output` 目录。
+
+### CGR 特征保存及原仓库对应关系
+
+该导出补齐决策模型所需的表征输入；当前仍按二指分数排序，未启用 RH56F1 学习评分器。
+已有场景无需重新采集，使用原 `--capture` 和新的 `--output`（例如 `1_own/data/scene_002/inference_cgr`）重新推理即可生成特征。旧 Nx17 文件不能逆推出完整 480 维预测。
+
+`cgr_features.npz` 用 `np.load(path, allow_pickle=False)` 读取。S 是网络输出的所有 seed 数，N 是最终导出的候选数：
+
+| 字段 | 维度 / 含义 |
+| --- | --- |
+| `raw_logits` | S×480，float32；前240维 score logits，后240维 width logits；两块都按48角度×5深度展开，深度维变化最快；没有 sigmoid |
+| `decoded_grasps` | S×17，每个 seed 的原生最佳候选，尚未应用 objectness、过滤、NMS、top-k；包括背景 seed |
+| `seed_xyz_m`、`sparse_point_indices` | S×3 / S；相机系 seed 位置及网络稀疏输入点索引。重复采样同一个点时，不同 seed 行仍有不同身份 |
+| `view_indices`、`view_scores`、`view_xyz` | S / S / S×3；网络选中的 view 编号、graspness 与方向 |
+| `angle_classes` | S；原始48方向网格上的解码角度类，当前最佳对向角度位于0..23；物理角度为 `(class-12)*pi/24` |
+| `depth_classes`、`depth_m` | S；原始深度类0..4及对应米值 `[0.005, 0.01, 0.02, 0.03, 0.04]`，不会因 `grasps.npy` 深度清零而丢失 |
+| `objectness_mask` | S；哪些 seed 被识别为物体 |
+| `decoded_seed_rows` | objectness 后的候选→全 seed 行号 |
+| `basic_filter_seed_rows` | 有效性/分数/宽度初筛及可选接近方向限制后的全 seed 行号 |
+| `width_filter_seed_rows` | RH56F1 最大开口筛选后的全 seed 行号 |
+| `nms_seed_rows` | NMS 后按分数降序的全部 seed 行号，尚未截断 top-k |
+| `output_seed_rows` | N；最终候选编号 i→全 seed 行号，顺序与两份最终 Nx17 完全相同 |
+| `output_if_flip` | N；当前全部 false，因为 RH56F1 流程未改变候选位姿的朝向；不自动套用 UR5 的方向翻转规则 |
+| `grasp_preds_features` | N×480；最终候选已按角度和翻转标记规范化的决策输入，不能再次规范化 |
+| `schema_version`、`feature_convention` | 存档格式版本与特征处理约定 |
+
+`rh56f1_candidates.json` 的转换结果/拒绝记录和推理时的超宽拒绝记录另有 `source_seed_row`，便于追踪。碰撞筛选输出的 `input_index=i` / `accepted_input_indices` 可直接索引 `grasp_preds_features[i]`；必须使用同一次运行的候选及特征文件。
+
+```python
+import numpy as np
+
+with np.load("1_own/data/scene_002/inference_cgr/cgr_features.npz", allow_pickle=False) as cgr:
+    i = 0  # grasps.npy 行号，也对应碰撞结果的 input_index
+    decision_input = cgr["grasp_preds_features"][i]  # (480,)，已规范化
+    seed_row = int(cgr["output_seed_rows"][i])
+    original_logits = cgr["raw_logits"][seed_row]  # (480,)，原始未规范化
+```
+
+代码与[原论文仓库](https://github.com/graspnet/AnyDexGrasp)对应关系：
+
+| 本项目位置 | 上游文件 / 函数 | 对应处理 |
+| --- | --- | --- |
+| `infer_grasps.py:decode_predictions(return_features=True)` | [`models/minkowski_graspnet_single_point.py`](https://github.com/graspnet/AnyDexGrasp/blob/main/models/minkowski_graspnet_single_point.py) 的 `MinkowskiGraspNet.forward`；[`robot_inspire.py`](https://github.com/graspnet/AnyDexGrasp/blob/main/robot_inspire.py) 的 `parse_preds` | 从 `stage3_grasp_features[..., :480]` 留存原始 logits，并保留 seed/view/角度/深度关系 |
+| `cgr_features.py:canonicalize_grasp_features` | `robot_inspire.py:get_graspgroup_features` | 翻转时交换各块前后24个方向，然后各自按原始角度类向前循环移位 |
+| 同一共享函数，供未来 RH56F1 数据加载器调用 | [`dataset/multifinger_hand.py`](https://github.com/graspnet/AnyDexGrasp/blob/main/dataset/multifinger_hand.py) 的 `MultifingerDataset.__getitem__` | 对齐训练与推理处理；上游训练 JSON 角度类型需先换算成 `12+2*angle_type`，不能当作原始48方向类直接传入 |
+| `infer_grasps.py:nms_with_seed_rows`、`prepare_feature_export` 及 NPZ 写盘 | 上游沿筛选/排序同步传递 `grasp_features` 的流程 | 本项目新增独立 NPZ 与索引追踪，确保 NMS/排序后特征不串行 |
+
+后续训练时可直接使用已规范化的 `grasp_preds_features`；或将 `script/` 加入模块搜索路径，导入 `canonicalize_grasp_features(raw_logits, angle_classes, if_flip)`，由原始预测重新生成。该函数只转换特征，不改变手位姿；只有实际进行相应位姿翻转时才传 true。
+这次补齐的是特征接口，不包含成功标签、抓型/额外深度标签、RH56F1 数据加载器或评分器训练。
 
 ## 3. 整手缓存与碰撞筛选
 
