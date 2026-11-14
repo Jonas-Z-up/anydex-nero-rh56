@@ -1,4 +1,4 @@
-"""NERO/RH56F1 worker. Default CLI is read-only; --allow-motion enables RPC motion."""
+"""NERO/RH56F1 worker with separate observation and grasp motion permissions."""
 import argparse
 import contextlib
 import json
@@ -12,13 +12,19 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
-from nero.kinematics import fk
+from nero.kinematics import fk, interpolate_joints
+from nero.planning import feedback_limits_deg, hand_control_path, require_observation_start, require_observation_state
+from nero.serial_port import resolve_hand_port
 from nero.transforms import matrix_pose, pose_distance, pose_matrix, transform
 
 
-def validate_joints(values, config):
+class EnableNotReady(RuntimeError):
+    """No reported fault, but enable/brake-release feedback is not ready yet."""
+
+
+def validate_joints(values, config,allow_j7_recovery=False):
     q = np.asarray(values,dtype=float)
-    limits = np.deg2rad(config['arm']['joint_limits_deg'])
+    limits = np.deg2rad(feedback_limits_deg(config,allow_j7_recovery))
     if q.shape != (7,) or not np.isfinite(q).all():
         raise ValueError('Expected seven finite joint radians')
     outside=np.flatnonzero((q<limits[:,0])|(q>limits[:,1]))
@@ -30,12 +36,15 @@ def validate_joints(values, config):
 
 
 class Robot:
-    def __init__(self,config,mock=False):
+    def __init__(self,config,mock=False,observation=False):
         self.config,self.mock = config,mock
         self.arm = self.hand = None
         self.q = np.deg2rad(config['arm']['observe_joints_deg'])
         self.angles = list(config['hand']['observe_controls'])
         self.stopped = False
+        self.motion_started = False
+        self.observation_recovery = observation
+        self.command_in_progress = False
         if mock:
             return
         sys.path.insert(0,str(resolve_path(config['sdk_path'])))
@@ -44,6 +53,8 @@ class Robot:
         from hand_driver import HandDriver
         a,h = config['arm'],config['hand']
         try:
+            port=resolve_hand_port(h['port'],h.get('auto_detect_port',False),h.get('port_wait_s',0))
+            print('RH56F1 串口：%s'%port,file=sys.stderr,flush=True)
             self.arm = ArmDriver(a['interface'],a['bitrate'])
             # This worker reads SDK feedback directly; keep the driver's callback
             # queue bounded instead of retaining every CAN sample for a long run.
@@ -52,7 +63,7 @@ class Robot:
                     pass
             self.arm._received = Sink()
             self.arm.connect()
-            self.hand = HandDriver(h['port'],h['baudrate'],h['id'])
+            self.hand = HandDriver(port,h['baudrate'],h['id'])
             self.hand.connect()
             deadline = time.monotonic()+3
             while True:
@@ -70,7 +81,7 @@ class Robot:
             raise RuntimeError('Worker is stopped after an error; restart after inspection')
         if self.mock:
             return dict(joints=self.q.tolist(),T_base_flange=fk(self.q).tolist(),
-                        timestamp=time.time(),enabled=[True]*7,mock=True)
+                        timestamp=time.time(),enabled=[True]*7,motion_status=0,mock=True)
         robot = self.arm.robot
         if self.arm.callback_error:
             raise RuntimeError(self.arm.callback_error)
@@ -79,12 +90,24 @@ class Robot:
         if any(s is None or not 0<=now-s.timestamp<=self.config['arm']['feedback_max_age_s'] for s in samples):
             raise RuntimeError('Missing/stale NERO joint, flange or status feedback')
         joint,pose,status = samples
-        if int(status.msg.arm_status)!=0 or status.msg.err_code!=0 or int(status.msg.motion_status)!=0:
-            raise RuntimeError('NERO reports fault: '+str(status.msg))
+        arm_status=int(status.msg.arm_status)
         enabled = robot.get_joints_enable_status_list()
+        motion_status=int(status.msg.motion_status)
+        moving_normally=motion_status==1 and self.command_in_progress
+        if status.msg.err_code!=0 or (motion_status!=0 and not moving_normally):
+            raise RuntimeError('NERO reports fault: '+str(status.msg))
+        if arm_status==0x06:
+            # Disabled startup is readable so the near-start check can run BEFORE
+            # enable. Never accept this state as readiness to move or stay enabled.
+            startup_disabled=(not self.motion_started and not require_enabled and
+                              len(enabled)==7 and not all(enabled))
+            if not startup_disabled:
+                raise EnableNotReady('NERO 关节抱闸尚未释放（0x06），禁止运动：'+str(status.msg))
+        elif arm_status!=0:
+            raise RuntimeError('NERO reports fault: '+str(status.msg))
         if require_enabled and (len(enabled)!=7 or not all(enabled)):
-            raise RuntimeError('NERO joints are not all enabled')
-        q = validate_joints(list(joint.msg),self.config)
+            raise EnableNotReady('NERO joints are not all enabled')
+        q = validate_joints(list(joint.msg),self.config,self.observation_recovery)
         flange = pose_matrix(list(pose.msg))
         distance,angle = pose_distance(flange,fk(q))
         a = self.config['arm']
@@ -92,7 +115,23 @@ class Robot:
             raise RuntimeError('SDK flange feedback disagrees with configured MDH model')
         return dict(joints=q.tolist(),T_base_flange=flange.tolist(),timestamp=now,
                     joint_timestamp=joint.timestamp,pose_timestamp=pose.timestamp,enabled=enabled,
+                    arm_status=arm_status,motion_status=motion_status,enable_pending=(arm_status==0x06),
                     firmware=self.arm.firmware,mock=False)
+
+    def enable_and_wait(self):
+        """Only proceed on normal, fully enabled feedback, not SDK return alone."""
+        if not self.mock:
+            # Older SDK drivers return False immediately after sending enable;
+            # newer ones wait for motor bits, which can precede status 0x06->0.
+            self.arm.robot.enable()
+        deadline=time.monotonic()+3
+        while True:
+            try:
+                return self.state(require_enabled=True)
+            except EnableNotReady as exc:
+                if time.monotonic()>=deadline:
+                    raise TimeoutError('NERO 使能/抱闸释放未就绪，停止流程；请检查设备状态：'+str(exc)) from exc
+                time.sleep(.05)
 
     def hand_state(self):
         if self.mock:
@@ -144,6 +183,13 @@ class Robot:
             raise ValueError('Joint command exceeds maximum planned step')
         if self.mock:
             self.q = target.copy(); return self.state()
+        self.command_in_progress=True
+        try:
+            return self._move_and_wait(target,current,linear_path)
+        finally:
+            self.command_in_progress=False
+
+    def _move_and_wait(self,target,current,linear_path):
         if linear_path is None:
             self.arm.robot.move_j(target.tolist())
             path = np.asarray([current,target])
@@ -165,7 +211,7 @@ class Robot:
                     pose_distance(actual,fk(target))[1]>np.deg2rad(3)):
                     raise RuntimeError('Actual Cartesian approach departed from checked line')
             pos,angle = pose_distance(state['T_base_flange'],fk(target))
-            reached = (np.rad2deg(np.max(np.abs(q-target)))<.3 and
+            reached = (state.get('motion_status',0)==0 and np.rad2deg(np.max(np.abs(q-target)))<.3 and
                        pos<self.config['arm']['position_tolerance_m'] and
                        np.rad2deg(angle)<self.config['arm']['rotation_tolerance_deg'])
             stable_since = (stable_since or time.monotonic()) if reached else None
@@ -173,6 +219,107 @@ class Robot:
                 return state
             time.sleep(.025)
         raise TimeoutError('NERO motion timeout')
+
+    def recover_observation_j7(self,current):
+        """One inward-only command with a legal target; never widen command limits."""
+        q=np.asarray(current['joints'],dtype=float)
+        limits=np.deg2rad(self.config['arm']['joint_limits_deg'])
+        if limits[6,0]<=q[6]<=limits[6,1]:
+            self.observation_recovery=False
+            return current
+        if not self.observation_recovery:
+            raise ValueError('J7 recovery requires observation permission')
+        require_observation_start(current,self.config,allow_j7_recovery=True)
+        target=q.copy()
+        target[6]=np.deg2rad(self.config['arm']['observe_joints_deg'][6])
+        # Leave one degree of room if an alternative observation preset is at a limit.
+        target[6]=np.clip(target[6],limits[6,0]+np.deg2rad(1),limits[6,1]-np.deg2rad(1))
+        validate_joints(target,self.config)
+        print('J7 起点 %.2f° 超出常规限位；先以1%%速度仅向内回退至 %.2f°，其他关节保持，再归观测位。'%
+              (np.rad2deg(q[6]),np.rad2deg(target[6])),file=sys.stderr,flush=True)
+        if self.mock:
+            self.q=target
+            self.observation_recovery=False
+            return self.state(require_enabled=True)
+        def outside(value):
+            return max(limits[6,0]-value,value-limits[6,1],0)
+        best=outside(q[6])
+        self.command_in_progress=True
+        try:
+            self.arm.robot.set_speed_percent(1)
+            self.arm.robot.move_j(target.tolist())
+            deadline=time.monotonic()+min(15,self.config['arm']['motion_timeout_s'])
+            stable_since=None
+            while time.monotonic()<deadline:
+                state=self.state(require_enabled=True)
+                actual=np.asarray(state['joints'])
+                excess=outside(actual[6])
+                if excess>best+np.deg2rad(.5):
+                    raise RuntimeError('J7 回限时向限位外运动，停止')
+                best=min(best,excess)
+                if np.max(np.abs(actual[:6]-q[:6]))>np.deg2rad(self.config['arm']['joint_tolerance_deg']):
+                    raise RuntimeError('J7 回限时其他关节偏离保持位置，停止')
+                if actual[6]<min(q[6],target[6])-np.deg2rad(.5) or actual[6]>max(q[6],target[6])+np.deg2rad(.5):
+                    raise RuntimeError('J7 回限时偏离指定角度区间，停止')
+                reached=abs(actual[6]-target[6])<np.deg2rad(.3) and state.get('motion_status',0)==0
+                stable_since=(stable_since or time.monotonic()) if reached else None
+                if stable_since and time.monotonic()-stable_since>.12:
+                    validate_joints(actual,self.config)
+                    self.observation_recovery=False
+                    return state
+                time.sleep(.025)
+            raise TimeoutError('J7 回限超时；控制器可能不接受越界起点，停止，不自动重试或扩大控制器限位')
+        finally:
+            self.command_in_progress=False
+
+    def prepare_observation(self,journal):
+        """Only enable, move near-start arm to observation, and clear camera view."""
+        initial=self.state()
+        require_observation_start(initial,self.config,self.observation_recovery)
+        hand=self.hand_state()
+        bounds=np.asarray([(900,1740)]*4+[(1100,1350),(600,1800)])
+        angles=np.asarray(hand['angles'],dtype=float)
+        tolerance=self.config['hand']['angle_tolerance']
+        if (angles.shape!=(6,) or not np.isfinite(angles).all() or
+            np.any(angles<bounds[:,0]-tolerance) or np.any(angles>bounds[:,1]+tolerance)):
+            raise ValueError('Initial hand feedback outside configured range; refusing automatic preparation')
+        # Allow measured endpoint error, but interpolate only valid command values.
+        # The configured observation target itself is never clamped or changed.
+        hand_start=np.rint(np.clip(angles,bounds[:,0],bounds[:,1])).astype(int).tolist()
+        a,h=self.config['arm'],self.config['hand']
+        with Path(journal).open('a',encoding='utf-8',buffering=1) as log:
+            def event(stage,phase,feedback=None):
+                log.write(json.dumps(dict(stage=stage,phase=phase,timestamp=time.time(),feedback=feedback),allow_nan=False)+'\n')
+            event('observation','start',dict(initial,hand=hand))
+            # Any failure from this point must request a stop, including partial enable.
+            self.motion_started=True
+            current=self.enable_and_wait()
+            require_observation_start(current,self.config,self.observation_recovery)
+            event('enable','done',current)
+            q=np.asarray(current['joints'])
+            limits=np.deg2rad(a['joint_limits_deg'])
+            if q[6]<limits[6,0] or q[6]>limits[6,1]:
+                event('recover_j7','start',current)
+                current=self.recover_observation_j7(current)
+                event('recover_j7','done',current)
+            else:
+                self.observation_recovery=False
+            if not self.mock:
+                self.arm.robot.set_speed_percent(min(5,a['speed_percent']))
+            path=interpolate_joints(current['joints'],np.deg2rad(a['observe_joints_deg']),
+                                    min(2,a['transit_step_deg'],a['max_joint_step_deg']))
+            event('observe_arm','start')
+            for q in path[1:]:
+                self.move(q)
+            event('observe_arm','done',self.state(require_enabled=True))
+            event('observe_hand','start')
+            for controls in hand_control_path(hand_start,h['observe_controls'],h['transition_step_units'])[1:]:
+                self.set_hand(controls)
+            final=dict(self.state(require_enabled=True),hand=self.hand_state())
+            require_observation_state(final,self.config)
+            event('observe_hand','done',final['hand'])
+            event('observation','done',final)
+            return dict(completed=True,mock=self.mock,final_state=final)
 
     def execute(self,plan,journal):
         from nero.planning import validate_plan
@@ -186,9 +333,9 @@ class Robot:
         with Path(journal).open('a',encoding='utf-8',buffering=1) as log:
             def event(stage,phase,feedback=None):
                 log.write(json.dumps(dict(stage=stage,phase=phase,timestamp=time.time(),feedback=feedback),allow_nan=False)+'\n')
+            self.motion_started=True
+            self.enable_and_wait()
             if not self.mock:
-                if not self.arm.robot.enable():
-                    raise RuntimeError('NERO enable failed')
                 self.arm.robot.set_speed_percent(self.config['arm']['speed_percent'])
             self.state(require_enabled=True)
             event('hand_prepare','start')
@@ -246,6 +393,7 @@ def main():
     parser.add_argument('--config',type=Path,default=DEFAULT_CONFIG)
     parser.add_argument('--stdio',action='store_true')
     parser.add_argument('--allow-motion',action='store_true')
+    parser.add_argument('--allow-observation',action='store_true',help='Permit only configured observation positioning, not grasp execution')
     parser.add_argument('--mock',action='store_true')
     parser.add_argument('--teach-drop-current',action='store_true',help='Read current joints into config; sends no motion')
     args = parser.parse_args()
@@ -254,12 +402,13 @@ def main():
     signal.signal(signal.SIGTERM,interrupted)
     signal.signal(signal.SIGHUP,interrupted)
     robot = None
+    normal_close = False
     protocol_out = sys.stdout
     try:
         # Some SDK versions print diagnostics to stdout; reserve stdout for JSON RPC.
         with contextlib.redirect_stdout(sys.stderr):
             config = load_config(args.config)
-            robot = Robot(config,args.mock)
+            robot = Robot(config,args.mock,observation=args.allow_observation)
             if not args.stdio:
                 state = robot.state()
                 if args.teach_drop_current:
@@ -275,19 +424,22 @@ def main():
                     request = json.loads(line)
                     operation,p = request['operation'],request.get('parameters',{})
                     if operation=='close':
+                        normal_close = True
                         result = dict(closed=True)
                     elif operation=='status':
                         result = robot.state()
                         result['hand']=robot.hand_state()
                     elif operation=='execute' and args.allow_motion:
                         result = robot.execute(p['plan'],p['journal'])
+                    elif operation=='observe' and args.allow_observation:
+                        result = robot.prepare_observation(p['journal'])
                     elif operation=='stop':
                         robot.stop(); result=dict(stopped=True)
                     else:
                         raise ValueError('Unsupported/unauthorized operation: '+operation)
                     response = dict(id=request['id'],ok=True,result=result)
                 except BaseException as exc:
-                    if args.allow_motion:
+                    if args.allow_motion or robot.motion_started:
                         robot.stop()
                     else:
                         robot.stopped=True
@@ -296,12 +448,15 @@ def main():
                 if request.get('operation')=='close' or robot.stopped:
                     break
     except BaseException as exc:
-        if robot and args.allow_motion and isinstance(exc,KeyboardInterrupt):
+        if robot and (args.allow_motion or robot.motion_started) and isinstance(exc,KeyboardInterrupt):
             robot.stop()
         print('Robot worker failed: '+str(exc),file=sys.stderr)
         raise SystemExit(1)
     finally:
         if robot:
+            # Unexpected parent loss/EOF is an abort, unlike the explicit close after q.
+            if robot.motion_started and not normal_close and not robot.stopped:
+                robot.stop()
             robot.close()
 
 

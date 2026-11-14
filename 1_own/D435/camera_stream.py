@@ -131,15 +131,19 @@ def serve(config, preview=True):
                 request = {}
                 try:
                     request = receive_line(client.makefile('rb'))
-                    if request['operation'] != 'snapshot':
-                        raise ValueError('Only snapshot operation is supported')
-                    requested = time.time()
-                    # Discard two frames after the request; never reuse the last trial's frame.
-                    pipe.wait_for_frames(5000)
-                    frames = align.process(pipe.wait_for_frames(5000))
-                    result = save_snapshot(request['parameters']['output'],frames,rs,cv2,profile,camera,requested)
+                    if request['operation']=='status':
+                        result=dict(ready=True,serial=profile.get_device().get_info(rs.camera_info.serial_number),
+                                    received_wall_time=time.time())
+                    elif request['operation']=='snapshot':
+                        requested = time.time()
+                        # Discard two frames after the request; never reuse the last trial's frame.
+                        pipe.wait_for_frames(5000)
+                        frames = align.process(pipe.wait_for_frames(5000))
+                        result = save_snapshot(request['parameters']['output'],frames,rs,cv2,profile,camera,requested)
+                        print('Saved '+result['output'],flush=True)
+                    else:
+                        raise ValueError('Only status/snapshot operations are supported')
                     response = dict(id=request['id'],ok=True,result=result)
-                    print('Saved '+result['output'],flush=True)
                 except Exception as exc:
                     response = dict(id=request.get('id'),ok=False,error=str(exc))
                 client.sendall((json.dumps(response,allow_nan=False)+'\n').encode())

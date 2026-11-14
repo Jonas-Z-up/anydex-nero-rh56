@@ -1,9 +1,11 @@
-"""NERO + D435 + RH56F1 collection: preview by default, explicit --execute for hardware."""
+"""Live --once prepares observation and waits for q; --execute also permits grasping."""
 import argparse
 import copy
+from collections import Counter
 from datetime import datetime
 import json
 from pathlib import Path
+import select
 import subprocess
 import sys
 import time
@@ -18,7 +20,7 @@ ROOT = OWN.parent
 sys.path[:0] = [str(ROOT),str(OWN),str(OWN/'script')]
 from nero.config import DEFAULT_CONFIG, digest, load_config, resolve_path
 from nero.kinematics import chain, fk
-from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_state
+from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_start, require_observation_state
 from nero.rpc import WorkerClient, socket_call
 from nero.transforms import load_handeye, mount_from_model, pose_distance, transform
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.collision_cache import CollisionCache, control_key
@@ -122,14 +124,107 @@ def preview_plan(scene,candidate,cache,plan,mount):
         window_name='RH56F1: orange observe1800 / cyan ready900 / green grasp / blue pre / yellow tabletop')
 
 
-def start_worker(config,config_path,mock=False,motion=False):
+def preview_rejected(scene,grasps,state,config,screening,cache=None):
+    """Diagnostic display only: rejected poses never become execution candidates."""
+    import open3d as o3d
+    converter=RH56F1Converter()
+    batch=converter.from_numpy(grasps,opening_margin_m=config['collision']['opening_margin_mm']/1000,
+                               approach_offset_m=config['collision']['extra_depth_mm']/1000)
+    rejected={item['input_index']:item for item in screening.get('checked',[]) if not item.get('accepted')}
+    candidates=sorted((item for item in batch['converted'] if item['input_index'] in rejected),
+                      key=lambda item:item['score'],reverse=True)[:5]
+    cache=cache or CollisionCache()
+    def cloud(points,color):
+        geometry=o3d.geometry.PointCloud(o3d.utility.Vector3dVector(points))
+        geometry.paint_uniform_color(color)
+        return geometry
+    geometries=[cloud(scene,[.55,.55,.55]),o3d.geometry.TriangleMesh.create_coordinate_frame(size=.08)]
+    print('Open3D 诊断预览：灰色场景；红色为被拒绝的前5个候选（不能执行）；橙色观测手型1800，青色准备手型900。',flush=True)
+    for candidate in candidates:
+        points=cache.get(candidate['lookup_key'])['points_hand_m']
+        geometries.append(cloud(apply_points(transform(candidate['T_scene_hand']),points),[1,.15,.15]))
+        print('  input_index=%d，score=%.4f：%s'%(candidate['input_index'],candidate['score'],
+              rejected[candidate['input_index']].get('reason','未通过筛选')),flush=True)
+    handeye=load_handeye(resolve_path(config['calibration_file']))
+    mount=mount_from_model(resolve_path(config['assembly_model']),config['mount'])
+    bc=transform(state['T_base_flange'])@handeye
+    inverse=np.linalg.inv(bc)
+    hand_at_start=inverse@transform(state['T_base_flange'])@mount
+    for name,color in [('observe_controls',[1,.5,0]),('pregrasp_controls',[0,.9,.9])]:
+        keys=[key for key,value in cache.manifest['entries'].items() if value['controls']==config['hand'][name]]
+        if keys:
+            geometries.append(cloud(apply_points(hand_at_start,cache.get(keys[0])['points_hand_m']),color))
+    if screening.get('table_height_m') is not None:
+        z=screening['table_height_m']
+        points=apply_points(inverse,[[-.6,-.6,z],[.6,-.6,z],[.6,.6,z],[-.6,.6,z]])
+        outline=o3d.geometry.LineSet(o3d.utility.Vector3dVector(points),
+                                   o3d.utility.Vector2iVector([[0,1],[1,2],[2,3],[3,0]]))
+        outline.paint_uniform_color([1,1,0]);geometries.append(outline)
+    o3d.visualization.draw_geometries(geometries,
+        window_name='DIAGNOSTIC ONLY: red REJECTED / orange observe1800 / cyan ready900 / yellow table')
+
+
+def print_screening_summary(screening):
+    counts=Counter(item.get('reason','Unknown') for item in screening.get('checked',[]) if not item.get('accepted'))
+    for reason,count in counts.items():
+        print('  %d 个：%s'%(count,reason),flush=True)
+
+
+def view_trial(path):
+    """Read a saved rejected trial; no camera, worker, GPU or inference calls."""
+    path=path.resolve()
+    record=json.loads((path/'trial.json').read_text(encoding='utf-8'))
+    if record['status']!='no_feasible_candidate':
+        raise ValueError('--view-trial currently expects a no_feasible_candidate record')
+    config=load_config(path/'config_used.json')
+    screening=json.loads((path/'screening.json').read_text(encoding='utf-8'))
+    capture=json.loads((path/'capture_state.json').read_text(encoding='utf-8'))
+    print('只读查看已保存记录，不连接或移动真机：'+str(path),flush=True)
+    print_screening_summary(screening)
+    preview_rejected(np.load(path/'capture/scene.npy',allow_pickle=False),
+                     np.load(path/'inference/grasps.npy',allow_pickle=False),
+                     capture['before'],config,screening)
+
+
+def start_worker(config,config_path,mock=False,motion=False,observation=False):
     command = [config['hardware_python'],'-B',str(OWN/'nero/robot_worker.py'),
                '--config',str(config_path),'--stdio']
     if mock:
         command.append('--mock')
     if motion:
         command.append('--allow-motion')
+    if observation:
+        command.append('--allow-observation')
     return WorkerClient(command,timeout=900)
+
+
+def wait_for_observation_quit(worker,config):
+    """Keep connection and feedback checks alive; only q is a normal exit."""
+    print('已完成本轮，保持观测位及硬件连接。请输入 q 并回车正常退出；Ctrl+C 为异常停止。',flush=True)
+    while True:
+        state=worker.call('status')
+        require_observation_state(state,config)
+        if len(state['enabled'])!=7 or not all(state['enabled']):
+            raise RuntimeError('等待退出期间机械臂失能；不自动重新使能')
+        if not select.select([sys.stdin],[],[],.5)[0]:
+            continue
+        line=sys.stdin.readline()
+        if not line:
+            raise EOFError('终端输入已关闭，未收到 q；按异常停止处理')
+        if line.strip().lower()=='q':
+            print('收到 q：正常断开通信，不发送失能、急停或回零指令。断连后的保持效果需实机确认。',flush=True)
+            return state
+        print('输入 q 并回车才能正常退出。',flush=True)
+
+
+def check_camera_ready(config):
+    try:
+        state=socket_call(resolve_path(config['camera']['socket']),'status')
+    except Exception as exc:
+        raise RuntimeError('相机服务未就绪；请先启动更新后的 1_own/D435/camera_stream.py：'+str(exc)) from exc
+    if (not state.get('ready') or state.get('serial')!=config['camera']['serial'] or
+        not 0<=time.time()-state['received_wall_time']<=config['camera']['max_age_s']):
+        raise ValueError('Camera readiness/serial/freshness check failed; no automatic positioning')
 
 
 def inference_args(config,capture,output):
@@ -201,19 +296,41 @@ def training_label(answer,completed,simulated,features_available):
 
 
 def run(args):
+    if getattr(args,'view_trial',None):
+        view_trial(args.view_trial)
+        return
     config_path = args.config.resolve()
     config = load_config(config_path)
+    if getattr(args,'diagnose',False):
+        # Use the hardware interpreter, bypassing camera/calibration/network and
+        # Robot.state(), which intentionally rejects out-of-config joint feedback.
+        result=subprocess.run([config['hardware_python'],'-B',str(OWN/'nero/diagnose.py'),
+                               '--config',str(config_path)])
+        if result.returncode:
+            raise RuntimeError('只读诊断失败，请查看上方诊断输出')
+        return
     handeye = load_handeye(resolve_path(config['calibration_file']))
     mount = mount_from_model(resolve_path(config['assembly_model']),config['mount'])
     if args.check_config:
         print(json.dumps(dict(hand_yaw_deg=config['mount']['hand_yaw_deg'],
               observe_joints_deg=config['arm']['observe_joints_deg'],
+              observation_max_delta_deg=config['arm'].get('observation_max_delta_deg',30),
+              observation_j7_recovery_margin_deg=config['arm'].get('observation_j7_recovery_margin_deg',0),
               observe_controls=config['hand']['observe_controls'],pregrasp_controls=config['hand']['pregrasp_controls'],
               calibration=str(resolve_path(config['calibration_file'])),T_flange_camera=handeye.tolist(),
               T_flange_hand=mount.tolist(),drop_joints_deg=config['arm']['drop_joints_deg']),indent=2))
         return
-    print('模式：实机执行；采图后预览，输入 e 才开始切换手型及机械臂运动。' if args.execute else
-          '模式：只读预览；不会使能/移动机械臂，也不会切换手电机。--once 仅限制为一轮。',flush=True)
+    auto_observe=bool(args.once and not args.replay)
+    if auto_observe:
+        print('模式：单轮自动观测；将自动使能，以不高于5%%速度归观测位并设置1800观测手型。各轴起始偏差最多%g°，请确认路径畅通。'%
+              config['arm'].get('observation_max_delta_deg',30),flush=True)
+        print('采图、推理后仍需输入 e 才执行抓取/放置。' if args.execute else
+              '本轮不执行预抓取、合拢、抬升或放置；关闭三维预览后需输入 q 才正常退出。',flush=True)
+        print('J7 若仅起点超出±90°且不超过额外%g°，先以1%%速度向内回退，再归观测位；目标命令仍遵守常规限位。'%
+              config['arm'].get('observation_j7_recovery_margin_deg',0),flush=True)
+    else:
+        print('模式：实机执行；采图后预览，输入 e 才开始抓取及放置。' if args.execute else
+              '模式：只读预览；不自动使能、移动机械臂或切换手型。',flush=True)
     if args.replay and args.execute and not args.mock:
         raise ValueError('Replay data cannot drive hardware; use a fresh live capture')
     if args.execute and config['arm']['drop_joints_deg'] is None:
@@ -224,11 +341,20 @@ def run(args):
         config['arm']['drop_joints_deg']=config['arm']['observe_joints_deg']
         print('仅预览：投放位未设置，暂用观测位绘图；此假设不能用于真机执行。',flush=True)
     worker=None; model=None; current_trial=None; record=None
+    observation_started=False; quit_confirmed=False
     try:
+        if auto_observe:
+            check_camera_ready(config)
         if not args.replay or (args.mock and args.execute):
-            worker=start_worker(config,config_path,args.mock,args.execute)
+            worker=start_worker(config,config_path,args.mock,args.execute,observation=auto_observe)
             # Report setup errors before allocating/loading the GPU network.
-            require_observation_state(worker.call('status'),config)
+            startup_state=worker.call('status')
+            if auto_observe:
+                require_observation_start(startup_state,config,allow_j7_recovery=True)
+            else:
+                require_observation_state(startup_state,config)
+            if auto_observe and startup_state.get('enable_pending'):
+                print('启动反馈：抱闸尚未释放（0x06）；起始角度检查已通过，将在网络加载后自动使能并等待抱闸释放。',flush=True)
         if not args.inference:
             from infer_grasps import load_model
             model=load_model(resolve_path(config['inference']['checkpoint']),config['inference']['num_seed'])
@@ -244,6 +370,7 @@ def run(args):
                         assembly_sha256=digest(resolve_path(config['assembly_model'])),
                         hand_yaw_deg=config['mount']['hand_yaw_deg'],extra_depth_m=config['collision']['extra_depth_mm']/1000,
                         observe_controls=config['hand']['observe_controls'],pregrasp_controls=config['hand']['pregrasp_controls'],
+                        automatic_observation=auto_observe,
                         drop_joints_deg=config['arm']['drop_joints_deg'])
             write_json(current_trial/'trial.json',record)
             write_json(current_trial/'config_used.json',config)
@@ -253,6 +380,12 @@ def run(args):
                 record['assumed_observe_pose_for_replay']=assumed
                 print('回放：'+str(capture)+'；假定观测位：'+str(assumed),flush=True)
             else:
+                if auto_observe:
+                    observation_started=True
+                    print('网络已加载，开始自动使能及归观测位。',flush=True)
+                    record['observation']=worker.call('observe',journal=str(current_trial/'observation.jsonl'))
+                    write_json(current_trial/'trial.json',record)
+                    print('臂手已到观测状态，等待稳定后采图。',flush=True)
                 before=worker.call('status')
                 require_observation_state(before,config)
                 time.sleep(config['arm']['settle_s'])
@@ -286,7 +419,12 @@ def run(args):
             candidate,plan,cache=choose_plan(scene,grasps,state,handeye,mount,config,current_trial)
             if candidate is None:
                 record['status']='no_feasible_candidate'
+                write_json(current_trial/'trial.json',record)
                 print('没有通过筛选的候选；原因见 screening.json。',flush=True)
+                screening=json.loads((current_trial/'screening.json').read_text(encoding='utf-8'))
+                print_screening_summary(screening)
+                if not args.no_preview:
+                    preview_rejected(scene,grasps,state,config,screening,cache)
             else:
                 features=aligned_features(inference,candidate['input_index'],len(grasps),current_trial/'selected_features.npz')
                 record.update(selected=candidate,features=features,cache_fingerprint=cache.manifest['fingerprint'])
@@ -301,6 +439,7 @@ def run(args):
                         raise ValueError('Live training collection requires aligned CGR features')
                     answer=input('执行此方案 e / 跳过 s / 退出 q：').strip().lower()
                     if answer=='q':
+                        quit_confirmed=True
                         record['status']='user_exit'; write_json(current_trial/'trial.json',record); break
                     if answer=='e':
                         record['status']='executing'; write_json(current_trial/'trial.json',record)
@@ -321,9 +460,20 @@ def run(args):
             if args.once or args.replay:
                 break
             if input('回车开始下一轮 / q 退出：').strip().lower()=='q':
+                quit_confirmed=True
                 break
+        if auto_observe:
+            if not quit_confirmed:
+                final=wait_for_observation_quit(worker,config)
+            else:
+                final=worker.call('status')
+                require_observation_state(final,config)
+                if len(final['enabled'])!=7 or not all(final['enabled']):
+                    raise RuntimeError('正常退出前机械臂失能')
+            record.update(normal_exit_confirmed=True,final_observation_state=final)
+            write_json(current_trial/'trial.json',record)
     except BaseException as exc:
-        if worker and args.execute:
+        if worker and (args.execute or observation_started):
             try:
                 worker.call('stop')
             except Exception:
@@ -342,15 +492,23 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config',type=Path,default=DEFAULT_CONFIG)
     parser.add_argument('--check-config',action='store_true',help='No hardware, camera or network imports')
-    parser.add_argument('--execute',action='store_true',help='Permit hand/arm motion only after preview and terminal e confirmation')
+    parser.add_argument('--diagnose',action='store_true',help='Read arm firmware, raw joints and limits; no enable, motion, hand or camera connection')
+    parser.add_argument('--view-trial',type=Path,help='Read-only diagnostic preview of a saved no-feasible-candidate trial; no hardware or inference')
+    parser.add_argument('--execute',action='store_true',help='Also permit grasp/place after preview and terminal e confirmation')
     parser.add_argument('--mock',action='store_true',help='Fake arm/hand feedback; never emits training labels')
     parser.add_argument('--replay',type=Path,help='Saved capture; prevents real hardware execution')
     parser.add_argument('--inference',type=Path,help='Existing inference belonging to --replay')
     parser.add_argument('--capture-state',type=Path,help='Saved capture_state.json; replay only')
     parser.add_argument('--no-preview',action='store_true',help='Headless checks; text execute confirmation remains')
-    parser.add_argument('--once',action='store_true',help='Process one round and exit; does not enable motion (requires --execute)')
+    parser.add_argument('--once',action='store_true',help='Live: enable and position for observation, infer/preview, wait for q; grasp/place requires --execute. Replay never moves hardware')
     parser.add_argument('--output-root',type=Path)
     args=parser.parse_args()
+    if args.view_trial and any((args.once,args.execute,args.mock,args.replay,args.check_config,args.diagnose,
+                               args.inference,args.capture_state,args.output_root,args.no_preview)):
+        parser.error('--view-trial must be used alone')
+    if args.diagnose and any((args.once,args.execute,args.mock,args.replay,args.check_config,args.view_trial,
+                             args.inference,args.capture_state,args.output_root)):
+        parser.error('--diagnose must be used alone (optionally with --config)')
     if args.inference and not args.replay:
         parser.error('--inference requires --replay; live execution always infers the fresh image')
     if args.capture_state and not args.replay:

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "training_label": null,
+  "simulated": false,
+  "replay": false,
+  "assumed_drop_for_preview": false,
+  "config_file": "/home/jonas/Project/AnyDexGrasp/1_own/config/nero_rh56f1.json",
+  "config_sha256": "eef69d842ddb1194d2a316bdd29510075f9de15bd1ee22009f94727e2b11c723",
+  "calibration_file": "/home/jonas/Project/nero_calibration_build_ws/results/2026-11-14_11-59-12_calibration.json",
+  "calibration_sha256": "c84e576fb3ceef1b8043791f380635fe3befc613f426c078dbd3c71465e59810",
+  "assembly_sha256": "ac4a8a1f4f6b6ff32329fa2d386564ab915f5fad71d07d15c3a9f68b9efec2d9",
+  "hand_yaw_deg": 180.0,
+  "extra_depth_m": 0.0,
+  "observe_controls": [
+    1740,
+    1740,
+    1740,
+    1740,
+    1350,
+    1800
+  ],
+  "pregrasp_controls": [
+    1740,
+    1740,
+    1740,
+    1740,
+    1350,
+    900
+  ],
+  "automatic_observation": true,
+  "drop_joints_deg": [
+    -3.88,
+    -4.8,
+    73.87,
+    90.78,
+    2.85,
+    6.03,
+    -12.46
+  ],
+  "error": "RuntimeError: RuntimeError: NERO reports fault: ArmMsgFeedbackStatusV111:\n  ctrl_mode: CAN_CTRL(0x1)\n  arm_status: NORMAL(0x0)\n  mode_feedback: MOVE_J(0x1)\n  teach_status: DISABLED(0x0)\n  motion_status: REACH_TARGET_POS_FAILED(0x1)\n  trajectory_num: 0\n  err_status:   ErrStatus:\n    joint_1_angle_limit: False\n    joint_2_angle_limit: False\n    joint_3_angle_limit: False\n    joint_4_angle_limit: False\n    joint_5_angle_limit: False\n    joint_6_angle_limit: False\n    joint_7_angle_limit: False\n    communication_status_joint_1: False\n    communication_status_joint_2: False\n    communication_status_joint_3: False\n    communication_status_joint_4: False\n    communication_status_joint_5: False\n    communication_status_joint_6: False\n    communication_status_joint_7: False"
+}

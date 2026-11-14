@@ -38,6 +38,12 @@ def load_config(path=DEFAULT_CONFIG):
             raise ValueError('Invalid hand '+key)
     if not 1<=a['speed_percent']<=20:
         raise ValueError('Initial arm speed must be 1..20 percent')
+    if not math.isfinite(a.get('observation_max_delta_deg',30)) or not 0<a.get('observation_max_delta_deg',30)<=30:
+        raise ValueError('Observation startup range must be in (0, 30] degrees')
+    if not math.isfinite(a.get('observation_j7_recovery_margin_deg',0)) or not 0<=a.get('observation_j7_recovery_margin_deg',0)<=10:
+        raise ValueError('J7 observation recovery margin must be in [0, 10] degrees')
+    if type(h.get('auto_detect_port',False)) is not bool or not 0<=h.get('port_wait_s',0)<=10:
+        raise ValueError('Invalid hand serial discovery settings')
     if type(h['transition_step_units']) is not int or not 1<=h['transition_step_units']<=100:
         raise ValueError('Hand transition sampling step must be an integer in 1..100')
     for section,keys in [(a,('feedback_max_age_s','motion_timeout_s','settle_s','max_joint_step_deg','transit_step_deg')),

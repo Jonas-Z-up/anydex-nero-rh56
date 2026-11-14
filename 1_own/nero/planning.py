@@ -23,8 +23,33 @@ def observation_hand_path(config):
     return hand_control_path(h['observe_controls'],h['pregrasp_controls'],h['transition_step_units'])
 
 
+def feedback_limits_deg(config,allow_j7_recovery=False):
+    """Extra J7 range is for observation startup feedback only, never commands."""
+    limits=np.array(config['arm']['joint_limits_deg'],dtype=float,copy=True)
+    if allow_j7_recovery:
+        margin=config['arm'].get('observation_j7_recovery_margin_deg',0)
+        limits[6]+=np.array([-margin,margin])
+    return limits
+
+
+def require_observation_start(state,config,allow_j7_recovery=False):
+    """Bound startup motion before enabling; this is not obstacle avoidance."""
+    degrees=np.rad2deg(np.asarray(state['joints'],dtype=float))
+    if degrees.shape!=(7,) or not np.isfinite(degrees).all():
+        raise ValueError('Missing/invalid joint feedback at observation startup')
+    limits=feedback_limits_deg(config,allow_j7_recovery)
+    if np.any(degrees<limits[:,0]) or np.any(degrees>limits[:,1]):
+        raise ValueError('Current joints outside configured/model limits; no automatic positioning')
+    error=degrees-np.asarray(config['arm']['observe_joints_deg'])
+    maximum=config['arm'].get('observation_max_delta_deg',30)
+    bad=np.flatnonzero(np.abs(error)>maximum+1e-8)
+    if len(bad):
+        details='；'.join('J%d 偏差%+.2f°'%(i+1,error[i]) for i in bad)
+        raise ValueError('超出自动归观测位范围（各轴最多 %.2f°）：%s；拒绝自动使能/归位，请先调整到附近。'%(maximum,details))
+
+
 def require_observation_state(state,config):
-    """Check startup state; deliberately never commands automatic positioning."""
+    """Check settled observation feedback without sending commands."""
     degrees=np.rad2deg(np.asarray(state['joints'],dtype=float))
     target=np.asarray(config['arm']['observe_joints_deg'],dtype=float)
     if degrees.shape!=(7,) or not np.isfinite(degrees).all():
@@ -33,12 +58,12 @@ def require_observation_state(state,config):
     bad=np.flatnonzero(np.abs(error)>config['arm']['joint_tolerance_deg'])
     if len(bad):
         details='；'.join('J%d 当前%.2f° / 目标%.2f° / 偏差%+.2f°'%(i+1,degrees[i],target[i],error[i]) for i in bad)
-        raise ValueError('尚未到观测位（各轴允许偏差 %.2f°）：%s。请用 GUI 调整后关闭 GUI 重试；程序不会自动回观测位。'%
-                         (config['arm']['joint_tolerance_deg'],details))
+        raise ValueError('尚未到观测位（各轴允许偏差 %.2f°）：%s。实时 --once 可从各轴偏差 %.2f°以内自动归位；其他模式需预先就位。'%
+                         (config['arm']['joint_tolerance_deg'],details,config['arm'].get('observation_max_delta_deg',30)))
     angles=np.asarray(state['hand']['angles'],dtype=float)
     expected=config['hand']['observe_controls']
     if angles.shape!=(6,) or not np.isfinite(angles).all() or np.max(np.abs(angles-expected))>config['hand']['angle_tolerance']:
-        raise ValueError('请先将手设置为观测手型 %s，再关闭 GUI 重试；程序不会在预览模式切换手型。'%expected)
+        raise ValueError('手尚未到观测手型 %s；实时 --once 自动准备手型，其他模式需预先就位。'%expected)
 
 
 def estimate_table(scene_base):

@@ -1,15 +1,19 @@
 """Preview checks without opening a window or connecting a camera."""
 import os
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import cv2
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from camera_stream import check_preview_display, parse_args, preview_image
+import camera_stream
+from nero.config import load_config
 
 
 class PreviewChecks(unittest.TestCase):
@@ -51,6 +55,29 @@ class PreviewChecks(unittest.TestCase):
                 check_preview_display()
         with patch('sys.platform','linux'),patch.dict(os.environ,{'DISPLAY':':0'},clear=True):
             check_preview_display()
+
+    def test_status_reports_live_camera_without_saving_snapshot(self):
+        config=load_config();rs=MagicMock();server=MagicMock();client=MagicMock()
+        pipe=rs.pipeline.return_value;profile=pipe.start.return_value
+        profile.get_device.return_value.get_info.return_value=config['camera']['serial']
+        server.accept.return_value=(client,None)
+        client.__enter__.return_value=client
+        request=dict(id='ready',operation='status',parameters={})
+        with tempfile.TemporaryDirectory() as folder:
+            config['camera']['socket']=str(Path(folder)/'camera.sock')
+            with patch.dict(sys.modules,{'pyrealsense2':rs}),\
+                 patch.object(camera_stream.socket,'socket',return_value=server),\
+                 patch.object(camera_stream.os,'chmod'),\
+                 patch.object(camera_stream.select,'select',side_effect=[([server],[],[]),KeyboardInterrupt]),\
+                 patch.object(camera_stream,'receive_line',return_value=request),\
+                 patch.object(camera_stream,'save_snapshot') as save:
+                with self.assertRaises(KeyboardInterrupt):
+                    camera_stream.serve(config,preview=False)
+            response=json.loads(client.sendall.call_args.args[0])
+            self.assertEqual(response['id'],'ready');self.assertTrue(response['ok'])
+            self.assertTrue(response['result']['ready'])
+            self.assertEqual(response['result']['serial'],config['camera']['serial'])
+            save.assert_not_called();pipe.stop.assert_called_once();server.close.assert_called_once()
 
 
 if __name__=='__main__':

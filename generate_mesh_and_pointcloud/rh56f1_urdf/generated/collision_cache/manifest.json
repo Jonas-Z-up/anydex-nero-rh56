@@ -306,6 +306,1000 @@
         1350,
         900
       ]
+    },
+    "index_1300": {
+      "npz": "a0d961a2ca251a20/index_1300.npz",
+      "ply": "a0d961a2ca251a20/index_1300.ply",
+      "sha256": "3224aedf234e7234f0a58161d76dc9acc3a08b30aea93bad9f9d1d13d849f79a",
+      "points": 32760,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1300,
+        1350,
+        900
+      ]
+    },
+    "index_1310": {
+      "npz": "a0d961a2ca251a20/index_1310.npz",
+      "ply": "a0d961a2ca251a20/index_1310.ply",
+      "sha256": "569d931af058739708643361f74506fde3024fced224d87060d382ad1987bc51",
+      "points": 32731,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1310,
+        1350,
+        900
+      ]
+    },
+    "index_1328": {
+      "npz": "a0d961a2ca251a20/index_1328.npz",
+      "ply": "a0d961a2ca251a20/index_1328.ply",
+      "sha256": "d628aa90bdc5be5b8ec7834bae9fbd5c7d3474e90c51e13a93a343c37db5ef5d",
+      "points": 32735,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1328,
+        1350,
+        900
+      ]
+    },
+    "index_1357": {
+      "npz": "a0d961a2ca251a20/index_1357.npz",
+      "ply": "a0d961a2ca251a20/index_1357.ply",
+      "sha256": "aa6091f0ac511c90a2d3e8b5020056065111de7f635c9d54aad7a9129e590ad6",
+      "points": 32728,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1357,
+        1350,
+        900
+      ]
+    },
+    "index_1380": {
+      "npz": "a0d961a2ca251a20/index_1380.npz",
+      "ply": "a0d961a2ca251a20/index_1380.ply",
+      "sha256": "7bf76ce4ef984636c8cf2c598a0c7a7f2b81f09d72c8cd42dbb25e2246daf5e0",
+      "points": 32706,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1380,
+        1350,
+        900
+      ]
+    },
+    "index_1411": {
+      "npz": "a0d961a2ca251a20/index_1411.npz",
+      "ply": "a0d961a2ca251a20/index_1411.ply",
+      "sha256": "e91033aba3e35a466e9470212b880711dbd305c3d30e9555ff8b039d17ce974c",
+      "points": 32696,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1411,
+        1350,
+        900
+      ]
+    },
+    "index_1484": {
+      "npz": "a0d961a2ca251a20/index_1484.npz",
+      "ply": "a0d961a2ca251a20/index_1484.ply",
+      "sha256": "44edd3acd7c32089ac9465bc0eac407ea2f36a584c1fcc59090195d133e08d46",
+      "points": 32661,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1484,
+        1350,
+        900
+      ]
+    },
+    "index_1488": {
+      "npz": "a0d961a2ca251a20/index_1488.npz",
+      "ply": "a0d961a2ca251a20/index_1488.ply",
+      "sha256": "18f84cbdd74dc62a4a13e5c3d4c4c37ebf1c189e0047d2701ac084adca6e5373",
+      "points": 32663,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1488,
+        1350,
+        900
+      ]
+    },
+    "index_1544": {
+      "npz": "a0d961a2ca251a20/index_1544.npz",
+      "ply": "a0d961a2ca251a20/index_1544.ply",
+      "sha256": "94e5aae0f41142ab1ee31e130f6c3ce10b85236593368008e572b52a9baa5824",
+      "points": 32627,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1544,
+        1350,
+        900
+      ]
+    },
+    "index_1580": {
+      "npz": "a0d961a2ca251a20/index_1580.npz",
+      "ply": "a0d961a2ca251a20/index_1580.ply",
+      "sha256": "7091d9873757ad80c3e41d1f4d3a3bc1745c964657adec179aa506a9e55080fd",
+      "points": 32625,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1580,
+        1350,
+        900
+      ]
+    },
+    "index_1585": {
+      "npz": "a0d961a2ca251a20/index_1585.npz",
+      "ply": "a0d961a2ca251a20/index_1585.ply",
+      "sha256": "45fe6d18092c1f0c1816f3961e753920013848a733b6a7a8fd114ab53a41fd86",
+      "points": 32633,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1585,
+        1350,
+        900
+      ]
+    },
+    "index_1586": {
+      "npz": "a0d961a2ca251a20/index_1586.npz",
+      "ply": "a0d961a2ca251a20/index_1586.ply",
+      "sha256": "d46277999d0c1fc4af1198bfbcb68e514132fd55fea9ad312bc2fe643bd4c6e5",
+      "points": 32635,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1586,
+        1350,
+        900
+      ]
+    },
+    "index_1588": {
+      "npz": "a0d961a2ca251a20/index_1588.npz",
+      "ply": "a0d961a2ca251a20/index_1588.ply",
+      "sha256": "f0257bc4006c6103fbc4e42b09f5d58516ecd01b3d4a6cf0b087b22f8d25d231",
+      "points": 32633,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1588,
+        1350,
+        900
+      ]
+    },
+    "index_1595": {
+      "npz": "a0d961a2ca251a20/index_1595.npz",
+      "ply": "a0d961a2ca251a20/index_1595.ply",
+      "sha256": "24e11cab85dc9caf006146cbe6f2cd4f49c4e3ec550da1ff6c599aee12083e42",
+      "points": 32617,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1595,
+        1350,
+        900
+      ]
+    },
+    "index_1598": {
+      "npz": "a0d961a2ca251a20/index_1598.npz",
+      "ply": "a0d961a2ca251a20/index_1598.ply",
+      "sha256": "d9f0b8a7c83fc2edf7411b374d4085a09036bd5e59bd068789bb3c7b3800aab5",
+      "points": 32614,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1598,
+        1350,
+        900
+      ]
+    },
+    "index_1602": {
+      "npz": "a0d961a2ca251a20/index_1602.npz",
+      "ply": "a0d961a2ca251a20/index_1602.ply",
+      "sha256": "5abd718270265ade9559fdc9aff1da9f93cc93ec8221108f71cf8928721dc723",
+      "points": 32603,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1602,
+        1350,
+        900
+      ]
+    },
+    "index_1609": {
+      "npz": "a0d961a2ca251a20/index_1609.npz",
+      "ply": "a0d961a2ca251a20/index_1609.ply",
+      "sha256": "79c340b3271d97212d05376b41811b9a429243f22be5f4fafe47627a69ba0c5a",
+      "points": 32608,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1609,
+        1350,
+        900
+      ]
+    },
+    "index_1612": {
+      "npz": "a0d961a2ca251a20/index_1612.npz",
+      "ply": "a0d961a2ca251a20/index_1612.ply",
+      "sha256": "4da9f0b01eb8ef364035b28caad321424dc1e6fc689e016254bc97bab8a9f278",
+      "points": 32616,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1612,
+        1350,
+        900
+      ]
+    },
+    "index_1616": {
+      "npz": "a0d961a2ca251a20/index_1616.npz",
+      "ply": "a0d961a2ca251a20/index_1616.ply",
+      "sha256": "80d4a3f472fb732a4e54ac30ac29e95d3f77291d3665d15fabdfefbacaada655",
+      "points": 32610,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1616,
+        1350,
+        900
+      ]
+    },
+    "index_1618": {
+      "npz": "a0d961a2ca251a20/index_1618.npz",
+      "ply": "a0d961a2ca251a20/index_1618.ply",
+      "sha256": "fc7faae583675d6a149a4f08b1a42a99595937fdaf5e17cc17327441f5d28e27",
+      "points": 32604,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1618,
+        1350,
+        900
+      ]
+    },
+    "index_1623": {
+      "npz": "a0d961a2ca251a20/index_1623.npz",
+      "ply": "a0d961a2ca251a20/index_1623.ply",
+      "sha256": "34f434031ef7c660b02dbc120c0026fcd5b0f30e831a1bfbafba0c5b741cddc5",
+      "points": 32603,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1623,
+        1350,
+        900
+      ]
+    },
+    "index_1626": {
+      "npz": "a0d961a2ca251a20/index_1626.npz",
+      "ply": "a0d961a2ca251a20/index_1626.ply",
+      "sha256": "7bd146b4f607b93b954b029203794464b5887e3baac24d7e093512f767b229a5",
+      "points": 32600,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1626,
+        1350,
+        900
+      ]
+    },
+    "index_1627": {
+      "npz": "a0d961a2ca251a20/index_1627.npz",
+      "ply": "a0d961a2ca251a20/index_1627.ply",
+      "sha256": "55236e63325445661c624bc6dce97682d96ad4a84b872a229d09461bcffb15e1",
+      "points": 32605,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1627,
+        1350,
+        900
+      ]
+    },
+    "index_1628": {
+      "npz": "a0d961a2ca251a20/index_1628.npz",
+      "ply": "a0d961a2ca251a20/index_1628.ply",
+      "sha256": "9d4fff4cc2a82f0c2936a7106b2481a760edf79427b9f18365e5dc777a49ff6f",
+      "points": 32610,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1628,
+        1350,
+        900
+      ]
+    },
+    "index_1633": {
+      "npz": "a0d961a2ca251a20/index_1633.npz",
+      "ply": "a0d961a2ca251a20/index_1633.ply",
+      "sha256": "47cd70fc6ce38217a0c49b2907bf1d2a57a6cc6c6137f1a653f79255f58b4148",
+      "points": 32605,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1633,
+        1350,
+        900
+      ]
+    },
+    "index_1634": {
+      "npz": "a0d961a2ca251a20/index_1634.npz",
+      "ply": "a0d961a2ca251a20/index_1634.ply",
+      "sha256": "fed386755592ee42303faabe0e13a2f0e7ce2e97301a1dffd8a3bcb339ffa1b7",
+      "points": 32606,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1634,
+        1350,
+        900
+      ]
+    },
+    "index_1640": {
+      "npz": "a0d961a2ca251a20/index_1640.npz",
+      "ply": "a0d961a2ca251a20/index_1640.ply",
+      "sha256": "4ae39e48b16f53defe31511343355bfae8fd7225ee28c0ae8d824e609b31236d",
+      "points": 32614,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1640,
+        1350,
+        900
+      ]
+    },
+    "index_1643": {
+      "npz": "a0d961a2ca251a20/index_1643.npz",
+      "ply": "a0d961a2ca251a20/index_1643.ply",
+      "sha256": "82d4be0be60d4d627a21596f5a36243a6b5db05e912a055dcf5872d49cb23e49",
+      "points": 32602,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1643,
+        1350,
+        900
+      ]
+    },
+    "index_1644": {
+      "npz": "a0d961a2ca251a20/index_1644.npz",
+      "ply": "a0d961a2ca251a20/index_1644.ply",
+      "sha256": "9b8f6df10f73de0f63daa0f105e38fe3c9d8a5317bc56ff049976ad4883fef67",
+      "points": 32604,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1644,
+        1350,
+        900
+      ]
+    },
+    "index_1649": {
+      "npz": "a0d961a2ca251a20/index_1649.npz",
+      "ply": "a0d961a2ca251a20/index_1649.ply",
+      "sha256": "4705db9e62041ae2cabd64e6b75318ac90db5030ded963ee070b18125e940165",
+      "points": 32588,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1649,
+        1350,
+        900
+      ]
+    },
+    "index_1650": {
+      "npz": "a0d961a2ca251a20/index_1650.npz",
+      "ply": "a0d961a2ca251a20/index_1650.ply",
+      "sha256": "ff847e6b5002c1c38cb6325bf239d55625e0f6347ec1eebbd53fda838516fa1a",
+      "points": 32586,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1650,
+        1350,
+        900
+      ]
+    },
+    "index_1651": {
+      "npz": "a0d961a2ca251a20/index_1651.npz",
+      "ply": "a0d961a2ca251a20/index_1651.ply",
+      "sha256": "94cf8f4b80ba395b0ec2c0a983d154e32f8abc019d3380511873c5144aa8c23f",
+      "points": 32582,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1651,
+        1350,
+        900
+      ]
+    },
+    "index_1655": {
+      "npz": "a0d961a2ca251a20/index_1655.npz",
+      "ply": "a0d961a2ca251a20/index_1655.ply",
+      "sha256": "a3356523800cf32134ee6c493261742ef4d9185a02658ae7542c38a7c3b0ae87",
+      "points": 32586,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1655,
+        1350,
+        900
+      ]
+    },
+    "index_1663": {
+      "npz": "a0d961a2ca251a20/index_1663.npz",
+      "ply": "a0d961a2ca251a20/index_1663.ply",
+      "sha256": "03cff2b7d2f41701219a9b350a45f6dd2e35ec0bb6eff35c5695f6271f677656",
+      "points": 32579,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1663,
+        1350,
+        900
+      ]
+    },
+    "index_1670": {
+      "npz": "a0d961a2ca251a20/index_1670.npz",
+      "ply": "a0d961a2ca251a20/index_1670.ply",
+      "sha256": "2342fff3daf0bf0bd9b3cb60562dd6c58e7cbd6187fb72d323a4fdfcea083ccd",
+      "points": 32575,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1670,
+        1350,
+        900
+      ]
+    },
+    "index_1673": {
+      "npz": "a0d961a2ca251a20/index_1673.npz",
+      "ply": "a0d961a2ca251a20/index_1673.ply",
+      "sha256": "108077a32fb22eacdc4652c0c6ee6b834d31c130260a20ab73256bd3aa65c07c",
+      "points": 32577,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1673,
+        1350,
+        900
+      ]
+    },
+    "index_1677": {
+      "npz": "a0d961a2ca251a20/index_1677.npz",
+      "ply": "a0d961a2ca251a20/index_1677.ply",
+      "sha256": "195ea96f3743ca5661285954119b62fb93ab0a98d6a5f9b4b65b0e134c928f73",
+      "points": 32574,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1677,
+        1350,
+        900
+      ]
+    },
+    "index_1681": {
+      "npz": "a0d961a2ca251a20/index_1681.npz",
+      "ply": "a0d961a2ca251a20/index_1681.ply",
+      "sha256": "764d82d39b628472d7826ca4946a8ad2e5c6c7b11c4a6467a94430c1dfb7a25e",
+      "points": 32566,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1681,
+        1350,
+        900
+      ]
+    },
+    "index_1682": {
+      "npz": "a0d961a2ca251a20/index_1682.npz",
+      "ply": "a0d961a2ca251a20/index_1682.ply",
+      "sha256": "349a4eb95019349fa55cf14fa524d663248caa032cf117bb77b2b0055592d10f",
+      "points": 32569,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1682,
+        1350,
+        900
+      ]
+    },
+    "index_1685": {
+      "npz": "a0d961a2ca251a20/index_1685.npz",
+      "ply": "a0d961a2ca251a20/index_1685.ply",
+      "sha256": "8703d475daaa0fb5080dddaffd830090cb0295b639e3a0e39c0bdbc4b9bf3cb7",
+      "points": 32570,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1685,
+        1350,
+        900
+      ]
+    },
+    "index_1688": {
+      "npz": "a0d961a2ca251a20/index_1688.npz",
+      "ply": "a0d961a2ca251a20/index_1688.ply",
+      "sha256": "8b2fc33a9ee5192fc77c825f33132b917ea0f9acad7449bfececdbd3d4de0685",
+      "points": 32563,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1688,
+        1350,
+        900
+      ]
+    },
+    "index_1689": {
+      "npz": "a0d961a2ca251a20/index_1689.npz",
+      "ply": "a0d961a2ca251a20/index_1689.ply",
+      "sha256": "da5107f60d1a6aefd697f35c9f3408f9e9868aa0efead8466958eaf4526b7cd7",
+      "points": 32573,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1689,
+        1350,
+        900
+      ]
+    },
+    "index_1691": {
+      "npz": "a0d961a2ca251a20/index_1691.npz",
+      "ply": "a0d961a2ca251a20/index_1691.ply",
+      "sha256": "e26445478c187b7ae7f781496f5f2fe73686e10bf55ad5129811a072bd299d0c",
+      "points": 32575,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1691,
+        1350,
+        900
+      ]
+    },
+    "index_1692": {
+      "npz": "a0d961a2ca251a20/index_1692.npz",
+      "ply": "a0d961a2ca251a20/index_1692.ply",
+      "sha256": "b92a6b65653d5272b3d61427810ba54b89bd97ae9b03db3faf9910f59692b893",
+      "points": 32580,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1692,
+        1350,
+        900
+      ]
+    },
+    "index_1693": {
+      "npz": "a0d961a2ca251a20/index_1693.npz",
+      "ply": "a0d961a2ca251a20/index_1693.ply",
+      "sha256": "950a7ab415661220aa10c80b256508c4666ed889be284ada902f484e7f5a34e6",
+      "points": 32577,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1693,
+        1350,
+        900
+      ]
+    },
+    "index_1695": {
+      "npz": "a0d961a2ca251a20/index_1695.npz",
+      "ply": "a0d961a2ca251a20/index_1695.ply",
+      "sha256": "a00cd6635de9bdcadf5218b4fa90b4a5c17e7d3b7e8717e12786b8f7d5683f78",
+      "points": 32569,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1695,
+        1350,
+        900
+      ]
+    },
+    "index_1698": {
+      "npz": "a0d961a2ca251a20/index_1698.npz",
+      "ply": "a0d961a2ca251a20/index_1698.ply",
+      "sha256": "222ae8a872e45b209874c7f73c0a0f155e0407125782225e3d500c51a0eeab12",
+      "points": 32561,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1698,
+        1350,
+        900
+      ]
+    },
+    "index_1699": {
+      "npz": "a0d961a2ca251a20/index_1699.npz",
+      "ply": "a0d961a2ca251a20/index_1699.ply",
+      "sha256": "5d54a27cbb768e8621b2a554808630fe24a3e0cb931708c5778aee30495cb818",
+      "points": 32556,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1699,
+        1350,
+        900
+      ]
+    },
+    "index_1700": {
+      "npz": "a0d961a2ca251a20/index_1700.npz",
+      "ply": "a0d961a2ca251a20/index_1700.ply",
+      "sha256": "9e6a2875ed6948be1ab1e265a70a0e60d12b4088b97ea363181fb94f8ada446b",
+      "points": 32559,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1700,
+        1350,
+        900
+      ]
+    },
+    "index_1701": {
+      "npz": "a0d961a2ca251a20/index_1701.npz",
+      "ply": "a0d961a2ca251a20/index_1701.ply",
+      "sha256": "0e1c9e87cf9215758cc99f7fd804c46da7f07d9c9191558511498978bdffd3e9",
+      "points": 32562,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1701,
+        1350,
+        900
+      ]
+    },
+    "index_1702": {
+      "npz": "a0d961a2ca251a20/index_1702.npz",
+      "ply": "a0d961a2ca251a20/index_1702.ply",
+      "sha256": "e5cf17053b0bc024cb45ed4b2fbd8e5cb9b88f3814263d950a78f605848b5daa",
+      "points": 32555,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1702,
+        1350,
+        900
+      ]
+    },
+    "index_1703": {
+      "npz": "a0d961a2ca251a20/index_1703.npz",
+      "ply": "a0d961a2ca251a20/index_1703.ply",
+      "sha256": "1bc76834ecb5abdd46d3a5c25c2f8096010d4f43697df9281e95f41200f83963",
+      "points": 32552,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1703,
+        1350,
+        900
+      ]
+    },
+    "index_1705": {
+      "npz": "a0d961a2ca251a20/index_1705.npz",
+      "ply": "a0d961a2ca251a20/index_1705.ply",
+      "sha256": "428f45b1a5b7a9cab8aed25b3a76719b28674919983c4c05bf8dee657c915b68",
+      "points": 32557,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1705,
+        1350,
+        900
+      ]
+    },
+    "index_1707": {
+      "npz": "a0d961a2ca251a20/index_1707.npz",
+      "ply": "a0d961a2ca251a20/index_1707.ply",
+      "sha256": "f73679bc3103ce7ec836a4dc9a601ca1435e9def8a13909a7896464d2be41a72",
+      "points": 32562,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1707,
+        1350,
+        900
+      ]
+    },
+    "index_1709": {
+      "npz": "a0d961a2ca251a20/index_1709.npz",
+      "ply": "a0d961a2ca251a20/index_1709.ply",
+      "sha256": "8c5b16268254714be65ba90881a9e5bf873463a963759085353210fcf71a58aa",
+      "points": 32561,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1709,
+        1350,
+        900
+      ]
+    },
+    "index_1711": {
+      "npz": "a0d961a2ca251a20/index_1711.npz",
+      "ply": "a0d961a2ca251a20/index_1711.ply",
+      "sha256": "634856a724fdfe267753405d7f744ccb6b4accda498859dbd6954ef2e2bca888",
+      "points": 32555,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1711,
+        1350,
+        900
+      ]
+    },
+    "index_1715": {
+      "npz": "a0d961a2ca251a20/index_1715.npz",
+      "ply": "a0d961a2ca251a20/index_1715.ply",
+      "sha256": "f9ed72aec2e0ffdfa73a70db31f9438aef322b582b0aa07e960bf58e46763006",
+      "points": 32567,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1715,
+        1350,
+        900
+      ]
+    },
+    "index_1716": {
+      "npz": "a0d961a2ca251a20/index_1716.npz",
+      "ply": "a0d961a2ca251a20/index_1716.ply",
+      "sha256": "de71ce9afb377aa9930c0e09a5d61b59425c1c4bafbf85a1307fadedf341210a",
+      "points": 32565,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1716,
+        1350,
+        900
+      ]
+    },
+    "index_1718": {
+      "npz": "a0d961a2ca251a20/index_1718.npz",
+      "ply": "a0d961a2ca251a20/index_1718.ply",
+      "sha256": "23592a13b89547e06f0ae4366efb2d6e2c237683a42b4e6bba55c1893f1b22a7",
+      "points": 32571,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1718,
+        1350,
+        900
+      ]
+    },
+    "index_1719": {
+      "npz": "a0d961a2ca251a20/index_1719.npz",
+      "ply": "a0d961a2ca251a20/index_1719.ply",
+      "sha256": "da571a58d5c4dc5b47b588db233839975fef4de1219b1f56e2a90e414eff72de",
+      "points": 32567,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1719,
+        1350,
+        900
+      ]
+    },
+    "index_1720": {
+      "npz": "a0d961a2ca251a20/index_1720.npz",
+      "ply": "a0d961a2ca251a20/index_1720.ply",
+      "sha256": "54735ce6cd9aa54b001b0907366ab775b9e296ed825bb192011aa45e025b9792",
+      "points": 32563,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1720,
+        1350,
+        900
+      ]
+    },
+    "index_1722": {
+      "npz": "a0d961a2ca251a20/index_1722.npz",
+      "ply": "a0d961a2ca251a20/index_1722.ply",
+      "sha256": "6ea4cd05ce893e20dd96e01fd44860e0548a1be055c1c6e6edc9f87425b9b90a",
+      "points": 32559,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1722,
+        1350,
+        900
+      ]
+    },
+    "index_1725": {
+      "npz": "a0d961a2ca251a20/index_1725.npz",
+      "ply": "a0d961a2ca251a20/index_1725.ply",
+      "sha256": "53057b4e1f4950a9c9260cf712e3530b7961281dceb9f953f199c658b0076f88",
+      "points": 32553,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1725,
+        1350,
+        900
+      ]
+    },
+    "index_1727": {
+      "npz": "a0d961a2ca251a20/index_1727.npz",
+      "ply": "a0d961a2ca251a20/index_1727.ply",
+      "sha256": "771c57c6ea5da8e5ffb4e354d49e037766f06558b2a053bb062c1eb74d4f3adf",
+      "points": 32545,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1727,
+        1350,
+        900
+      ]
+    },
+    "index_1728": {
+      "npz": "a0d961a2ca251a20/index_1728.npz",
+      "ply": "a0d961a2ca251a20/index_1728.ply",
+      "sha256": "2b655e6754b4da0f41573bc070138ed6ff3e5ff7900e04261eaa73967603c010",
+      "points": 32548,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1728,
+        1350,
+        900
+      ]
+    },
+    "index_1729": {
+      "npz": "a0d961a2ca251a20/index_1729.npz",
+      "ply": "a0d961a2ca251a20/index_1729.ply",
+      "sha256": "a22210bfa988eebf8b23d5e635badf165a67159c02fddebc26f1f5512605c3fc",
+      "points": 32549,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1729,
+        1350,
+        900
+      ]
+    },
+    "index_1733": {
+      "npz": "a0d961a2ca251a20/index_1733.npz",
+      "ply": "a0d961a2ca251a20/index_1733.ply",
+      "sha256": "7e18afb8427066707f08695ec7c060f4857519186ebb624066224f0359e9d914",
+      "points": 32543,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1733,
+        1350,
+        900
+      ]
+    },
+    "index_1735": {
+      "npz": "a0d961a2ca251a20/index_1735.npz",
+      "ply": "a0d961a2ca251a20/index_1735.ply",
+      "sha256": "c7738a6e54803d9e5aaa476bb0fc87ebf6c54dd5dca854d1221163a52607fb46",
+      "points": 32550,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1735,
+        1350,
+        900
+      ]
+    },
+    "index_1736": {
+      "npz": "a0d961a2ca251a20/index_1736.npz",
+      "ply": "a0d961a2ca251a20/index_1736.ply",
+      "sha256": "50b9abce85c15fb4e02fad2055140496d0b893c7d20ba82d8d66d144f45fef55",
+      "points": 32549,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1736,
+        1350,
+        900
+      ]
+    },
+    "index_1738": {
+      "npz": "a0d961a2ca251a20/index_1738.npz",
+      "ply": "a0d961a2ca251a20/index_1738.ply",
+      "sha256": "35252836150252dd735dd5af9861172666712131a6f6f58d32d0ce80596e7138",
+      "points": 32545,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1738,
+        1350,
+        900
+      ]
+    },
+    "index_1739": {
+      "npz": "a0d961a2ca251a20/index_1739.npz",
+      "ply": "a0d961a2ca251a20/index_1739.ply",
+      "sha256": "20db7ffebbd693d6b3a59c036c2f0f92c5772196df17cf4dae4407a955cc4577",
+      "points": 32548,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1739,
+        1350,
+        900
+      ]
     }
   }
 }

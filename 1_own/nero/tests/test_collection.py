@@ -1,5 +1,6 @@
 """Hardware-free regression checks for frame transforms and motion gating."""
 import copy
+import io
 import importlib.util
 import json
 from pathlib import Path
@@ -8,6 +9,8 @@ import subprocess
 import tempfile
 import time
 import unittest
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 
@@ -15,8 +18,9 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0]=[str(ROOT),str(ROOT/'1_own')]
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
 from nero.kinematics import fk, ik, segment_distance
-from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_state, validate_plan
-from nero.robot_worker import Robot, validate_joints
+from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_start, require_observation_state, validate_plan
+from nero.robot_worker import EnableNotReady, Robot, validate_joints
+import nero.robot_worker as worker_module
 from nero.rpc import WorkerClient
 from nero.transforms import (candidate_to_flange,load_handeye,matrix_pose,mount_from_model,
                              pose_distance,pose_matrix,quaternion_matrix)
@@ -133,7 +137,253 @@ class CaptureChecks(unittest.TestCase):
             estimate_table(np.zeros((30,3)))
 
 
+class EnableFeedbackChecks(unittest.TestCase):
+    """Exercise real state validation with SDK feedback, not the mock fast path."""
+    def setUp(self):
+        self.c=load_config();self.robot=Robot(self.c,mock=True);self.robot.mock=False
+        q=np.deg2rad(self.c['arm']['observe_joints_deg'])
+        self.status=SimpleNamespace(arm_status=6,err_code=0,motion_status=0)
+        self.sdk=MagicMock()
+        self.sdk.get_joint_angles.side_effect=lambda:SimpleNamespace(timestamp=time.time(),msg=q.tolist())
+        self.sdk.get_flange_pose.side_effect=lambda:SimpleNamespace(timestamp=time.time(),msg=matrix_pose(fk(q)))
+        self.sdk.get_arm_status.side_effect=lambda:SimpleNamespace(timestamp=time.time(),msg=self.status)
+        self.sdk.get_joints_enable_status_list.return_value=[False]*7
+        self.robot.arm=SimpleNamespace(robot=self.sdk,callback_error=None,firmware='test')
+
+    def test_braked_disabled_start_is_readable_but_not_ready_for_motion(self):
+        state=self.robot.state()
+        self.assertTrue(state['enable_pending'])
+        require_observation_start(state,self.c)
+        with self.assertRaises(EnableNotReady):
+            self.robot.state(require_enabled=True)
+        self.robot.motion_started=True
+        with self.assertRaises(EnableNotReady):
+            self.robot.state()
+
+    def test_brake_does_not_hide_error_bits_or_other_faults(self):
+        for attribute,value in [('err_code',1),('motion_status',1),('arm_status',1)]:
+            with self.subTest(attribute=attribute):
+                original=getattr(self.status,attribute);setattr(self.status,attribute,value)
+                with self.assertRaises(RuntimeError) as caught:
+                    self.robot.state()
+                self.assertNotIsInstance(caught.exception,EnableNotReady)
+                setattr(self.status,attribute,original)
+        self.sdk.get_joints_enable_status_list.return_value=[True]*7
+        with self.assertRaises(EnableNotReady):
+            self.robot.state()
+
+    def test_enable_waits_for_normal_status_even_when_motor_bits_ready(self):
+        self.robot.motion_started=True
+        def enable():
+            self.sdk.get_joints_enable_status_list.return_value=[True]*7
+            return False  # Older SDK may return False before feedback updates.
+        self.sdk.enable.side_effect=enable
+        with patch.object(worker_module.time,'sleep',side_effect=lambda _:setattr(self.status,'arm_status',0)) as wait:
+            state=self.robot.enable_and_wait()
+        self.assertEqual(state['arm_status'],0);self.assertTrue(all(state['enabled']))
+        self.sdk.enable.assert_called_once();wait.assert_called_once()
+        self.sdk.move_j.assert_not_called()
+
+    def test_brake_timeout_and_other_faults_prevent_motion(self):
+        self.robot.motion_started=True
+        with patch.object(worker_module.time,'monotonic',side_effect=[0,4]):
+            with self.assertRaisesRegex(TimeoutError,'抱闸释放未就绪'):
+                self.robot.enable_and_wait()
+        self.status.err_code=1
+        with patch.object(worker_module.time,'sleep') as wait:
+            with self.assertRaises(RuntimeError):
+                self.robot.enable_and_wait()
+            wait.assert_not_called()
+        self.sdk.move_j.assert_not_called()
+
+    def test_braked_start_outside_near_range_never_enables(self):
+        self.sdk.get_joint_angles.side_effect=lambda:SimpleNamespace(timestamp=time.time(),msg=[0]*7)
+        self.sdk.get_flange_pose.side_effect=lambda:SimpleNamespace(timestamp=time.time(),msg=matrix_pose(fk(np.zeros(7))))
+        with self.assertRaisesRegex(ValueError,'超出自动归观测位范围'):
+            self.robot.prepare_observation(Path('/unused_observation.jsonl'))
+        self.sdk.enable.assert_not_called();self.sdk.move_j.assert_not_called()
+        self.assertFalse(self.robot.motion_started)
+
+
 class MotionChecks(unittest.TestCase):
+    def test_diagnose_entry_bypasses_calibration_camera_worker_and_inference(self):
+        args=SimpleNamespace(config=DEFAULT_CONFIG,diagnose=True)
+        with patch.object(collector.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as process,\
+             patch.object(collector,'load_handeye') as calibration,\
+             patch.object(collector,'start_worker') as worker,\
+             patch.object(collector,'socket_call') as camera:
+            collector.run(args)
+            process.assert_called_once_with([load_config()['hardware_python'],'-B',
+                str(ROOT/'1_own/nero/diagnose.py'),'--config',str(DEFAULT_CONFIG)])
+            calibration.assert_not_called();worker.assert_not_called();camera.assert_not_called()
+            process.return_value.returncode=1
+            with self.assertRaisesRegex(RuntimeError,'只读诊断失败'):
+                collector.run(args)
+
+    def test_observation_preparation_and_near_start_gate(self):
+        c=load_config()
+        robot=Robot(c,mock=True)
+        robot.q+=np.deg2rad([5,-5,3,-4,2,1,-7])
+        robot.angles=c['hand']['pregrasp_controls'].copy()
+        robot.angles[0]+=3  # Normal feedback error at a hand endpoint.
+        moves=[]
+        original_move=robot.move
+        def checked_move(target,linear_path=None):
+            self.assertLessEqual(np.max(np.abs(np.rad2deg(np.asarray(target)-robot.q))),2+1e-8)
+            moves.append(list(target))
+            return original_move(target,linear_path)
+        robot.move=checked_move
+        with tempfile.TemporaryDirectory() as folder:
+            journal=Path(folder)/'observation.jsonl'
+            result=robot.prepare_observation(journal)
+            self.assertTrue(result['completed']);self.assertTrue(moves)
+            require_observation_state(result['final_state'],c)
+            events=[json.loads(line) for line in journal.read_text().splitlines()]
+            self.assertEqual([e['stage'] for e in events if e['phase']=='done'],
+                             ['enable','observe_arm','observe_hand','observation'])
+            for degrees in ([0]*7,[31,0,0,60,0,0,85],[0,0,0,60,0,0,97.17],
+                            [0,-100,0,60,0,0,85]):
+                refused=Robot(c,mock=True);refused.q=np.deg2rad(degrees)
+                with self.assertRaises(ValueError):
+                    refused.prepare_observation(Path(folder)/'refused.jsonl')
+                self.assertFalse(refused.motion_started)
+            self.assertFalse((Path(folder)/'refused.jsonl').exists())
+        # The new 30-degree boundary and the user's J4=82.24 case are accepted.
+        for degrees in ([30,0,0,60,0,0,85],[0,0,0,82.24,0,0,85]):
+            require_observation_start(dict(joints=np.deg2rad(degrees).tolist()),c)
+
+    def test_observation_enables_sdk_and_normal_close_does_not_stop(self):
+        c=load_config();events=[]
+        class StubRobot(Robot):
+            def __init__(self):
+                super().__init__(c,mock=True)
+                self.mock=False;self.enabled=False
+                self.q[0]=np.deg2rad(5)
+                self.arm=SimpleNamespace(robot=SimpleNamespace(enable=self.enable,set_speed_percent=self.speed),
+                                         close=lambda:events.append('disconnect'))
+            def enable(self):
+                events.append('enable');self.enabled=True;return True
+            def speed(self,value):
+                events.append(('speed',value))
+            def state(self,require_enabled=False):
+                if require_enabled and not self.enabled:
+                    raise RuntimeError('Not enabled')
+                return dict(joints=self.q.tolist(),T_base_flange=fk(self.q).tolist(),
+                            enabled=[self.enabled]*7,timestamp=time.time(),mock=False)
+            def hand_state(self):
+                return dict(angles=self.angles.copy())
+            def set_hand(self,controls,closing=False):
+                self.assert_enabled();events.append('observe_hand');self.angles=list(controls)
+                return self.hand_state()
+            def move(self,target,linear_path=None):
+                self.assert_enabled();events.append('move');self.q=np.asarray(target)
+                return self.state(require_enabled=True)
+            def assert_enabled(self):
+                if not self.enabled: raise AssertionError('Move before enable')
+            def stop(self):
+                events.append('stop');self.stopped=True
+        with tempfile.TemporaryDirectory() as folder:
+            robot=StubRobot()
+            robot.prepare_observation(Path(folder)/'observation.jsonl')
+            robot.close()
+            self.assertEqual(events[:2],['enable',('speed',5)])
+            self.assertIn('move',events);self.assertEqual(events[-1],'disconnect')
+            self.assertNotIn('stop',events);self.assertTrue(robot.enabled)
+            events.clear();robot=StubRobot();robot.q=np.zeros(7)
+            with self.assertRaises(ValueError):
+                robot.prepare_observation(Path(folder)/'refused.jsonl')
+            self.assertEqual(events,[])
+
+    def test_wait_for_q_keeps_polling_and_rejects_eof_or_loss_of_enable(self):
+        c=load_config();robot=Robot(c,mock=True)
+        state=dict(robot.state(),hand=robot.hand_state())
+        worker=SimpleNamespace(call=lambda operation:copy.deepcopy(state))
+        with patch.object(collector.sys,'stdin',io.StringIO('wrong\nq\n')),\
+             patch.object(collector.select,'select',return_value=([True],[],[])):
+            final=collector.wait_for_observation_quit(worker,c)
+            require_observation_state(final,c)
+        with patch.object(collector.sys,'stdin',io.StringIO('')),\
+             patch.object(collector.select,'select',return_value=([True],[],[])):
+            with self.assertRaises(EOFError):
+                collector.wait_for_observation_quit(worker,c)
+        state['enabled'][0]=False
+        with self.assertRaisesRegex(RuntimeError,'失能'):
+            collector.wait_for_observation_quit(worker,c)
+
+    def test_worker_unexpected_parent_eof_stops_but_explicit_close_does_not(self):
+        c=load_config()
+        with tempfile.TemporaryDirectory() as folder:
+            for close_normally in (False,True):
+                robot=Robot(c,mock=True)
+                requests=[dict(id='observe',operation='observe',parameters=dict(journal=str(Path(folder)/'observe.jsonl')))]
+                if close_normally:
+                    requests.append(dict(id='close',operation='close'))
+                stream=''.join(json.dumps(request)+'\n' for request in requests)
+                with patch.object(worker_module,'Robot',return_value=robot),\
+                     patch.object(sys,'argv',['robot_worker.py','--mock','--stdio','--allow-observation']),\
+                     patch.object(sys,'stdin',io.StringIO(stream)),\
+                     patch.object(sys,'stdout',io.StringIO()),patch.object(sys,'stderr',io.StringIO()),\
+                     patch.object(worker_module.signal,'signal'):
+                    worker_module.main()
+                self.assertEqual(robot.stopped,not close_normally)
+
+    def test_live_once_prepares_captures_previews_and_waits_without_grasp(self):
+        c,q,mount,he,candidate,plan,row=fixture();trace=[]
+        plan['screening']=dict(table_height_m=0)
+        robot=Robot(c,mock=True);robot.q[0]=np.deg2rad(5)
+        robot.angles=c['hand']['pregrasp_controls'].copy()
+        class FakeWorker:
+            def call(self,operation,**parameters):
+                trace.append(operation)
+                if operation=='status': return dict(robot.state(),hand=robot.hand_state())
+                if operation=='observe': return robot.prepare_observation(parameters['journal'])
+                raise AssertionError('Unexpected operation: '+operation)
+            def close(self): trace.append('disconnect')
+        def fake_camera(path,operation,**parameters):
+            trace.append('camera_'+operation)
+            if operation=='status':
+                return dict(ready=True,serial=c['camera']['serial'],received_wall_time=time.time())
+            output=Path(parameters['output']);output.mkdir()
+            meta=dict(units='metres',coordinate_frame='aligned_color_optical',
+                      serial=c['camera']['serial'],requested_wall_time=time.time(),received_wall_time=time.time())
+            (output/'camera.json').write_text(json.dumps(meta));np.save(output/'scene.npy',[[0,0,.5]])
+            return meta
+        def load_model(*args): trace.append('load_model');return object()
+        def infer(args,model):
+            trace.append('infer');args.output.mkdir()
+            np.save(args.output/'grasps.npy',row[None])
+            (args.output/'inference.json').write_text(json.dumps(dict(depth_offset_consumed=True)))
+        def preview(*args): trace.append('preview')
+        def ready_to_quit(*args):
+            trace.append('wait_for_q');return ([True],[],[])
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);config_path=root/'config.json';config_path.write_text(json.dumps(c))
+            args=SimpleNamespace(config=config_path,check_config=False,execute=False,once=True,mock=True,
+                                 replay=None,inference=None,capture_state=None,no_preview=False,output_root=root/'results')
+            cache=SimpleNamespace(manifest=dict(fingerprint='test'))
+            with patch.object(collector,'start_worker',return_value=FakeWorker()) as start,\
+                 patch.object(collector,'socket_call',side_effect=fake_camera),\
+                 patch.object(collector,'choose_plan',return_value=(candidate,plan,cache)),\
+                 patch.object(collector,'preview_plan',side_effect=preview),\
+                 patch.dict(sys.modules,{'infer_grasps':SimpleNamespace(load_model=load_model,infer=infer)}),\
+                 patch.object(collector.sys,'stdin',io.StringIO('q\n')),\
+                 patch.object(collector.select,'select',side_effect=ready_to_quit):
+                collector.run(args)
+            self.assertEqual(start.call_args.kwargs,dict(observation=True))
+            self.assertEqual(start.call_args.args[2:],(True,False))
+            for before,after in [('camera_status','observe'),('load_model','observe'),('observe','camera_snapshot'),
+                                 ('camera_snapshot','infer'),('infer','preview'),('preview','wait_for_q'),('wait_for_q','disconnect')]:
+                self.assertLess(trace.index(before),trace.index(after),trace)
+            record_path=next((root/'results').glob('*/trial.json'))
+            record=json.loads(record_path.read_text())
+            self.assertEqual(record['status'],'previewed')
+            self.assertTrue(record['normal_exit_confirmed'])
+            self.assertTrue(record['observation']['completed'])
+            self.assertTrue(record_path.with_name('observation.jsonl').exists())
+            self.assertFalse(record_path.with_name('execution.jsonl').exists())
+            self.assertFalse(robot.stopped)
+            require_observation_state(record['final_observation_state'],c)
+
     def test_replay_collection_mock_full_cycle(self):
         c,q,mount,he,candidate,plan,row=fixture()
         with tempfile.TemporaryDirectory() as folder:
@@ -272,6 +522,16 @@ class MotionChecks(unittest.TestCase):
             worker=WorkerClient(command+['--allow-motion'],timeout=15)
             try:
                 self.assertTrue(worker.call('execute',plan=plan,journal=str(Path(folder)/'events.jsonl'))['completed'])
+            finally:
+                worker.close()
+            worker=WorkerClient(command+['--allow-observation'],timeout=15)
+            try:
+                observed=worker.call('observe',journal=str(Path(folder)/'observation.jsonl'))
+                self.assertTrue(observed['completed'])
+                require_observation_state(observed['final_state'],c)
+                with self.assertRaisesRegex(RuntimeError,'unauthorized'):
+                    worker.call('execute',plan=plan,journal=str(Path(folder)/'unauthorized.jsonl'))
+                self.assertFalse((Path(folder)/'unauthorized.jsonl').exists())
             finally:
                 worker.close()
 
