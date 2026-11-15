@@ -26,6 +26,7 @@ from nero.transforms import load_handeye, mount_from_model, pose_distance, trans
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.collision_cache import CollisionCache, control_key
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.convert_candidate import RH56F1Converter
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.filter_collisions import RH56F1CollisionFilter
+from infer_grasps import table_seed_mask
 
 
 def write_json(path,value):
@@ -64,7 +65,7 @@ def ensure_cache(converter,candidates,config):
     return cache
 
 
-def aligned_features(inference,index,count,output):
+def aligned_features(inference,index,count,output,approach_offset_m=0):
     path = inference/'cgr_features.npz'
     if not path.exists():
         return dict(available=False,reason='Legacy inference has no CGR feature archive')
@@ -74,16 +75,23 @@ def aligned_features(inference,index,count,output):
         seed = int(saved['output_seed_rows'][index])
         feature = saved['grasp_preds_features'][index]
         raw = saved['raw_logits'][seed]
+        source_depth = (float(saved['depth_m'][seed]) if 'depth_m' in saved else
+                        float(np.array([.005,.01,.02,.03,.04])[saved['depth_classes'][seed]]))
         if not np.isfinite(feature).all() or not np.isfinite(raw).all():
             raise ValueError('Selected feature contains NaN/Inf')
         np.savez_compressed(output,grasp_preds_features=feature,raw_logits=raw,
                             source_seed_row=np.array(seed),input_index=np.array(index),
                             angle_class=saved['angle_classes'][seed],depth_class=saved['depth_classes'][seed],
                             if_flip=saved['output_if_flip'][index],
+                            source_depth_m=np.array(source_depth),
+                            approach_offset_m=np.array(approach_offset_m),
+                            effective_depth_m=np.array(source_depth+approach_offset_m),
                             feature_convention=saved['feature_convention'])
         return dict(available=True,source_seed_row=seed,angle_class=int(saved['angle_classes'][seed]),
                     depth_class=int(saved['depth_classes'][seed]),
                     if_flip=bool(saved['output_if_flip'][index]),normalized=True,
+                    source_depth_m=source_depth,approach_offset_m=approach_offset_m,
+                    effective_depth_m=source_depth+approach_offset_m,
                     note='Already normalized; do not normalize/rotate these 480 features again')
 
 
@@ -100,6 +108,17 @@ def preview_plan(scene,candidate,cache,plan,mount):
     pre = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(apply_points(pre_hand,points)))
     pre.paint_uniform_color([.15,.4,1])
     geometries = [cloud,final,pre,o3d.geometry.TriangleMesh.create_coordinate_frame(size=.08)]
+    for point in candidate['reference_points_hand_m'].values():
+        marker=o3d.geometry.TriangleMesh.create_sphere(radius=.004)
+        marker.translate(apply_points(hand,np.asarray(point)[None])[0]);marker.paint_uniform_color([1,.2,1])
+        geometries.append(marker)
+    if candidate.get('depth_backoff_mm',0):
+        original=hand.copy()
+        original[:3,3]+=np.asarray(candidate['T_scene_grasp'])[:3,0]*candidate['depth_backoff_mm']/1000
+        nominal=o3d.geometry.PointCloud(o3d.utility.Vector3dVector(apply_points(original,points)))
+        nominal.paint_uniform_color([.7,.35,.35]);geometries.append(nominal)
+    print('预览：绿色=选中张手终点；蓝色=接近起点；紫色球=拇指/食指参考点；暗红色=回退前终点。回退 %.1f mm。'%
+          candidate.get('depth_backoff_mm',0),flush=True)
     for controls,color in [(plan['observe_controls'],[1,.5,0]),(plan['pregrasp_controls'],[0,.9,.9])]:
         key=next(key for key,value in cache.manifest['entries'].items() if value['controls']==controls)
         hand_at_start=inverse@fk(plan['start_joints'])@mount
@@ -141,10 +160,14 @@ def preview_rejected(scene,grasps,state,config,screening,cache=None):
     geometries=[cloud(scene,[.55,.55,.55]),o3d.geometry.TriangleMesh.create_coordinate_frame(size=.08)]
     print('Open3D 诊断预览：灰色场景；红色为被拒绝的前5个候选（不能执行）；橙色观测手型1800，青色准备手型900。',flush=True)
     for candidate in candidates:
+        report=rejected[candidate['input_index']]
+        candidate=depth_variant(candidate,report.get('depth_backoff_mm',0))
         points=cache.get(candidate['lookup_key'])['points_hand_m']
         geometries.append(cloud(apply_points(transform(candidate['T_scene_hand']),points),[1,.15,.15]))
-        print('  input_index=%d，score=%.4f：%s'%(candidate['input_index'],candidate['score'],
-              rejected[candidate['input_index']].get('reason','未通过筛选')),flush=True)
+        if report.get('collision_samples_scene_m'):
+            geometries.append(cloud(report['collision_samples_scene_m'],[1,1,0]))
+        print('  input_index=%d，score=%.4f，回退 %.1f mm：%s'%(candidate['input_index'],candidate['score'],
+              candidate['depth_backoff_mm'],report.get('reason','未通过筛选')),flush=True)
     handeye=load_handeye(resolve_path(config['calibration_file']))
     mount=mount_from_model(resolve_path(config['assembly_model']),config['mount'])
     bc=transform(state['T_base_flange'])@handeye
@@ -167,7 +190,7 @@ def preview_rejected(scene,grasps,state,config,screening,cache=None):
 def print_screening_summary(screening):
     counts=Counter(item.get('reason','Unknown') for item in screening.get('checked',[]) if not item.get('accepted'))
     for reason,count in counts.items():
-        print('  %d 个：%s'%(count,reason),flush=True)
+        print('  %d 次尝试：%s'%(count,reason),flush=True)
 
 
 def view_trial(path):
@@ -227,16 +250,36 @@ def check_camera_ready(config):
         raise ValueError('Camera readiness/serial/freshness check failed; no automatic positioning')
 
 
-def inference_args(config,capture,output):
+def inference_args(config,capture,output,capture_state=None,handeye=None):
     i = config['inference']
+    table_filter=None
+    if i.get('min_seed_height_mm') is not None:
+        table_filter=dict(T_base_camera=(transform(capture_state['T_base_flange'])@handeye).tolist(),
+                          table_height_m=config['collision']['table_height_m'],
+                          min_seed_height_m=i['min_seed_height_mm']/1000)
     return SimpleNamespace(capture=capture,output=output,checkpoint=resolve_path(i['checkpoint']),
                            z_min=i['z_min'],z_max=i['z_max'],roi=i['roi'],voxel_size=.005,
                            max_points=i['max_points'],num_seed=i['num_seed'],top_k=i['top_k'],
                            min_score=0,min_approach_z=None,opening_margin_mm=config['collision']['opening_margin_mm'],
-                           seed=0,preview=False,preview_count=5)
+                           seed=0,preview=False,preview_count=5,table_filter=table_filter)
 
 
-def choose_plan(scene,grasps,capture_state,handeye,mount,config,trial):
+def depth_variant(candidate,backoff_mm):
+    """Move both grasp and hand along -grasp X; preserve opening and row identity."""
+    variant=copy.deepcopy(candidate)
+    shift=-backoff_mm/1000*np.asarray(candidate['T_scene_grasp'])[:3,0]
+    for name in ('T_scene_grasp','T_scene_hand'):
+        pose=np.asarray(candidate[name],dtype=float).copy();pose[:3,3]+=shift
+        variant[name]=pose.tolist()
+    variant.update(depth_backoff_mm=backoff_mm,
+                   approach_offset_m=candidate['approach_offset_m']-backoff_mm/1000,
+                   translation=np.asarray(variant['T_scene_hand'])[:3,3].tolist())
+    if 'native_depth_m' in variant:
+        variant['effective_depth_m']=variant['native_depth_m']+variant['approach_offset_m']
+    return variant
+
+
+def choose_plan(scene,grasps,capture_state,handeye,mount,config,trial,raw_grasps=None):
     if grasps.ndim!=2 or grasps.shape[1]!=17 or not np.isfinite(grasps).all() or np.any(grasps[:,3]!=0):
         raise ValueError('Use contact-centred grasps.npy (native depth must already be zeroed)')
     converter = RH56F1Converter()
@@ -254,26 +297,59 @@ def choose_plan(scene,grasps,capture_state,handeye,mount,config,trial):
         table,table_info = estimate_table(scene_base)
     else:
         table,table_info = float(c['table_height_m']),dict(method='configured measured tabletop')
-    print('桌面高度（基座系）：%.4f m；筛选 %d 个候选…'%(table,len(batch['converted'])),flush=True)
-    result = dict(table_height_m=table,table=table_info,conversion_rejected=batch['rejected'],checked=[])
+    if raw_grasps is not None:
+        raw_grasps=np.asarray(raw_grasps)
+        if (raw_grasps.shape!=grasps.shape or not np.isfinite(raw_grasps).all() or
+            np.any(raw_grasps[:,3]<0) or not np.allclose(raw_grasps[:,4:13],grasps[:,4:13]) or
+            not np.allclose(raw_grasps[:,13:16]+raw_grasps[:,4:13].reshape(-1,3,3)[:,:,0]*raw_grasps[:,3:4],grasps[:,13:16])):
+            raise ValueError('Native grasp rows do not match contact-centred candidates')
+    minimum=config['inference'].get('min_seed_height_mm')
+    seed_keep=np.ones(len(grasps),dtype=bool)
+    if minimum is not None and raw_grasps is not None:
+        seed_keep=table_seed_mask(raw_grasps[:,13:16],bc,table,minimum/1000)
+    elif raw_grasps is None:
+        print('缺少原始种子/深度：本次不做桌面种子过滤或深度回退。',flush=True)
+    print('桌面高度（基座系）：%.4f m；候选 %d 个，桌面种子排除 %d 个…'%
+          (table,len(batch['converted']),int((~seed_keep).sum())),flush=True)
+    result = dict(table_height_m=table,table=table_info,conversion_rejected=batch['rejected'],
+                  table_seed_filter=dict(enabled=minimum is not None and raw_grasps is not None,
+                                         min_seed_height_mm=minimum,rejected_input_indices=np.flatnonzero(~seed_keep).tolist()),
+                  depth_backoffs_mm=c.get('depth_backoffs_mm',[0]),checked=[])
     selected = plan = None
-    for candidate in sorted(batch['converted'],key=lambda item:item['score'],reverse=True):
-        report = dict(input_index=candidate['input_index'],score=candidate['score'])
-        try:
-            collision = detector.check(scene,candidate)
-            candidate['collision_check']=collision
-            report['hand_approach']=collision
-            if collision['collision']:
-                raise ValueError('Observed scene intersects hand approach/final occupancy')
-            plan = paths_for_candidate(candidate,capture_state['T_base_flange'],handeye,mount,
-                                       capture_state['joints'],config)
-            plan['screening']=check_plan(plan,scene,table,mount,cache,candidate,config)
-            report['accepted']=True
-            selected=candidate
-        except ValueError as exc:
-            report.update(accepted=False,reason=str(exc))
-            plan=None
-        result['checked'].append(report)
+    for original in sorted(batch['converted'],key=lambda item:item['score'],reverse=True):
+        index=original['input_index']
+        if not seed_keep[index]:
+            continue
+        backoffs=[0]
+        if raw_grasps is not None:
+            original['native_depth_m']=float(raw_grasps[index,3])
+            backoffs=[b for b in c.get('depth_backoffs_mm',[0]) if b/1000<=original['native_depth_m']+1e-9]
+        for backoff in backoffs:
+            candidate=depth_variant(original,backoff)
+            report = dict(input_index=index,score=candidate['score'],lookup_key=candidate['lookup_key'],
+                          depth_backoff_mm=backoff,approach_offset_m=candidate['approach_offset_m'],
+                          native_depth_m=candidate.get('native_depth_m'),effective_depth_m=candidate.get('effective_depth_m'))
+            try:
+                collision = detector.check(scene,candidate)
+                candidate['collision_check']=collision
+                report['hand_approach']=collision
+                if collision['collision']:
+                    pose=0 if collision['final_collision'] else collision['first_collision_backoff_m']
+                    report['collision_sample_backoff_m']=pose
+                    report['collision_samples_scene_m']=detector.hit_points(scene,candidate,pose).tolist()
+                    raise ValueError('Observed scene intersects hand approach/final occupancy')
+                plan = paths_for_candidate(candidate,capture_state['T_base_flange'],handeye,mount,
+                                           capture_state['joints'],config)
+                plan['screening']=check_plan(plan,scene,table,mount,cache,candidate,config)
+                plan['depth_backoff_mm']=backoff
+                report['accepted']=True
+                selected=candidate
+            except ValueError as exc:
+                report.update(accepted=False,reason=str(exc))
+                plan=None
+            result['checked'].append(report)
+            if selected is not None:
+                break
         if selected is not None:
             break
     write_json(trial/'screening.json',result)
@@ -313,6 +389,7 @@ def run(args):
     mount = mount_from_model(resolve_path(config['assembly_model']),config['mount'])
     if args.check_config:
         print(json.dumps(dict(hand_yaw_deg=config['mount']['hand_yaw_deg'],
+              speed_percent=config['arm']['speed_percent'],approach_speed_percent=config['arm'].get('approach_speed_percent',5),
               observe_joints_deg=config['arm']['observe_joints_deg'],
               observation_max_delta_deg=config['arm'].get('observation_max_delta_deg',30),
               observation_j7_recovery_margin_deg=config['arm'].get('observation_j7_recovery_margin_deg',0),
@@ -322,8 +399,8 @@ def run(args):
         return
     auto_observe=bool(args.once and not args.replay)
     if auto_observe:
-        print('模式：单轮自动观测；将自动使能，以不高于5%%速度归观测位并设置1800观测手型。各轴起始偏差最多%g°，请确认路径畅通。'%
-              config['arm'].get('observation_max_delta_deg',30),flush=True)
+        print('模式：单轮自动观测；将自动使能，以%d%%速度连续归观测位并设置1800观测手型。各轴起始偏差最多%g°，请确认路径畅通。'%
+              (config['arm']['speed_percent'],config['arm'].get('observation_max_delta_deg',30)),flush=True)
         print('采图、推理后仍需输入 e 才执行抓取/放置。' if args.execute else
               '本轮不执行预抓取、合拢、抬升或放置；关闭三维预览后需输入 q 才正常退出。',flush=True)
         print('J7 若仅起点超出±90°且不超过额外%g°，先以1%%速度向内回退，再归观测位；目标命令仍遵守常规限位。'%
@@ -406,17 +483,19 @@ def run(args):
             inference=args.inference.resolve() if args.inference else current_trial/'inference'
             if not args.inference:
                 from infer_grasps import infer
-                infer(inference_args(config,capture,inference),model=model)
+                infer(inference_args(config,capture,inference,state,handeye),model=model)
             metadata=json.loads((inference/'inference.json').read_text(encoding='utf-8'))
             if not metadata.get('depth_offset_consumed'):
                 raise ValueError('Inference must consume native grasp depth once')
             if args.inference and Path(metadata['capture']).resolve()!=capture.resolve():
                 raise ValueError('Inference belongs to a different capture')
             grasps=np.load(inference/'grasps.npy',allow_pickle=False)
+            raw_path=inference/'raw_grasps.npy'
+            native_options=dict(raw_grasps=np.load(raw_path,allow_pickle=False)) if raw_path.exists() else {}
             record.update(capture=str(capture),inference=str(inference),
                           T_base_flange_capture=state['T_base_flange'],capture_joints=state['joints'],
                           checkpoint_sha256=metadata.get('checkpoint_sha256'))
-            candidate,plan,cache=choose_plan(scene,grasps,state,handeye,mount,config,current_trial)
+            candidate,plan,cache=choose_plan(scene,grasps,state,handeye,mount,config,current_trial,**native_options)
             if candidate is None:
                 record['status']='no_feasible_candidate'
                 write_json(current_trial/'trial.json',record)
@@ -426,12 +505,16 @@ def run(args):
                 if not args.no_preview:
                     preview_rejected(scene,grasps,state,config,screening,cache)
             else:
-                features=aligned_features(inference,candidate['input_index'],len(grasps),current_trial/'selected_features.npz')
-                record.update(selected=candidate,features=features,cache_fingerprint=cache.manifest['fingerprint'])
+                features=aligned_features(inference,candidate['input_index'],len(grasps),current_trial/'selected_features.npz',
+                                          candidate['approach_offset_m'])
+                record.update(selected=candidate,features=features,cache_fingerprint=cache.manifest['fingerprint'],
+                              extra_depth_m=candidate['approach_offset_m'],
+                              depth_backoff_mm=candidate.get('depth_backoff_mm',0))
                 write_json(current_trial/'plan.json',plan)
                 record['status']='previewed'
                 write_json(current_trial/'trial.json',record)
-                print('自动选中 input_index=%d，分数=%.4f；桌面=%.4f m'%(candidate['input_index'],candidate['score'],plan['screening']['table_height_m']),flush=True)
+                print('自动选中 input_index=%d，分数=%.4f；回退 %.1f mm；桌面=%.4f m'%
+                      (candidate['input_index'],candidate['score'],candidate.get('depth_backoff_mm',0),plan['screening']['table_height_m']),flush=True)
                 if not args.no_preview:
                     preview_plan(scene,candidate,cache,plan,mount)
                 if args.execute:
@@ -443,7 +526,8 @@ def run(args):
                         record['status']='user_exit'; write_json(current_trial/'trial.json',record); break
                     if answer=='e':
                         record['status']='executing'; write_json(current_trial/'trial.json',record)
-                        execution=worker.call('execute',plan=plan,journal=str(current_trial/'execution.jsonl'))
+                        execution=worker.call('execute',plan=plan,journal=str(current_trial/'execution.jsonl'),
+                                              validation=dict(scene_path=str(current_trial/'capture/scene.npy'),candidate=candidate))
                         record['execution']=execution
                         record['status']='completed'
                         answer=''

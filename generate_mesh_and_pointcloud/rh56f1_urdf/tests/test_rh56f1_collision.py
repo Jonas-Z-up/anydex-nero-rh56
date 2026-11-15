@@ -63,6 +63,19 @@ class RH56F1CollisionTests(unittest.TestCase):
         self.assertEqual(result["hit_voxels_per_pose"][-1], 0)
         self.assertGreater(max(result["hit_voxels_per_pose"]), 0)
 
+    def test_diagnostic_hits_are_observed_points_in_distinct_cells_at_the_reported_pose(self):
+        rotation=np.array([[0,-1,0],[1,0,0],[0,0,1]])
+        translation=np.array([.4,-.2,.3])
+        local=np.array([[-.035,.005,.005],[-.034,.006,.005],[.1,.005,.005]])
+        scene=local@rotation.T+translation;original=scene.copy()
+        detector=RH56F1CollisionFilter(CubeCache())
+        hand=candidate(rotation,translation)
+        self.assertEqual(len(detector.hit_points(scene,hand,0)),0)
+        hits=detector.hit_points(scene,hand,.04)
+        self.assertEqual(len(hits),1)
+        self.assertTrue(any(np.array_equal(hits[0],point) for point in scene[:2]))
+        np.testing.assert_array_equal(scene,original)
+
     def test_nondivisible_approach_includes_exact_endpoints(self):
         detector = RH56F1CollisionFilter(CubeCache(), approach_distance_m=0.041, path_step_m=0.003)
         self.assertEqual(detector.backoffs[0], 0.041)

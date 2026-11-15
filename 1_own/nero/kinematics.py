@@ -60,6 +60,30 @@ def interpolate_joints(start,end,step_deg=2):
     return np.linspace(start,end,count+1)
 
 
+def cartesian_joint_path(start,target,limits_deg,step_m,max_step_deg):
+    """Reconstruct a Cartesian corridor from the measured redundant arm state."""
+    initial=fk(start); target=transform(target)
+    axis=rotation_error(target[:3,:3],initial[:3,:3])
+    angle=np.linalg.norm(axis)
+    count=max(1,int(np.ceil(np.linalg.norm(target[:3,3]-initial[:3,3])/step_m)),
+              int(np.ceil(angle/np.deg2rad(1))))
+    skew=np.zeros((3,3))
+    if angle>1e-9:
+        x,y,z=axis/angle
+        skew=np.array([[0,-z,y],[z,0,-x],[-y,x,0]])
+    path=[np.asarray(start,dtype=float)]
+    for fraction in np.linspace(0,1,count+1)[1:]:
+        pose=initial.copy()
+        pose[:3,3]=(1-fraction)*initial[:3,3]+fraction*target[:3,3]
+        theta=angle*fraction
+        pose[:3,:3]=(np.eye(3)+np.sin(theta)*skew+(1-np.cos(theta))*(skew@skew))@initial[:3,:3]
+        q=ik(pose,path[-1],limits_deg,attempts=1)
+        if np.rad2deg(np.max(np.abs(q-path[-1])))>max_step_deg:
+            raise ValueError('Discontinuous measured-state Cartesian IK path')
+        path.append(q)
+    return np.asarray(path)
+
+
 def segment_distance(a,b,c,d):
     """Minimum between finite segments, including zero-length MDH links."""
     a,b,c,d = map(np.asarray,(a,b,c,d))

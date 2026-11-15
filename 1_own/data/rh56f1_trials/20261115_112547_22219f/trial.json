@@ -1,0 +1,394 @@
+{
+  "schema_version": 1,
+  "status": "error",
+  "training_label": null,
+  "simulated": false,
+  "replay": false,
+  "assumed_drop_for_preview": false,
+  "config_file": "/home/jonas/Project/AnyDexGrasp/1_own/config/nero_rh56f1.json",
+  "config_sha256": "7f4b34161af0b07fa19598f92e15e3ef9f926396264ed16b17d438d9975b10f6",
+  "calibration_file": "/home/jonas/Project/nero_calibration_build_ws/results/2026-11-14_11-59-12_calibration.json",
+  "calibration_sha256": "c84e576fb3ceef1b8043791f380635fe3befc613f426c078dbd3c71465e59810",
+  "assembly_sha256": "ac4a8a1f4f6b6ff32329fa2d386564ab915f5fad71d07d15c3a9f68b9efec2d9",
+  "hand_yaw_deg": 180.0,
+  "extra_depth_m": -0.02,
+  "observe_controls": [
+    1740,
+    1740,
+    1740,
+    1740,
+    1350,
+    1800
+  ],
+  "pregrasp_controls": [
+    1740,
+    1740,
+    1740,
+    1740,
+    1350,
+    900
+  ],
+  "automatic_observation": true,
+  "drop_joints_deg": [
+    -3.88,
+    -4.8,
+    73.87,
+    90.78,
+    2.85,
+    6.03,
+    -12.46
+  ],
+  "observation": {
+    "completed": true,
+    "mock": false,
+    "final_state": {
+      "joints": [
+        0.0,
+        0.0,
+        0.0,
+        1.0471975511965976,
+        0.0,
+        0.0,
+        1.48356477078022
+      ],
+      "T_base_flange": [
+        [
+          -0.5735478421137582,
+          0.819172065259817,
+          -1.7453292519406376e-05,
+          -0.23382699999999998
+        ],
+        [
+          1.001029826378161e-05,
+          -1.4297249680903574e-05,
+          -0.9999999998476913,
+          -0.023499
+        ],
+        [
+          -0.8191720653845841,
+          -0.5735478422011145,
+          3.5119676455473307e-17,
+          0.5829989999999999
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "timestamp": 1794713147.7814863,
+      "joint_timestamp": 1794713147.778486,
+      "pose_timestamp": 1794713147.768845,
+      "status_timestamp": 1794713147.780733,
+      "enabled": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "arm_status": 0,
+      "motion_status": 0,
+      "enable_pending": false,
+      "firmware": "1.21",
+      "mock": false,
+      "hand": {
+        "angles": [
+          1740,
+          1739,
+          1742,
+          1741,
+          1352,
+          1807
+        ],
+        "forces": [
+          -55,
+          -40,
+          -50,
+          -59,
+          -49,
+          -79
+        ],
+        "faults": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "timestamp": 1794713147.8012545
+      }
+    }
+  },
+  "capture": "/home/jonas/Project/AnyDexGrasp/1_own/data/rh56f1_trials/20261115_112547_22219f/capture",
+  "inference": "/home/jonas/Project/AnyDexGrasp/1_own/data/rh56f1_trials/20261115_112547_22219f/inference",
+  "T_base_flange_capture": [
+    [
+      -0.5735478421137582,
+      0.819172065259817,
+      -1.7453292519406376e-05,
+      -0.23382699999999998
+    ],
+    [
+      1.001029826378161e-05,
+      -1.4297249680903574e-05,
+      -0.9999999998476913,
+      -0.023499
+    ],
+    [
+      -0.8191720653845841,
+      -0.5735478422011145,
+      3.5119676455473307e-17,
+      0.5829989999999999
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "capture_joints": [
+    0.0,
+    0.0,
+    0.0,
+    1.0471975511965976,
+    0.0,
+    0.0,
+    1.48356477078022
+  ],
+  "checkpoint_sha256": "31f17275b430053dff78e70c287f80143caae303b29e083b0d93b00d79d66fb1",
+  "selected": {
+    "grasp_type": "Thumb_Index",
+    "hand_frame": "base_link",
+    "lookup_key": "index_1700",
+    "width_basis": "model_reference",
+    "candidate_width_m": 0.08482632786035538,
+    "opening_margin_m": 0.005,
+    "requested_opening_m": 0.08982632786035538,
+    "selected_opening_m": 0.0899015650515808,
+    "extra_opening_m": 7.523719122541628e-05,
+    "uses_minimum_opening": false,
+    "model_reference_width_m": 0.0899015650515808,
+    "controls": [
+      1740,
+      1740,
+      1740,
+      1700,
+      1350,
+      900
+    ],
+    "joint_angles_rad": {
+      "right_thumb_1_joint": 1.5707963267948966,
+      "right_thumb_2_joint": 0.0,
+      "right_thumb_3_joint": 0.0,
+      "right_thumb_4_joint": 0.0,
+      "right_index_1_joint": 0.06981317007977318,
+      "right_index_2_joint": 0.08059930485709814,
+      "right_middle_1_joint": 0.0,
+      "right_middle_2_joint": 0.0,
+      "right_ring_1_joint": 0.0,
+      "right_ring_2_joint": 0.0,
+      "right_little_1_joint": 0.0,
+      "right_little_2_joint": 0.0
+    },
+    "approach_offset_m": -0.02,
+    "T_scene_grasp": [
+      [
+        0.4324139654636383,
+        -0.8972206115722656,
+        -0.08951815962791443,
+        -0.01651352896479709
+      ],
+      [
+        0.3008623719215393,
+        0.23716095089912415,
+        -0.9237080812454224,
+        0.06335673192830672
+      ],
+      [
+        0.8500000238418579,
+        0.37249162793159485,
+        0.37249159812927246,
+        0.4975000220797956
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_hand_grasp": [
+      [
+        0.6169132969601604,
+        0.7840717743074925,
+        0.06818677854280428,
+        0.05065963642331114
+      ],
+      [
+        -0.04216346273484917,
+        -0.05358805070398079,
+        0.9976725731581252,
+        0.029022656537300337
+      ],
+      [
+        0.7859009011599059,
+        -0.6183524670898047,
+        0.0,
+        0.168051714111796
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_scene_hand": [
+      [
+        -0.44282738670103794,
+        -0.05946157915362442,
+        0.8946331038215355,
+        -0.14269894816566175
+      ],
+      [
+        0.30857252698721893,
+        -0.9469526107316938,
+        0.089798950132407,
+        0.060116772784086954
+      ],
+      [
+        0.8418354908622033,
+        0.31582460661112977,
+        0.4376846676214582,
+        0.37213321446653613
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation": [
+      -0.14269894816566175,
+      0.060116772784086954,
+      0.37213321446653613
+    ],
+    "rotation_matrix": [
+      [
+        -0.44282738670103794,
+        -0.05946157915362442,
+        0.8946331038215355
+      ],
+      [
+        0.30857252698721893,
+        -0.9469526107316938,
+        0.089798950132407
+      ],
+      [
+        0.8418354908622033,
+        0.31582460661112977,
+        0.4376846676214582
+      ]
+    ],
+    "reference_points_hand_m": {
+      "thumb": [
+        0.08590427623481785,
+        0.026613831724124667,
+        0.14025628683935623
+      ],
+      "index": [
+        0.015414996611804422,
+        0.03143148135047601,
+        0.19584714138423578
+      ]
+    },
+    "scope": "Offline pregrasp conversion in the candidate's scene frame. Not a NERO flange/TCP pose; no closing motion, collision result or force command is supplied.",
+    "input_index": 2,
+    "score": 0.7799051403999329,
+    "source_height_m": 0.029999999329447746,
+    "source_depth_m": 0.0,
+    "object_id": -1,
+    "native_depth_m": 0.029999999329447746,
+    "depth_backoff_mm": 20,
+    "effective_depth_m": 0.009999999329447746,
+    "collision_check": {
+      "collision": false,
+      "final_collision": false,
+      "path_only_collision": false,
+      "max_hit_voxels": 2,
+      "final_hit_voxels": 2,
+      "first_collision_backoff_m": null,
+      "checked_poses": 21,
+      "backoffs_m": [
+        0.04,
+        0.038,
+        0.036000000000000004,
+        0.034,
+        0.032,
+        0.03,
+        0.028,
+        0.026000000000000002,
+        0.024,
+        0.022,
+        0.02,
+        0.018000000000000002,
+        0.016,
+        0.013999999999999999,
+        0.012,
+        0.010000000000000002,
+        0.008,
+        0.005999999999999998,
+        0.003999999999999997,
+        0.0020000000000000018,
+        0.0
+      ],
+      "hit_voxels_per_pose": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "voxel_size_m": 0.003,
+      "allowed_hit_voxels": 2
+    }
+  },
+  "features": {
+    "available": true,
+    "source_seed_row": 626,
+    "angle_class": 18,
+    "depth_class": 3,
+    "if_flip": false,
+    "normalized": true,
+    "source_depth_m": 0.029999999329447746,
+    "approach_offset_m": -0.02,
+    "effective_depth_m": 0.009999999329447746,
+    "note": "Already normalized; do not normalize/rotate these 480 features again"
+  },
+  "cache_fingerprint": "a0d961a2ca251a208ce6632c39625d570bd8a2fdc4ad8bb810b9139fd7716617",
+  "depth_backoff_mm": 20,
+  "error": "RuntimeError: TimeoutError: NERO motion timeout"
+}

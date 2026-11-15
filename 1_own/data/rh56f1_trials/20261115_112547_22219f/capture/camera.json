@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "captured_utc": "2026-11-15T03:25:48.551339+00:00",
+  "camera": "Intel RealSense D435",
+  "serial": "263122074935",
+  "depth_scale_m_per_unit": 0.0010000000474974513,
+  "coordinate_frame": "aligned_color_optical",
+  "units": "metres",
+  "aligned_depth_intrinsics": {
+    "width": 640,
+    "height": 480,
+    "fx": 603.7432861328125,
+    "fy": 602.4285278320312,
+    "ppx": 324.7272033691406,
+    "ppy": 256.6535339355469,
+    "model": "distortion.inverse_brown_conrady",
+    "coeffs": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "color_intrinsics": {
+    "width": 640,
+    "height": 480,
+    "fx": 603.7432861328125,
+    "fy": 602.4285278320312,
+    "ppx": 324.7272033691406,
+    "ppy": 256.6535339355469,
+    "model": "distortion.inverse_brown_conrady",
+    "coeffs": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "depth_frame_number": 326,
+  "color_frame_number": 329,
+  "depth_timestamp_ms": 1794713148499.4812,
+  "color_timestamp_ms": 1794713148499.5393,
+  "requested_wall_time": 1794713148.4742491,
+  "received_wall_time": 1794713148.5353808,
+  "point_count": 202754,
+  "scene_cropped": true,
+  "masked_top_rows": 160,
+  "pointcloud_method": "librealsense pointcloud.calculate(aligned_depth_frame)"
+}

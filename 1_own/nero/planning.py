@@ -152,6 +152,8 @@ def validate_plan(plan,config):
             raise ValueError('Joint path outside configured limits: '+name)
         if len(path)>1 and np.rad2deg(np.max(np.abs(np.diff(path,axis=0))))>a['max_joint_step_deg']+1e-6:
             raise ValueError('Discontinuous joint path: '+name)
+        if name!='approach' and not np.allclose(path,np.linspace(path[0],path[-1],len(path)),atol=1e-7):
+            raise ValueError('Continuous move_j requires an affine checked joint segment: '+name)
     pairs = [(paths['transit'][0],plan['start_joints']),
              (paths['transit'][-1],paths['approach'][0]),
              (paths['approach'][0],paths['drop'][0]),
@@ -168,6 +170,38 @@ def validate_plan(plan,config):
         distance,angle = pose_distance(target,fk(q))
         if distance>.002 or angle>np.deg2rad(1.1):
             raise ValueError('Approach IK disagrees with Cartesian straight path')
+
+
+class ExecutionPathChecker:
+    """Recheck measured-state paths using the same open-hand collision model."""
+    def __init__(self,plan,scene_camera,table_height,mount,cache,candidate,config):
+        from generate_mesh_and_pointcloud.rh56f1_urdf.core.filter_collisions import RH56F1CollisionFilter
+        self.scene=apply_points(transform(plan['T_base_camera']),scene_camera)
+        _,rows=np.unique(np.floor(self.scene/.005).astype(np.int64),axis=0,return_index=True)
+        self.arm_scene=self.scene[rows]
+        self.table,self.mount,self.cache,self.candidate,self.config=table_height,mount,cache,candidate,config
+        self.single=RH56F1CollisionFilter(cache,0,config['collision']['path_step_mm']/1000,
+                                        config['collision']['max_hit_voxels'])
+        self.pregrasp_key=next(key for key,value in cache.manifest['entries'].items()
+                              if value['controls']==config['hand']['pregrasp_controls'])
+
+    def __call__(self,stage,path):
+        key=self.pregrasp_key if stage=='return' else self.candidate['lookup_key']
+        controls=self.config['hand']['pregrasp_controls'] if stage=='return' else self.candidate['controls']
+        geometry=self.cache.get(key)
+        minimum=float('inf')
+        for q in path:
+            coarse_arm_check(q,self.arm_scene,self.table,self.config['collision'])
+            hand=fk(q)@self.mount
+            clearance=float(apply_points(hand,geometry['points_hand_m'])[:,2].min())-self.table
+            minimum=min(minimum,clearance)
+            if clearance<self.config['collision']['table_clearance_mm']/1000:
+                raise ValueError('Hand/table clearance below threshold during '+stage)
+            proxy=dict(self.candidate,lookup_key=key,controls=controls,T_scene_hand=hand.tolist(),
+                       T_scene_grasp=(hand@transform(self.candidate['T_hand_grasp'])).tolist())
+            if self.single.check(self.scene,proxy)['collision']:
+                raise ValueError('Hand intersects observed scene during '+stage)
+        return dict(sampled_poses=len(path),minimum_open_hand_table_clearance_m=minimum)
 
 
 def check_plan(plan,scene_camera,table_height,mount,cache,candidate,config):

@@ -99,6 +99,20 @@ class RH56F1CollisionFilter:
             "allowed_hit_voxels": self.max_hit_voxels,
         }
 
+    def hit_points(self, scene_points, candidate, backoff_m=0, limit=128):
+        """Diagnostic scene samples, one per hit cell; not penetration depths."""
+        scene = valid_points(scene_points)
+        _, occupied, low, high, size = self.geometry(candidate['lookup_key'])
+        hand = np.asarray(candidate['T_scene_hand'])
+        direction = np.asarray(candidate['T_scene_grasp'])[:3, 0] @ hand[:3, :3]
+        cells = np.floor(((scene-hand[:3, 3]) @ hand[:3, :3] + backoff_m*direction)/size).astype(np.int64)
+        rows = np.flatnonzero(np.all((cells >= low) & (cells <= high), axis=1))
+        keys, first = np.unique(row_keys(cells[rows]), return_index=True)
+        rows = rows[first[np.isin(keys, occupied, assume_unique=True)]]
+        if len(rows) > limit:
+            rows = rows[np.linspace(0, len(rows)-1, limit, dtype=int)]
+        return scene[rows]
+
     def filter_numpy(self, scene_points, grasps, converter=None, **conversion_options):
         scene_points = valid_points(scene_points)
         converter = converter or RH56F1Converter()

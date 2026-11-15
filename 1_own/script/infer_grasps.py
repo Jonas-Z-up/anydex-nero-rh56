@@ -10,10 +10,37 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[2]
-for directory in (ROOT, ROOT / "models", ROOT / "utils", ROOT / "pointnet2", ROOT / "knn", Path(__file__).resolve().parent):
+for directory in (ROOT, ROOT / "1_own", ROOT / "models", ROOT / "utils", ROOT / "pointnet2", ROOT / "knn", Path(__file__).resolve().parent):
     sys.path.insert(0, str(directory))
 
 from cgr_features import FEATURE_CONVENTION, canonicalize_grasp_features
+from nero.planning import apply_points, estimate_table
+from nero.transforms import transform
+
+
+def table_seed_mask(seed_points, base_camera, table_height_m, min_height_m):
+    """Filter native seeds only; keep the full scene for collision checking."""
+    points = np.asarray(seed_points, dtype=float)
+    if (points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all() or
+        not np.isfinite([table_height_m, min_height_m]).all() or min_height_m < 0):
+        raise ValueError("Invalid native seeds/table height filter")
+    heights = apply_points(transform(base_camera), points)[:, 2] - table_height_m
+    return heights >= min_height_m
+
+
+def filter_table_seeds(raw, scene, settings=None):
+    """Return a row mask and the measured plane, before NMS/top-k."""
+    if settings is None:
+        return np.ones(len(raw), dtype=bool), dict(enabled=False)
+    bc = transform(settings['T_base_camera'])
+    table = settings['table_height_m']
+    if table is None:
+        table, info = estimate_table(apply_points(bc, scene))
+    else:
+        info = dict(method='configured measured tabletop')
+    mask = table_seed_mask(raw[:, 13:16], bc, table, settings['min_seed_height_m'])
+    return mask, dict(settings, enabled=True, table_height_m=float(table), table=info,
+                      rejected_count=int((~mask).sum()), kept_count=int(mask.sum()))
 
 
 def inference_points(scene, z_min, z_max, roi=None):
@@ -238,6 +265,10 @@ def infer(args, model=None):
     raw = raw[mask]
     seed_rows = cgr["decoded_seed_rows"][mask]
     cgr["basic_filter_seed_rows"] = seed_rows.copy()
+    table_mask, table_filter = filter_table_seeds(raw, scene, getattr(args, 'table_filter', None))
+    table_filter['rejected_seed_rows'] = seed_rows[~table_mask].tolist()
+    raw, seed_rows = raw[table_mask], seed_rows[table_mask]
+    cgr["table_filter_seed_rows"] = seed_rows.copy()
     converter = RH56F1Converter()
     raw, width_rejected = compatible_widths(raw, float(converter.widths[-1]), args.opening_margin_mm / 1000)
     width_keep = np.ones(len(seed_rows), dtype=bool)
@@ -268,6 +299,7 @@ def infer(args, model=None):
         "scene_points": len(scene), "input_points": len(points), "decoded_object_candidates": raw_count,
         "exported_candidates": len(raw), "convertible_candidates": len(converted["converted"]),
         "width_rejected_before_nms": width_rejected,
+        "table_seed_filter": table_filter,
         "maximum_model_opening_m": float(converter.widths[-1]),
         "opening_margin_mm": args.opening_margin_mm,
         "raw_grasps.npy": "Native GraspNet Nx17: translation is seed; depth retained.",
@@ -277,7 +309,7 @@ def infer(args, model=None):
             "raw_logits": "All seeds Sx480, float32: 240 score logits then 240 width logits, each angle-major/depth-minor. No sigmoid.",
             "grasp_preds_features": "Nx480 prepared inputs, row-aligned with raw_grasps.npy / grasps.npy. Do not normalize twice.",
             "output_seed_rows": "Final row i -> all-seed row; collision input_index is the same final row i.",
-            "trace": "decoded/basic_filter/width_filter/nms/output_seed_rows track every selection stage; nms rows are score-sorted before top-k.",
+            "trace": "decoded/basic_filter/table_filter/width_filter/nms/output_seed_rows track every selection stage; nms rows are score-sorted before top-k.",
             "angle_classes": "All-seed decoder bin 0..23; theta=(class-12)*pi/24. Not the upstream training JSON's 12-bin angle type.",
             "depth_classes": "All-seed bins 0..4 -> [0.005, 0.01, 0.02, 0.03, 0.04] metres, retained despite depth-zeroed grasps.npy.",
             "output_if_flip": "All false: current RH56F1 poses are not flipped. Feature helper supports explicit future pose-flip flags.",
@@ -298,6 +330,8 @@ def infer(args, model=None):
     print("Exported: %d; RH56F1 convertible: %d; conversion rejected: %d" % (
         len(raw), len(converted["converted"]), len(converted["rejected"])))
     print("Width rejected before NMS/top-k:", len(width_rejected))
+    if table_filter['enabled']:
+        print("Table seeds rejected before NMS/top-k:", table_filter['rejected_count'])
     print("Results:", args.output.resolve())
     if not len(raw):
         print("No compatible candidates. Inspect the scene, inference range and width_rejected_before_nms in inference.json; do not generate collision caches yet.")

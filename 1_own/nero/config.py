@@ -23,6 +23,14 @@ def load_config(path=DEFAULT_CONFIG):
     a,c,h = config['arm'],config['collision'],config['hand']
     if type(c['max_hit_voxels']) is not int or c['max_hit_voxels'] < 0:
         raise ValueError('collision.max_hit_voxels must be a nonnegative integer')
+    backoffs = c.get('depth_backoffs_mm', [0])
+    if (not isinstance(backoffs, list) or not backoffs or backoffs[0] != 0 or
+        any(type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 20 for v in backoffs) or
+        any(b <= a for a, b in zip(backoffs, backoffs[1:]))):
+        raise ValueError('collision.depth_backoffs_mm must start at 0 and increase within 0..20 mm')
+    height = config['inference'].get('min_seed_height_mm')
+    if height is not None and (type(height) not in (int, float) or not math.isfinite(height) or height < 0):
+        raise ValueError('inference.min_seed_height_mm must be nonnegative or null')
     limits = a['joint_limits_deg']
     if len(limits)!=7 or any(len(pair)!=2 or not all(math.isfinite(v) for v in pair) or pair[0]>=pair[1] for pair in limits):
         raise ValueError('Invalid seven joint limits')
@@ -41,8 +49,13 @@ def load_config(path=DEFAULT_CONFIG):
         values=h[key]
         if len(values)!=6 or any(type(v) is not int or not lo<=v<=hi for v,(lo,hi) in zip(values,pairs)):
             raise ValueError('Invalid hand '+key)
-    if not 1<=a['speed_percent']<=20:
-        raise ValueError('Initial arm speed must be 1..20 percent')
+    for key,default,upper in [('speed_percent',10,20),('approach_speed_percent',5,5)]:
+        value=a.get(key,default)
+        if type(value) is not int or not 1<=value<=upper:
+            raise ValueError('arm.%s must be an integer in 1..%d percent'%(key,upper))
+    corridor=a.get('joint_path_tolerance_deg',1.0)
+    if type(corridor) not in (int,float) or not math.isfinite(corridor) or not 0<corridor<=2:
+        raise ValueError('arm.joint_path_tolerance_deg must be in (0, 2] degrees')
     if not math.isfinite(a.get('observation_max_delta_deg',30)) or not 0<a.get('observation_max_delta_deg',30)<=30:
         raise ValueError('Observation startup range must be in (0, 30] degrees')
     if not math.isfinite(a.get('observation_j7_recovery_margin_deg',0)) or not 0<=a.get('observation_j7_recovery_margin_deg',0)<=10:

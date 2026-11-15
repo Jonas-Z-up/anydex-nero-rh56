@@ -29,6 +29,25 @@ RGB与深度置零，点云同步排除这些像素；图像尺寸、像素坐�
 需要恢复严格检查时将该值设为0；不应通过持续增大阈值来绕过明显碰撞。
 独立 `6_filter_scene_collisions.py` 不读取公共配置，使用相同容忍度时需显式加 `--max-hit-voxels 2`。
 
+主采集程序新增两项候选筛选设置（仍保留最高分100个）：
+
+- `inference.min_seed_height_mm=15`：按采图位姿和手眼标定，将**原始种子点**变换到基座系，
+  在 NMS/top-k 前排除距桌面不足15 mm的候选。桌面高度使用完整场景估计，或采用 `collision.table_height_m`；
+  场景点云不因该过滤删除，苹果、桌面和背景仍参与碰撞检查。薄物体需降低此值或设为 `null`。
+- `collision.depth_backoffs_mm=[0,10,20]`：按分数遍历候选，每个候选依次尝试原深度、沿接近轴后退10/20 mm。
+  回退量不超过网络原始抓深；每次都重新检查整手接近碰撞、IK、机械臂/手/桌面及完整路径。
+  选择首个通过全部检查的方案；`extra_depth_mm` 仍保持0，网络深度只计入一次。
+
+`screening.json.checked` 现在一行对应一次深度尝试，同一 `input_index` 可重复；记录回退量、
+原始/实际抓深、失败原因及最多128个碰撞位置样本（`collision_samples_scene_m`，相机系米）。
+这些点仅定位模型重叠，不是穿透深度或精确碰撞连杆标签。
+成功预览显示绿色选中终点、蓝色接近起点、紫色拇指/食指参考点，以及暗红色回退前终点；
+失败预览显示每个候选最后尝试的深度及黄色碰撞点。须检查较浅终点仍能夹住目标。
+`selected_features.npz` 保留原始网络深度类及480维特征，另存 `source_depth_m`、`approach_offset_m`、
+`effective_depth_m`；训练时应结合实际深度偏移，不能把回退后的动作标成原始深度动作。
+复用历史 `--inference` 时会在已有候选内过滤并重试深度，不能补回当初 top-k 丢弃的候选；
+缺少 `raw_grasps.npy` 的旧结果仅检查原姿态，并明确提示无法过滤原始种子或重试深度。
+
 441档宽度手型（食指控制值1300..1740）及10档观测手型切换缓存可提前生成。
 已有文件会校验后复用；当前完整缓存约521 MiB（NPZ+PLY，不含其他历史版本）。
 仅准备缓存、不连接硬件的重复执行命令：
@@ -101,6 +120,7 @@ cd /home/jonas/Project/AnyDexGrasp
 | `depth_classes`、`depth_m` | S；原始深度类0..4及对应米值 `[0.005, 0.01, 0.02, 0.03, 0.04]`，不会因 `grasps.npy` 深度清零而丢失 |
 | `objectness_mask` | S；哪些 seed 被识别为物体 |
 | `decoded_seed_rows` | objectness 后的候选→全 seed 行号 |
+| `table_filter_seed_rows` | 桌面种子过滤后、宽度过滤前的全 seed 行号；由主采集程序启用桌面过滤 |
 | `basic_filter_seed_rows` | 有效性/分数/宽度初筛及可选接近方向限制后的全 seed 行号 |
 | `width_filter_seed_rows` | RH56F1 最大开口筛选后的全 seed 行号 |
 | `nms_seed_rows` | NMS 后按分数降序的全部 seed 行号，尚未截断 top-k |

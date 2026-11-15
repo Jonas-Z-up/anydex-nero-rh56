@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0]=[str(ROOT),str(ROOT/'1_own')]
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
 from nero.kinematics import fk, ik, segment_distance
-from nero.planning import apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_start, require_observation_state, validate_plan
+from nero.planning import ExecutionPathChecker, apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_start, require_observation_state, validate_plan
 from nero.robot_worker import EnableNotReady, Robot, validate_joints
 import nero.robot_worker as worker_module
 from nero.rpc import WorkerClient
@@ -45,6 +45,21 @@ def fixture():
     candidate=RH56F1Converter().from_numpy(row[None],opening_margin_m=.005)['converted'][0]
     plan=paths_for_candidate(candidate,fk(q),handeye,mount,q,config)
     return config,q,mount,handeye,candidate,plan,row
+
+
+class MotionConfigChecks(unittest.TestCase):
+    def test_speed_and_corridor_validation(self):
+        config=load_config()
+        self.assertEqual(config['arm']['speed_percent'],10)
+        self.assertEqual(config['arm']['approach_speed_percent'],5)
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/'config.json'
+            for key,value in [('speed_percent',0),('speed_percent',21),('speed_percent',True),
+                              ('approach_speed_percent',10),('approach_speed_percent',2.5),
+                              ('joint_path_tolerance_deg',0),('joint_path_tolerance_deg',3)]:
+                modified=copy.deepcopy(config);modified['arm'][key]=value
+                path.write_text(json.dumps(modified))
+                with self.subTest(key=key,value=value),self.assertRaises(ValueError):load_config(path)
 
 
 class Transforms(unittest.TestCase):
@@ -280,15 +295,15 @@ class MotionChecks(unittest.TestCase):
         robot.angles[0]+=3  # Normal feedback error at a hand endpoint.
         moves=[]
         original_move=robot.move
-        def checked_move(target,linear_path=None):
-            self.assertLessEqual(np.max(np.abs(np.rad2deg(np.asarray(target)-robot.q))),2+1e-8)
+        def checked_move(target,linear_path=None,joint_path=None):
+            self.assertLessEqual(np.rad2deg(np.max(np.abs(np.diff(joint_path,axis=0)))),2+1e-8)
             moves.append(list(target))
-            return original_move(target,linear_path)
+            return original_move(target,linear_path,joint_path)
         robot.move=checked_move
         with tempfile.TemporaryDirectory() as folder:
             journal=Path(folder)/'observation.jsonl'
             result=robot.prepare_observation(journal)
-            self.assertTrue(result['completed']);self.assertTrue(moves)
+            self.assertTrue(result['completed']);self.assertEqual(len(moves),1)
             require_observation_state(result['final_state'],c)
             events=[json.loads(line) for line in journal.read_text().splitlines()]
             self.assertEqual([e['stage'] for e in events if e['phase']=='done'],
@@ -329,7 +344,7 @@ class MotionChecks(unittest.TestCase):
             def set_hand(self,controls,closing=False):
                 self.assert_enabled();events.append('observe_hand');self.angles=list(controls)
                 return self.hand_state()
-            def move(self,target,linear_path=None):
+            def move(self,target,linear_path=None,joint_path=None):
                 self.assert_enabled();events.append('move');self.q=np.asarray(target)
                 return self.state(require_enabled=True)
             def assert_enabled(self):
@@ -340,7 +355,7 @@ class MotionChecks(unittest.TestCase):
             robot=StubRobot()
             robot.prepare_observation(Path(folder)/'observation.jsonl')
             robot.close()
-            self.assertEqual(events[:2],['enable',('speed',5)])
+            self.assertEqual(events[:2],['enable',('speed',10)])
             self.assertIn('move',events);self.assertEqual(events[-1],'disconnect')
             self.assertNotIn('stop',events);self.assertTrue(robot.enabled)
             events.clear();robot=StubRobot();robot.q=np.zeros(7)
@@ -527,6 +542,27 @@ class MotionChecks(unittest.TestCase):
         target=fk(q);target[0,3]=4
         with self.assertRaises(ValueError):
             ik(target,q,c['arm']['joint_limits_deg'],attempts=1)
+        broken=copy.deepcopy(plan);broken['transit'][len(broken['transit'])//2][0]+=.002
+        with self.assertRaisesRegex(ValueError,'affine'):
+            validate_plan(broken,c)
+
+    def test_measured_path_checker_rejects_hand_collision_and_table(self):
+        c,q,mount,_,candidate,plan,_=fixture();c['collision']['max_hit_voxels']=0
+        pre=c['hand']['pregrasp_controls'];key=candidate['lookup_key']
+        class Cache:
+            manifest=dict(entries={key:dict(controls=candidate['controls']),control_key(pre):dict(controls=pre)})
+            def get(self,name):
+                cell=np.array([[20,0,10]])
+                return dict(controls=self.manifest['entries'][name]['controls'],voxel_indices=cell,
+                            voxel_size_m=.01,points_hand_m=(cell+.5)*.01)
+        scene_base=apply_points(fk(q)@mount,[[.205,.005,.105]])
+        scene=apply_points(np.linalg.inv(np.asarray(plan['T_base_camera'])),scene_base)
+        checker=ExecutionPathChecker(plan,scene,-1,mount,Cache(),candidate,c)
+        with patch('nero.planning.coarse_arm_check'),self.assertRaisesRegex(ValueError,'intersects'):
+            checker('approach',[q])
+        checker.table=1
+        with patch('nero.planning.coarse_arm_check'),self.assertRaisesRegex(ValueError,'clearance'):
+            checker('retract',[q])
 
     def test_segments(self):
         self.assertAlmostEqual(segment_distance([0,0,0],[1,0,0],[.5,-1,0],[.5,1,0]),0)
@@ -535,9 +571,9 @@ class MotionChecks(unittest.TestCase):
     def test_mock_stage_order_and_failure(self):
         c,_,_,_,_,plan,_=fixture()
         class CheckedRobot(Robot):
-            def move(self,target,linear_path=None):
+            def move(self,target,linear_path=None,joint_path=None):
                 self_test.assertEqual(self.angles[5],900,'Thumb must remain at900 during arm motion')
-                return super().move(target,linear_path)
+                return super().move(target,linear_path,joint_path)
         self_test=self
         robot=CheckedRobot(c,mock=True)
         with tempfile.TemporaryDirectory() as folder:
@@ -545,6 +581,10 @@ class MotionChecks(unittest.TestCase):
             result=robot.execute(plan,log)
             self.assertTrue(result['completed']);self.assertTrue(result['mock'])
             events=[json.loads(line) for line in log.read_text().splitlines()]
+            self.assertEqual([(e['stage'],e['feedback']['speed_percent']) for e in events if e['phase']=='command'],
+                             [('transit',10),('approach',5),('retract',5),('drop',10),('return',10)])
+            self.assertLess(next(i for i,e in enumerate(events) if e['phase']=='checked_before_close'),
+                            next(i for i,e in enumerate(events) if e['stage']=='close'))
             self.assertEqual([e['stage'] for e in events if e['phase']=='done'],
                              ['hand_prepare','preopen','transit','approach','close','retract','drop','release','return','hand_restore'])
             done={e['stage']:e['feedback'] for e in events if e['phase']=='done'}
@@ -597,12 +637,17 @@ class MotionChecks(unittest.TestCase):
             prepared=raw[[3,1]]*.01
             np.savez(path/'cgr_features.npz',raw_logits=raw,grasp_preds_features=prepared,
                      output_seed_rows=[3,1],angle_classes=[0,1,2,3],depth_classes=[1,2,3,4],
+                     depth_m=[.01,.02,.03,.04],
                      output_if_flip=[False,False],feature_convention=np.array('test'))
-            info=collector.aligned_features(path,1,2,path/'selected.npz')
+            info=collector.aligned_features(path,1,2,path/'selected.npz',approach_offset_m=-.01)
             self.assertEqual(info['source_seed_row'],1)
+            self.assertAlmostEqual(info['source_depth_m'],.02)
+            self.assertAlmostEqual(info['effective_depth_m'],.01)
             with np.load(path/'selected.npz') as data:
                 np.testing.assert_array_equal(data['grasp_preds_features'],prepared[1])
                 np.testing.assert_array_equal(data['raw_logits'],raw[1])
+                self.assertAlmostEqual(float(data['approach_offset_m']),-.01)
+                self.assertAlmostEqual(float(data['effective_depth_m']),.01)
         self.assertIs(collector.training_label('1',True,False,True),True)
         self.assertIs(collector.training_label('2',True,False,True),False)
         for args in [('1',True,True,True),('1',False,False,True),('1',True,False,False),('3',True,False,True)]:

@@ -11,9 +11,9 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from nero.config import load_config
-from nero.kinematics import fk
-from nero.robot_worker import MotionNotReady, Robot
-from nero.transforms import matrix_pose
+from nero.kinematics import cartesian_joint_path, fk, interpolate_joints
+from nero.robot_worker import MotionNotReady, MotionTimeout, Robot
+from nero.transforms import matrix_pose, pose_distance, rotation_error
 
 
 class ReadinessChecks(unittest.TestCase):
@@ -108,6 +108,121 @@ class ReadinessChecks(unittest.TestCase):
         self.sdk.get_joints_enable_status_list.return_value=[False]*7
         with self.assertRaises(RuntimeError): self.robot.wait_for_idle()
         self.hand.write_registers.assert_not_called()
+
+    def redundant_state(self):
+        original=self.q.copy();base=fk(original);jacobian=np.empty((6,7))
+        for i in range(7):
+            shifted=original.copy();shifted[i]+=1e-5
+            pose=fk(shifted)
+            jacobian[:,i]=np.r_[(pose[:3,3]-base[:3,3])/1e-5,
+                               rotation_error(pose[:3,:3],base[:3,:3])/1e-5]
+        direction=np.linalg.svd(jacobian,full_matrices=True)[2][-1]
+        return original+direction/np.max(np.abs(direction))*np.deg2rad(1)
+
+    def test_move_l_accepts_same_pose_with_redundant_joint_difference(self):
+        target=self.q.copy();self.q=self.redundant_state()
+        self.assertGreater(np.rad2deg(np.max(np.abs(self.q-target))),.3)
+        self.assertLess(pose_distance(fk(self.q),fk(target))[0],.003)
+        state=self.robot.move(target,linear_path=[target,target])
+        self.assertEqual(state['motion_status'],0)
+        self.sdk.move_l.assert_called_once();self.sdk.move_j.assert_not_called()
+
+    def test_move_j_still_requires_joint_arrival_and_logs_timeout(self):
+        target=self.q.copy();self.q=self.redundant_state()
+        self.c['arm']['motion_timeout_s']=1
+        progress=[];self.robot.motion_event=lambda phase,data:progress.append((phase,data))
+        with self.assertRaises(MotionTimeout) as caught:
+            self.robot.move(target)
+        self.assertTrue(caught.exception.idle_confirmed)
+        self.assertIn('joint_errors_deg',caught.exception.diagnostics)
+        self.assertEqual(progress[-1][0],'motion_timeout')
+
+    def test_moving_or_stale_timeout_cannot_preserve_hold(self):
+        self.c['arm']['motion_timeout_s']=1
+        def status():
+            self.status.motion_status=int(self.sdk.move_j.called)
+            return self.sample(self.status)
+        self.sdk.get_arm_status.side_effect=status
+        with self.assertRaises(MotionTimeout) as caught:
+            self.robot.move(self.q.copy())
+        self.assertFalse(caught.exception.idle_confirmed)
+        self.status.motion_status=0
+        stamp=1000+self.elapsed
+        self.sdk.get_arm_status.side_effect=lambda:SimpleNamespace(msg=self.status,timestamp=stamp)
+        # state() itself rejects stale feedback before the end of this timeout.
+        self.c['arm']['motion_timeout_s']=.2
+        with self.assertRaises(MotionTimeout) as caught:
+            self.robot.move(self.q.copy())
+        self.assertFalse(caught.exception.idle_confirmed)
+
+    def test_continuous_joint_move_sends_one_target_and_checks_intermediate_feedback(self):
+        start=self.q.copy();target=start.copy();target[0]+=np.deg2rad(20)
+        def joints():
+            if self.sdk.move_j.called:
+                self.q=start+(target-start)*min(1,self.elapsed/.3)
+            return self.sample(self.q.tolist())
+        self.sdk.get_joint_angles.side_effect=joints
+        self.robot.move(target,joint_path=interpolate_joints(start,target))
+        self.sdk.move_j.assert_called_once_with(target.tolist())
+        self.assertLess(self.elapsed,1.1)  # one settle, not ten per-sample settles
+
+    def test_continuous_joint_move_rejects_corner_and_sampling_gap(self):
+        start=self.q.copy();target=start.copy();target[0]+=np.deg2rad(20)
+        corner=interpolate_joints(start,target);corner[5,1]+=.02
+        for path in (corner,np.array([start,target])):
+            with self.subTest(path_length=len(path)):
+                with self.assertRaises(ValueError):self.robot.move(target,joint_path=path)
+        self.sdk.move_j.assert_not_called()
+
+    def test_continuous_joint_move_rejects_actual_path_departure(self):
+        start=self.q.copy();target=start.copy();target[0]+=np.deg2rad(20)
+        def joints():
+            if self.sdk.move_j.called:
+                self.q=start.copy();self.q[1]+=np.deg2rad(2)
+            return self.sample(self.q.tolist())
+        self.sdk.get_joint_angles.side_effect=joints
+        with self.assertRaisesRegex(RuntimeError,'corridor'):
+            self.robot.move(target,joint_path=interpolate_joints(start,target))
+
+    def test_idle_timeout_keeps_power_only_after_fresh_stationary_confirmation(self):
+        self.robot.stop(allow_idle_hold=True)
+        self.assertTrue(self.robot.stopped)
+        self.hand.write_registers.assert_called_once_with(1130,[1])
+        self.sdk.electronic_emergency_stop.assert_not_called()
+        self.sdk.disable.assert_not_called();self.sdk.move_j.assert_not_called()
+
+    def test_moving_or_faulty_arm_falls_back_to_emergency_stop(self):
+        for kind in ('moving','fault'):
+            with self.subTest(kind=kind):
+                self.robot.stopped=False
+                self.status.motion_status=int(kind=='moving');self.status.err_code=int(kind=='fault')
+                self.robot.stop(allow_idle_hold=True)
+                self.hand.write_registers.assert_called_with(1131,[1])
+        self.assertEqual(self.sdk.electronic_emergency_stop.call_count,2)
+
+    def test_explicit_emergency_stop_never_attempts_hold(self):
+        self.robot.stop()
+        self.sdk.electronic_emergency_stop.assert_called_once()
+        self.hand.write_registers.assert_called_once_with(1131,[1])
+
+    def test_stale_feedback_or_failed_hand_pause_falls_back_to_emergency(self):
+        self.sdk.get_arm_status.side_effect=lambda:SimpleNamespace(msg=self.status,timestamp=999)
+        self.robot.stop(allow_idle_hold=True)
+        self.sdk.electronic_emergency_stop.assert_called_once()
+        self.robot.stopped=False
+        self.sdk.get_arm_status.side_effect=lambda:self.sample(self.status)
+        def write(address,values):
+            if address==1130:raise RuntimeError('Pause acknowledgement missing')
+        self.hand.write_registers.side_effect=write
+        self.robot.stop(allow_idle_hold=True)
+        self.assertEqual(self.sdk.electronic_emergency_stop.call_count,2)
+        self.hand.write_registers.assert_called_with(1131,[1])
+
+    def test_retraction_path_starts_from_actual_redundant_state(self):
+        actual=self.redundant_state();target=fk(self.q);target[0,3]+=.015
+        path=cartesian_joint_path(actual,target,self.c['arm']['joint_limits_deg'],.002,8)
+        np.testing.assert_array_equal(path[0],actual)
+        self.assertLess(pose_distance(fk(path[-1]),target)[0],.002)
 
 
 if __name__=='__main__':

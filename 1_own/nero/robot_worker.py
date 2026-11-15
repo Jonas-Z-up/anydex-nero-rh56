@@ -12,7 +12,7 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
-from nero.kinematics import fk, interpolate_joints
+from nero.kinematics import cartesian_joint_path, fk, interpolate_joints
 from nero.planning import feedback_limits_deg, hand_control_path, require_observation_start, require_observation_state
 from nero.serial_port import resolve_hand_port
 from nero.transforms import matrix_pose, pose_distance, pose_matrix, transform
@@ -24,6 +24,12 @@ class EnableNotReady(RuntimeError):
 
 class MotionNotReady(RuntimeError):
     """Normal controller status, but the target has not settled yet."""
+
+
+class MotionTimeout(TimeoutError):
+    def __init__(self,diagnostics,idle_confirmed=False):
+        self.diagnostics,self.idle_confirmed=diagnostics,idle_confirmed
+        super().__init__('NERO motion timeout: '+json.dumps(diagnostics,allow_nan=False))
 
 
 def newer_feedback(state,sent_at,previous):
@@ -54,6 +60,8 @@ class Robot:
         self.motion_started = False
         self.observation_recovery = observation
         self.command_in_progress = False
+        self.execution_check = self.motion_event = None
+        self.active_stage = 'observation'
         if mock:
             return
         sys.path.insert(0,str(resolve_path(config['sdk_path'])))
@@ -222,45 +230,74 @@ class Robot:
             previous = actual; time.sleep(.05)
         raise TimeoutError('Hand did not reach target/stable closing contact')
 
-    def move(self,target,linear_path=None):
+    def move(self,target,linear_path=None,joint_path=None):
         target = validate_joints(target,self.config)
         state = self.state(require_enabled=True)
         current = np.asarray(state['joints'])
-        if linear_path is None and np.rad2deg(np.max(np.abs(target-current)))>self.config['arm']['max_joint_step_deg']:
+        if linear_path is not None and joint_path is not None:
+            raise ValueError('Specify only one motion path')
+        if joint_path is not None:
+            path=np.asarray(joint_path,dtype=float)
+            if path.ndim!=2 or path.shape[1]!=7 or len(path)<2:
+                raise ValueError('Expected a sampled joint segment')
+            for q in path:
+                validate_joints(q,self.config)
+            # A single move_j is only used for affine joint segments, never
+            # shortcuts across corners in a checked path.
+            if (not np.allclose(path,np.linspace(path[0],target,len(path)),atol=1e-7) or
+                np.rad2deg(np.max(np.abs(path[0]-current)))>self.config['arm'].get('joint_path_tolerance_deg',1.0)):
+                raise ValueError('Continuous move_j does not match the checked joint segment')
+            if np.rad2deg(np.max(np.abs(np.diff(path,axis=0))))>self.config['arm']['max_joint_step_deg']+1e-6:
+                raise ValueError('Continuous joint path has unchecked sampling gaps')
+        elif linear_path is None and np.rad2deg(np.max(np.abs(target-current)))>self.config['arm']['max_joint_step_deg']:
             raise ValueError('Joint command exceeds maximum planned step')
+        if self.execution_check:
+            self.execution_check(self.active_stage,joint_path if joint_path is not None else
+                                 linear_path if linear_path is not None else [current,target])
         if self.mock:
             self.q = target.copy(); return self.state()
         self.command_in_progress=True
         try:
-            return self._move_and_wait(target,current,linear_path)
+            return self._move_and_wait(target,current,linear_path,joint_path)
         finally:
             self.command_in_progress=False
 
-    def _move_and_wait(self,target,current,linear_path):
+    def _move_and_wait(self,target,current,linear_path,joint_path=None):
         if linear_path is None:
             self.arm.robot.move_j(target.tolist())
-            path = np.asarray([current,target])
+            path = np.asarray(joint_path if joint_path is not None else [current,target])
         else:
             path = np.asarray(linear_path,dtype=float)
             self.arm.robot.move_l(matrix_pose(fk(target)))
         sent_at=time.time()
         previous=(sent_at,)*3
         deadline = time.monotonic()+self.config['arm']['motion_timeout_s']
-        stable_since = None
+        stable_since = idle_since = None
+        idle_anchor=None;last_log=last_check=-float('inf');diagnostics={}
+        goal=fk(target)
+        points=np.asarray([fk(x)[:3,3] for x in path]) if linear_path is not None else None
+        started=time.monotonic()
         while time.monotonic()<deadline:
             state = self.state(require_enabled=True)
             q = np.asarray(state['joints'])
-            # Firmware may choose a different redundant IK branch for move_l.
-            if np.rad2deg(np.min(np.max(np.abs(path-q),axis=1)))>self.config['arm']['max_joint_step_deg']:
+            if linear_path is None:
+                delta=target-current
+                fraction=np.clip((q-current)@delta/max(delta@delta,1e-20),0,1)
+                corridor=np.rad2deg(np.max(np.abs(q-(current+fraction*delta))))
+                allowed=self.config['arm'].get('joint_path_tolerance_deg',1.0)
+            else:
+                corridor=np.rad2deg(np.min(np.max(np.abs(path-q),axis=1)))
+                allowed=self.config['arm']['max_joint_step_deg']
+            if corridor>allowed:
                 raise RuntimeError('Actual motion departed from checked joint corridor')
             if linear_path is not None:
-                points = np.asarray([fk(x)[:3,3] for x in path])
                 actual = np.asarray(state['T_base_flange'])
                 if (np.min(np.linalg.norm(points-actual[:3,3],axis=1))>.006 or
-                    pose_distance(actual,fk(target))[1]>np.deg2rad(3)):
+                    pose_distance(actual,goal)[1]>np.deg2rad(3)):
                     raise RuntimeError('Actual Cartesian approach departed from checked line')
-            pos,angle = pose_distance(state['T_base_flange'],fk(target))
-            reached = (state.get('motion_status',0)==0 and np.rad2deg(np.max(np.abs(q-target)))<.3 and
+            pos,angle = pose_distance(state['T_base_flange'],goal)
+            joint_error=np.rad2deg(np.max(np.abs(q-target)))
+            reached = (state.get('motion_status',0)==0 and (linear_path is not None or joint_error<.3) and
                        pos<self.config['arm']['position_tolerance_m'] and
                        np.rad2deg(angle)<self.config['arm']['rotation_tolerance_deg'])
             if not reached:
@@ -269,11 +306,32 @@ class Robot:
             if updated is None:
                 time.sleep(.025);continue
             previous=updated
+            now=time.monotonic()
+            if state.get('motion_status',0)!=0:
+                idle_since=idle_anchor=None
+            elif idle_anchor is None or np.rad2deg(np.max(np.abs(q-idle_anchor)))>.1:
+                idle_since=now;idle_anchor=q.copy()
+            if self.execution_check and now-last_check>=.1:
+                self.execution_check(self.active_stage,[q])
+                last_check=now
+            diagnostics=dict(mode='moveL' if linear_path is not None else 'moveJ',elapsed_s=now-started,
+                             position_error_mm=pos*1000,rotation_error_deg=float(np.rad2deg(angle)),
+                             joint_errors_deg=np.rad2deg(q-target).tolist(),joint_corridor_deg=float(corridor),
+                             motion_status=state.get('motion_status'),enabled=state.get('enabled'),
+                             joints=q.tolist(),T_base_flange=state['T_base_flange'],
+                             feedback_timestamps=list(updated))
+            if self.motion_event and now-last_log>=.5:
+                self.motion_event('motion_progress',diagnostics);last_log=now
             stable_since = (stable_since or time.monotonic()) if reached else None
-            if stable_since and time.monotonic()-stable_since>=max(.3,self.config['arm']['settle_s']):
+            if (stable_since is not None and idle_since is not None and
+                time.monotonic()-max(stable_since,idle_since)>=max(.3,self.config['arm']['settle_s'])):
                 return state
             time.sleep(.025)
-        raise TimeoutError('NERO motion timeout')
+        if self.motion_event:
+            self.motion_event('motion_timeout',diagnostics)
+        idle_confirmed=(idle_since is not None and time.monotonic()-idle_since>=max(.3,self.config['arm']['settle_s'])
+                        and time.time()-min(previous)<=self.config['arm']['feedback_max_age_s'])
+        raise MotionTimeout(diagnostics,idle_confirmed)
 
     def recover_observation_j7(self,current):
         """One inward-only command with a legal target; never widen command limits."""
@@ -373,11 +431,10 @@ class Robot:
                 event('observe_arm','skipped',current)
             else:
                 if not self.mock:
-                    self.arm.robot.set_speed_percent(min(5,a['speed_percent']))
+                    self.arm.robot.set_speed_percent(a['speed_percent'])
                 path=interpolate_joints(current['joints'],target,
                                         min(2,a['transit_step_deg'],a['max_joint_step_deg']))
-                for q in path[1:]:
-                    self.move(q)
+                self.move(path[-1],joint_path=path)
             current=self.wait_for_idle()
             # The arm must still be at observation before any hand write.
             if np.max(np.abs(np.asarray(current['joints'])-target))>np.deg2rad(a['joint_tolerance_deg']):
@@ -397,9 +454,17 @@ class Robot:
             event('observation','done',final)
             return dict(completed=True,mock=self.mock,final_state=final)
 
-    def execute(self,plan,journal):
-        from nero.planning import validate_plan
+    def execute(self,plan,journal,validation=None):
+        from nero.planning import ExecutionPathChecker, validate_plan
         validate_plan(plan,self.config)
+        if not self.mock:
+            if validation is None:
+                raise ValueError('Live execution requires the captured scene for measured-path checks')
+            from generate_mesh_and_pointcloud.rh56f1_urdf.core.collision_cache import CollisionCache
+            from nero.transforms import mount_from_model
+            mount=mount_from_model(resolve_path(self.config['assembly_model']),self.config['mount'])
+            self.execution_check=ExecutionPathChecker(plan,np.load(validation['scene_path'],allow_pickle=False),
+                plan['screening']['table_height_m'],mount,CollisionCache(),validation['candidate'],self.config)
         initial = self.state()
         if np.rad2deg(np.max(np.abs(np.asarray(initial['joints'])-plan['start_joints'])))>self.config['arm']['joint_tolerance_deg']:
             raise RuntimeError('Arm moved since capture/planning; acquire a new trial')
@@ -409,6 +474,7 @@ class Robot:
         with Path(journal).open('a',encoding='utf-8',buffering=1) as log:
             def event(stage,phase,feedback=None):
                 log.write(json.dumps(dict(stage=stage,phase=phase,timestamp=time.time(),feedback=feedback),allow_nan=False)+'\n')
+            self.motion_event=lambda phase,feedback:event(self.active_stage,phase,feedback)
             self.motion_started=True
             self.enable_and_wait()
             if not self.mock:
@@ -420,17 +486,37 @@ class Robot:
                 event('hand_prepare','sample',feedback)
             event('hand_prepare','done',self.hand_state())
             event('preopen','start'); event('preopen','done',self.set_hand(plan['controls']))
+            retract=None
             for name,values in [('transit',plan['transit']),('approach',plan['approach']),
                                 ('retract',plan['approach'][::-1]),('drop',plan['drop']),('return',plan['return'])]:
+                self.active_stage=name
                 event(name,'start')
+                speed=self.config['arm'].get('approach_speed_percent',5) if name in ('approach','retract') else self.config['arm']['speed_percent']
+                if not self.mock:
+                    self.arm.robot.set_speed_percent(speed)
+                current=self.state(require_enabled=True)['joints']
                 if name in ('approach','retract'):
+                    values=cartesian_joint_path(current,fk(values[-1]),
+                            self.config['arm']['joint_limits_deg'],self.config['collision']['path_step_mm']/1000,
+                            self.config['arm']['max_joint_step_deg'])
+                    event(name,'command',dict(speed_percent=speed,path=np.asarray(values).tolist()))
                     feedback = self.move(values[-1],linear_path=values)
                 else:
-                    feedback = self.state()
-                    for q in values[1:]:
-                        feedback = self.move(q)
+                    # Reconnect from measured joints after move_l; keep dense
+                    # collision samples, but send only this affine segment's end.
+                    values=interpolate_joints(current,values[-1],min(self.config['arm']['transit_step_deg'],
+                                                                    self.config['arm']['max_joint_step_deg']))
+                    event(name,'command',dict(speed_percent=speed,path=values.tolist()))
+                    feedback = self.move(values[-1],joint_path=values)
                 event(name,'done',feedback)
                 if name=='approach':
+                    # Verify withdrawal from the actual IK branch BEFORE closing.
+                    retract=cartesian_joint_path(feedback['joints'],fk(plan['approach'][0]),
+                        self.config['arm']['joint_limits_deg'],self.config['collision']['path_step_mm']/1000,
+                        self.config['arm']['max_joint_step_deg'])
+                    if self.execution_check:
+                        self.execution_check('retract',retract)
+                    event('retract','checked_before_close',dict(path=retract.tolist()))
                     event('close','start'); event('close','done',self.set_hand(self.config['hand']['close_controls'],closing=True))
                 if name=='drop':
                     event('release','start'); event('release','done',self.set_hand(plan['pregrasp_controls']))
@@ -439,11 +525,37 @@ class Robot:
                 feedback=self.set_hand(controls)
                 event('hand_restore','sample',feedback)
             event('hand_restore','done',self.hand_state())
+            self.motion_event=self.execution_check=None
             return dict(completed=True,mock=self.mock,final_state=self.state(),final_hand=self.hand_state())
 
-    def stop(self):
+    def stop(self,allow_idle_hold=False):
         if self.stopped:
             return
+        if allow_idle_hold and not self.mock:
+            try:
+                # No unverified "stop by retargeting" during motion. Only keep
+                # power when the existing controller command has already stopped.
+                initial=self.state(require_enabled=True)
+                anchor=np.asarray(initial['joints']);after=time.time();previous=(after,)*3
+                started=time.monotonic();confirmed=False
+                while time.monotonic()-started<1.5:
+                    state=self.state(require_enabled=True)
+                    if state.get('motion_status')!=0 or np.rad2deg(np.max(np.abs(np.asarray(state['joints'])-anchor)))>.1:
+                        raise RuntimeError('Arm is not stationary; cannot preserve hold')
+                    updated=newer_feedback(state,after,previous)
+                    if updated is not None:
+                        previous=updated
+                        if time.monotonic()-started>=max(.3,self.config['arm']['settle_s']):
+                            confirmed=True;break
+                    time.sleep(.025)
+                if not confirmed:
+                    raise RuntimeError('Cannot confirm fresh stationary feedback')
+                self.hand.write_registers(1130,[1])
+                self.stopped=True
+                print('到位判定超时，但机械臂已停稳且反馈正常：已暂停手，保留机械臂使能；请检查现场。',file=sys.stderr,flush=True)
+                return
+            except Exception as exc:
+                print('Cannot preserve stationary hold; requesting emergency stop: '+str(exc),file=sys.stderr)
         if not self.mock:
             if self.arm and self.arm.robot:
                 try:
@@ -452,9 +564,9 @@ class Robot:
                     print('Arm stop failed: '+str(exc),file=sys.stderr)
             if self.hand:
                 try:
-                    self.hand.write_registers(1003,[1])
+                    self.hand.write_registers(1131,[1])
                 except Exception as exc:
-                    print('Hand pause failed: '+str(exc),file=sys.stderr)
+                    print('Hand emergency stop failed: '+str(exc),file=sys.stderr)
         self.stopped=True
 
     def close(self):
@@ -506,7 +618,7 @@ def main():
                         result = robot.state()
                         result['hand']=robot.hand_state()
                     elif operation=='execute' and args.allow_motion:
-                        result = robot.execute(p['plan'],p['journal'])
+                        result = robot.execute(p['plan'],p['journal'],p.get('validation'))
                     elif operation=='observe' and args.allow_observation:
                         result = robot.prepare_observation(p['journal'])
                     elif operation=='stop':
@@ -516,7 +628,10 @@ def main():
                     response = dict(id=request['id'],ok=True,result=result)
                 except BaseException as exc:
                     if args.allow_motion or robot.motion_started:
-                        robot.stop()
+                        if isinstance(exc,MotionTimeout) and exc.idle_confirmed:
+                            robot.stop(allow_idle_hold=True)
+                        else:
+                            robot.stop()
                     else:
                         robot.stopped=True
                     response = dict(id=request.get('id'),ok=False,error=type(exc).__name__+': '+str(exc))
