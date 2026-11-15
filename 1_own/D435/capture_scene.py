@@ -15,6 +15,19 @@ def intrinsics_dict(intrinsics):
             "model": str(intrinsics.model), "coeffs": list(intrinsics.coeffs)}
 
 
+def mask_top(depth, color_bgr, fraction):
+    """Remove top pixels without shifting image coordinates or camera intrinsics."""
+    if not np.isfinite(fraction) or not 0 <= fraction < 1:
+        raise ValueError('crop_top_fraction must be in [0, 1)')
+    depth, color_bgr = np.array(depth, copy=True), np.array(color_bgr, copy=True)
+    if depth.ndim != 2 or color_bgr.shape != depth.shape + (3,):
+        raise ValueError('Expected aligned HxW depth and HxWx3 colour')
+    rows = int(depth.shape[0] * fraction)
+    depth[:rows] = 0
+    color_bgr[:rows] = 0
+    return depth, color_bgr, rows
+
+
 def valid_scene(vertices, depth, color_bgr):
     """Keep all observed finite positive-depth points, with matching RGB rows."""
     points = np.asarray(vertices, dtype=np.float32).reshape(-1, 3)
@@ -75,8 +88,7 @@ def capture(args):
             depth_frame, color_frame = frames.get_depth_frame(), frames.get_color_frame()
             if not depth_frame or not color_frame:
                 raise RuntimeError("Missing aligned depth or colour frame")
-            depth = np.asanyarray(depth_frame.get_data()).copy()
-            color = np.asanyarray(color_frame.get_data()).copy()
+            depth, color, crop_rows = mask_top(depth_frame.get_data(), color_frame.get_data(), args.crop_top_fraction)
             if args.preview:
                 depth_view = cv2.applyColorMap(
                     cv2.convertScaleAbs(depth.astype(np.float32) * scale, alpha=255 / 1.5), cv2.COLORMAP_JET)
@@ -105,7 +117,7 @@ def capture(args):
                 "color_frame_number": color_frame.get_frame_number(),
                 "depth_timestamp_ms": depth_frame.get_timestamp(),
                 "color_timestamp_ms": color_frame.get_timestamp(),
-                "point_count": len(points), "scene_cropped": False,
+                "point_count": len(points), "scene_cropped": bool(crop_rows), "masked_top_rows": crop_rows,
                 "pointcloud_method": "librealsense pointcloud.calculate(aligned_depth_frame)",
                 "scene_depth_range_m": [float(points[:, 2].min()), float(points[:, 2].max())],
             }
@@ -136,6 +148,7 @@ def main():
     parser.add_argument("--height", type=int, default=480)
     parser.add_argument("--fps", type=int, default=30)
     parser.add_argument("--warmup", type=int, default=30)
+    parser.add_argument("--crop-top-fraction", type=float, default=1/3, help="Mask this top fraction of RGB/depth/scene; keep original intrinsics (default: 1/3)")
     parser.add_argument("--preview", action="store_true", help="Live RGB/depth; S saves, then show scene point cloud")
     args = parser.parse_args()
     if min(args.width, args.height, args.fps) <= 0 or args.warmup < 0:

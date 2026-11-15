@@ -6,7 +6,7 @@
   "driver_path": "../NERO&RH56F1/nero+rh56+ctrl/程序",
   "hardware_python": "/usr/bin/python3",
   "geometry_python": "/home/jonas/miniconda3/envs/mujoco/bin/python",
-  "camera": {"serial": "263122074935", "width": 640, "height": 480, "fps": 30, "warmup": 30, "socket": "1_own/run/d435.sock", "max_age_s": 1.0},
+  "camera": {"serial": "263122074935", "width": 640, "height": 480, "fps": 30, "warmup": 30, "socket": "1_own/run/d435.sock", "max_age_s": 1.0, "crop_top_fraction": 0.3333333333333333},
   "mount": {"hand_yaw_deg": 180.0, "alignment_hand_base_offset_m": 0.009, "sdk_flange_body": "link7", "hand_body": "rh_base_link"},
   "arm": {
     "interface": "can0", "bitrate": 1000000, "speed_percent": 5,
@@ -35,6 +35,6 @@
     "move_timeout_s": 8, "close_hold_s": 1.0
   },
   "inference": {"checkpoint": "logs/model/checkpoint.tar.18", "top_k": 100, "max_points": 40000, "num_seed": 2048, "z_min": 0.25, "z_max": 1.0, "roi": null},
-  "collision": {"opening_margin_mm": 5, "approach_mm": 40, "path_step_mm": 2, "max_hit_voxels": 0, "extra_depth_mm": 0, "table_clearance_mm": 10, "table_height_m": null, "arm_radius_mm": 35, "self_collision_margin_mm": 5},
+  "collision": {"opening_margin_mm": 5, "approach_mm": 40, "path_step_mm": 2, "max_hit_voxels": 2, "extra_depth_mm": 0, "table_clearance_mm": 10, "table_height_m": null, "arm_radius_mm": 35, "self_collision_margin_mm": 5},
   "output_root": "1_own/data/rh56f1_trials"
 }

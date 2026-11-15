@@ -206,6 +206,58 @@ class EnableFeedbackChecks(unittest.TestCase):
 
 
 class MotionChecks(unittest.TestCase):
+    def test_saved_view_dispatch_bypasses_worker_camera_and_config_startup(self):
+        args=SimpleNamespace(view_trial=Path('/saved/trial'))
+        with patch.object(collector,'view_trial') as view,\
+             patch.object(collector,'load_config') as config,\
+             patch.object(collector,'start_worker') as worker,\
+             patch.object(collector,'socket_call') as camera:
+            collector.run(args)
+            view.assert_called_once_with(args.view_trial)
+            config.assert_not_called();worker.assert_not_called();camera.assert_not_called()
+
+    def test_no_feasible_candidate_gets_diagnostic_preview_without_execution(self):
+        c=load_config()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);capture=root/'capture';capture.mkdir()
+            inference=root/'inference';inference.mkdir()
+            config_path=root/'config.json';config_path.write_text(json.dumps(c))
+            np.save(capture/'scene.npy',[[0,0,.5]])
+            (capture/'camera.json').write_text(json.dumps(dict(units='metres',coordinate_frame='aligned_color_optical')))
+            np.save(inference/'grasps.npy',np.zeros((1,17)))
+            (inference/'inference.json').write_text(json.dumps(dict(capture=str(capture),depth_offset_consumed=True)))
+            screening=dict(checked=[dict(input_index=0,score=.5,accepted=False,reason='test collision')])
+            def reject(*args):
+                collector.write_json(args[-1]/'screening.json',screening)
+                return None,None,None
+            for no_preview in (False,True):
+                args=SimpleNamespace(config=config_path,check_config=False,execute=False,once=True,mock=True,
+                    replay=capture,inference=inference,capture_state=None,no_preview=no_preview,
+                    output_root=root/str(no_preview))
+                with patch.object(collector,'choose_plan',side_effect=reject),\
+                     patch.object(collector,'preview_rejected') as preview,\
+                     patch.object(collector,'preview_plan') as plan,\
+                     patch.object(collector,'start_worker') as worker,\
+                     patch('builtins.input',side_effect=AssertionError('Unexpected execute prompt')):
+                    collector.run(args)
+                    self.assertEqual(preview.call_count,int(not no_preview))
+                    plan.assert_not_called();worker.assert_not_called()
+                trial=next(args.output_root.glob('*/trial.json'))
+                record=json.loads(trial.read_text())
+                self.assertEqual(record['status'],'no_feasible_candidate')
+                self.assertIsNone(record['training_label']);self.assertNotIn('selected',record)
+                # Saved preview uses the record's capture and inference without re-screening.
+                state=dict(joints=np.deg2rad(c['arm']['observe_joints_deg']).tolist(),T_base_flange=fk(np.deg2rad(c['arm']['observe_joints_deg'])).tolist())
+                (trial.parent/'capture_state.json').write_text(json.dumps(dict(before=state)))
+                # Live trials have local capture/inference folders; build those for this check.
+                for name in ('capture','inference'):
+                    (trial.parent/name).mkdir()
+                np.save(trial.parent/'capture/scene.npy',[[0,0,.5]])
+                np.save(trial.parent/'inference/grasps.npy',np.zeros((1,17)))
+                with patch.object(collector,'preview_rejected') as saved_preview:
+                    collector.view_trial(trial.parent)
+                    saved_preview.assert_called_once()
+
     def test_diagnose_entry_bypasses_calibration_camera_worker_and_inference(self):
         args=SimpleNamespace(config=DEFAULT_CONFIG,diagnose=True)
         with patch.object(collector.subprocess,'run',return_value=SimpleNamespace(returncode=0)) as process,\
@@ -267,9 +319,11 @@ class MotionChecks(unittest.TestCase):
                 events.append(('speed',value))
             def state(self,require_enabled=False):
                 if require_enabled and not self.enabled:
-                    raise RuntimeError('Not enabled')
+                    raise EnableNotReady('Not enabled')
+                stamp=time.time()
                 return dict(joints=self.q.tolist(),T_base_flange=fk(self.q).tolist(),
-                            enabled=[self.enabled]*7,timestamp=time.time(),mock=False)
+                            enabled=[self.enabled]*7,timestamp=stamp,mock=False,
+                            joint_timestamp=stamp,pose_timestamp=stamp,status_timestamp=stamp)
             def hand_state(self):
                 return dict(angles=self.angles.copy())
             def set_hand(self,controls,closing=False):
@@ -442,6 +496,7 @@ class MotionChecks(unittest.TestCase):
 
     def test_mid_thumb_rotation_collision_is_rejected(self):
         c,q,mount,he,candidate,plan,_=fixture()
+        c['collision']['max_hit_voxels']=0  # This one-cell fixture tests strict sweep coverage.
         class RotationCache:
             def __init__(self):
                 self.manifest=dict(entries={control_key(controls):dict(controls=controls)

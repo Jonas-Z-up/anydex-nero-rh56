@@ -22,6 +22,15 @@ class EnableNotReady(RuntimeError):
     """No reported fault, but enable/brake-release feedback is not ready yet."""
 
 
+class MotionNotReady(RuntimeError):
+    """Normal controller status, but the target has not settled yet."""
+
+
+def newer_feedback(state,sent_at,previous):
+    stamps=tuple(state.get(key,0) for key in ('joint_timestamp','pose_timestamp','status_timestamp'))
+    return stamps if all(value>max(sent_at,old) for value,old in zip(stamps,previous)) else None
+
+
 def validate_joints(values, config,allow_j7_recovery=False):
     q = np.asarray(values,dtype=float)
     limits = np.deg2rad(feedback_limits_deg(config,allow_j7_recovery))
@@ -94,7 +103,7 @@ class Robot:
         enabled = robot.get_joints_enable_status_list()
         motion_status=int(status.msg.motion_status)
         moving_normally=motion_status==1 and self.command_in_progress
-        if status.msg.err_code!=0 or (motion_status!=0 and not moving_normally):
+        if status.msg.err_code!=0 or motion_status not in (0,1):
             raise RuntimeError('NERO reports fault: '+str(status.msg))
         if arm_status==0x06:
             # Disabled startup is readable so the near-start check can run BEFORE
@@ -113,14 +122,25 @@ class Robot:
         a = self.config['arm']
         if distance>a['model_feedback_tolerance_m'] or np.rad2deg(angle)>a['model_feedback_tolerance_deg']:
             raise RuntimeError('SDK flange feedback disagrees with configured MDH model')
+        if motion_status==1 and not moving_normally:
+            raise MotionNotReady('NERO 尚未到达目标；等待稳定反馈（motion_status=1）')
         return dict(joints=q.tolist(),T_base_flange=flange.tolist(),timestamp=now,
-                    joint_timestamp=joint.timestamp,pose_timestamp=pose.timestamp,enabled=enabled,
+                    joint_timestamp=joint.timestamp,pose_timestamp=pose.timestamp,status_timestamp=status.timestamp,enabled=enabled,
                     arm_status=arm_status,motion_status=motion_status,enable_pending=(arm_status==0x06),
                     firmware=self.arm.firmware,mock=False)
 
     def enable_and_wait(self):
         """Only proceed on normal, fully enabled feedback, not SDK return alone."""
         if not self.mock:
+            try:
+                current=self.state(require_enabled=True)
+            except EnableNotReady:
+                pass
+            except MotionNotReady:
+                return self.wait_for_idle()
+            else:
+                print('NERO 已全部使能且状态正常，跳过重复使能。',file=sys.stderr,flush=True)
+                return current
             # Older SDK drivers return False immediately after sending enable;
             # newer ones wait for motor bits, which can precede status 0x06->0.
             self.arm.robot.enable()
@@ -128,10 +148,37 @@ class Robot:
         while True:
             try:
                 return self.state(require_enabled=True)
+            except MotionNotReady:
+                return self.wait_for_idle()
             except EnableNotReady as exc:
                 if time.monotonic()>=deadline:
                     raise TimeoutError('NERO 使能/抱闸释放未就绪，停止流程；请检查设备状态：'+str(exc)) from exc
                 time.sleep(.05)
+
+    def wait_for_idle(self):
+        """Wait for a normal settled arm before hand commands; faults still raise."""
+        if self.mock:
+            return self.state(require_enabled=True)
+        deadline=time.monotonic()+self.config['arm']['motion_timeout_s']
+        after=time.time();previous=(after,)*3
+        stable_since=None;anchor=None
+        while time.monotonic()<deadline:
+            try:
+                state=self.state(require_enabled=True)
+            except MotionNotReady:
+                stable_since=None;anchor=None
+            else:
+                updated=newer_feedback(state,after,previous)
+                if updated is None:
+                    time.sleep(.025);continue
+                previous=updated
+                q=np.asarray(state['joints'])
+                if anchor is None or np.max(np.abs(q-anchor))>np.deg2rad(.1):
+                    stable_since=time.monotonic();anchor=q.copy()
+                if time.monotonic()-stable_since>=max(.3,self.config['arm']['settle_s']):
+                    return state
+            time.sleep(.025)
+        raise TimeoutError('NERO 未在超时内稳定到位；停止后续手型调整和采图')
 
     def hand_state(self):
         if self.mock:
@@ -196,6 +243,8 @@ class Robot:
         else:
             path = np.asarray(linear_path,dtype=float)
             self.arm.robot.move_l(matrix_pose(fk(target)))
+        sent_at=time.time()
+        previous=(sent_at,)*3
         deadline = time.monotonic()+self.config['arm']['motion_timeout_s']
         stable_since = None
         while time.monotonic()<deadline:
@@ -214,8 +263,14 @@ class Robot:
             reached = (state.get('motion_status',0)==0 and np.rad2deg(np.max(np.abs(q-target)))<.3 and
                        pos<self.config['arm']['position_tolerance_m'] and
                        np.rad2deg(angle)<self.config['arm']['rotation_tolerance_deg'])
+            if not reached:
+                stable_since=None
+            updated=newer_feedback(state,sent_at,previous)
+            if updated is None:
+                time.sleep(.025);continue
+            previous=updated
             stable_since = (stable_since or time.monotonic()) if reached else None
-            if stable_since and time.monotonic()-stable_since>.12:
+            if stable_since and time.monotonic()-stable_since>=max(.3,self.config['arm']['settle_s']):
                 return state
             time.sleep(.025)
         raise TimeoutError('NERO motion timeout')
@@ -248,6 +303,7 @@ class Robot:
         try:
             self.arm.robot.set_speed_percent(1)
             self.arm.robot.move_j(target.tolist())
+            sent_at=time.time();previous=(sent_at,)*3
             deadline=time.monotonic()+min(15,self.config['arm']['motion_timeout_s'])
             stable_since=None
             while time.monotonic()<deadline:
@@ -262,8 +318,14 @@ class Robot:
                 if actual[6]<min(q[6],target[6])-np.deg2rad(.5) or actual[6]>max(q[6],target[6])+np.deg2rad(.5):
                     raise RuntimeError('J7 回限时偏离指定角度区间，停止')
                 reached=abs(actual[6]-target[6])<np.deg2rad(.3) and state.get('motion_status',0)==0
+                if not reached:
+                    stable_since=None
+                updated=newer_feedback(state,sent_at,previous)
+                if updated is None:
+                    time.sleep(.025);continue
+                previous=updated
                 stable_since=(stable_since or time.monotonic()) if reached else None
-                if stable_since and time.monotonic()-stable_since>.12:
+                if stable_since and time.monotonic()-stable_since>=max(.3,self.config['arm']['settle_s']):
                     validate_joints(actual,self.config)
                     self.observation_recovery=False
                     return state
@@ -304,17 +366,31 @@ class Robot:
                 event('recover_j7','done',current)
             else:
                 self.observation_recovery=False
-            if not self.mock:
-                self.arm.robot.set_speed_percent(min(5,a['speed_percent']))
-            path=interpolate_joints(current['joints'],np.deg2rad(a['observe_joints_deg']),
-                                    min(2,a['transit_step_deg'],a['max_joint_step_deg']))
             event('observe_arm','start')
-            for q in path[1:]:
-                self.move(q)
-            event('observe_arm','done',self.state(require_enabled=True))
+            target=np.deg2rad(a['observe_joints_deg'])
+            if np.max(np.abs(np.asarray(current['joints'])-target))<=np.deg2rad(a['joint_tolerance_deg']):
+                print('NERO 已在观测位允许偏差内，跳过重复归位。',file=sys.stderr,flush=True)
+                event('observe_arm','skipped',current)
+            else:
+                if not self.mock:
+                    self.arm.robot.set_speed_percent(min(5,a['speed_percent']))
+                path=interpolate_joints(current['joints'],target,
+                                        min(2,a['transit_step_deg'],a['max_joint_step_deg']))
+                for q in path[1:]:
+                    self.move(q)
+            current=self.wait_for_idle()
+            # The arm must still be at observation before any hand write.
+            if np.max(np.abs(np.asarray(current['joints'])-target))>np.deg2rad(a['joint_tolerance_deg']):
+                raise RuntimeError('等待稳定后机械臂偏离观测位，停止手型调整及采图')
+            event('observe_arm','done',current)
             event('observe_hand','start')
-            for controls in hand_control_path(hand_start,h['observe_controls'],h['transition_step_units'])[1:]:
-                self.set_hand(controls)
+            hand=self.hand_state()
+            if np.max(np.abs(np.asarray(hand['angles'])-h['observe_controls']))<=h['angle_tolerance']:
+                print('RH56F1 已在1800观测手型允许偏差内，跳过重复手型指令。',file=sys.stderr,flush=True)
+                event('observe_hand','skipped',hand)
+            else:
+                for controls in hand_control_path(hand_start,h['observe_controls'],h['transition_step_units'])[1:]:
+                    self.set_hand(controls)
             final=dict(self.state(require_enabled=True),hand=self.hand_state())
             require_observation_state(final,self.config)
             event('observe_hand','done',final['hand'])

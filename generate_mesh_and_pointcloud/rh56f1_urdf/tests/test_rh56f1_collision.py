@@ -78,6 +78,17 @@ class RH56F1CollisionTests(unittest.TestCase):
         self.assertTrue(result["collision"])
         self.assertFalse(tolerant.check(scene, candidate())["collision"])
 
+    def test_two_cell_tolerance_still_rejects_three_cells(self):
+        class ThreeCellCache(CubeCache):
+            def get(self,key):
+                value=super().get(key)
+                value['voxel_indices']=np.array([[0,0,0],[1,0,0],[2,0,0]])
+                return value
+        detector=RH56F1CollisionFilter(ThreeCellCache(),approach_distance_m=0,max_hit_voxels=2)
+        scene=np.array([[.005,.005,.005],[.015,.005,.005],[.025,.005,.005]])
+        self.assertFalse(detector.check(np.repeat(scene[:2],100,axis=0),candidate())['collision'])
+        self.assertTrue(detector.check(scene,candidate())['collision'])
+
     def test_filter_preserves_original_indices_and_conversion_rejections(self):
         converter = RH56F1Converter()
         row = np.r_[0.9, 0.06, 0.02, 0, np.eye(3).ravel(), [0.4, 0, 0.3], -1]

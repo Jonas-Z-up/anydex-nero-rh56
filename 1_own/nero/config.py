@@ -17,7 +17,12 @@ def load_config(path=DEFAULT_CONFIG):
     config = json.loads(Path(path).read_text(encoding="utf-8"))
     if config.get("schema_version") != 1:
         raise ValueError("Unsupported collection config")
+    crop = config['camera'].get('crop_top_fraction', 1/3)
+    if not math.isfinite(crop) or not 0 <= crop < 1:
+        raise ValueError('camera.crop_top_fraction must be in [0, 1)')
     a,c,h = config['arm'],config['collision'],config['hand']
+    if type(c['max_hit_voxels']) is not int or c['max_hit_voxels'] < 0:
+        raise ValueError('collision.max_hit_voxels must be a nonnegative integer')
     limits = a['joint_limits_deg']
     if len(limits)!=7 or any(len(pair)!=2 or not all(math.isfinite(v) for v in pair) or pair[0]>=pair[1] for pair in limits):
         raise ValueError('Invalid seven joint limits')

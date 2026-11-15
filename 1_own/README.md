@@ -14,7 +14,33 @@
 | `script/tests/test_offline_pipeline.py` | 无硬件测试：无效深度过滤与颜色配对、推理裁剪、对称候选解码、抓取深度偏移及现有转换器衔接 |
 | `script/tests/test_cgr_features.py` | 与上游推理/训练函数数值对照、原始 logits 留存、NMS 索引追踪与空结果存取测试 |
 
-采集输出：`color.png`（彩色图）、`depth.npy`（原始 uint16 深度）、`camera.json`（相机参数和比例）、`scene.npy`（所有有效观测点，N×3，米）、`colors.npy`（对应 RGB，0..1）。
+采集输出：`color.png`（彩色图）、`depth.npy`（uint16 深度）、`camera.json`（相机参数和比例）、`scene.npy`（保留区域内所有有效观测点，N×3，米）、`colors.npy`（对应 RGB，0..1）。
+
+当前相机服务按公共配置 `camera.crop_top_fraction=1/3` 排除顶部区域：640×480 图像的前160行
+RGB与深度置零，点云同步排除这些像素；图像尺寸、像素坐标和内参保持不变。
+实时预览也显示同一遮罩，`camera.json` 记录 `scene_cropped` 和 `masked_top_rows`。
+修改配置后须重启 `D435/camera_stream.py`，重新采图；历史记录和回放不会自动裁剪。
+独立 `D435/capture_scene.py` 同样默认排除顶部1/3，可用 `--crop-top-fraction 0` 关闭。
+顶部真实障碍物也会被排除，被手遮挡的背景不会恢复；请确认目标及待检查环境位于下方2/3。
+
+手部碰撞容忍度为 `collision.max_hit_voxels=2`：每个姿态最多允许命中2个不同的3 mm手部体素，
+命中3个及以上仍拒绝；重复深度点不重复计数。这不是2 mm距离或2%的比例。
+接近检查仍为40 mm、每2 mm一步；桌面净空10 mm、机械臂碰撞及IK限位不因该参数而放宽。
+需要恢复严格检查时将该值设为0；不应通过持续增大阈值来绕过明显碰撞。
+独立 `6_filter_scene_collisions.py` 不读取公共配置，使用相同容忍度时需显式加 `--max-hit-voxels 2`。
+
+441档宽度手型（食指控制值1300..1740）及10档观测手型切换缓存可提前生成。
+已有文件会校验后复用；当前完整缓存约521 MiB（NPZ+PLY，不含其他历史版本）。
+仅准备缓存、不连接硬件的重复执行命令：
+
+```bash
+/home/jonas/miniconda3/envs/mujoco/bin/python -B \
+  generate_mesh_and_pointcloud/rh56f1_urdf/4_build_collision_cache.py \
+  --index-controls $(seq 1300 1740)
+```
+
+该命令补齐宽度档位；10档观测切换缓存由采集入口自动补齐。模型、STL、宽度表或几何生成源码
+改变会使缓存失效，需重新生成；仅修改相机裁剪和碰撞容忍度不会使手部几何缓存失效。
 
 推理输出：
 

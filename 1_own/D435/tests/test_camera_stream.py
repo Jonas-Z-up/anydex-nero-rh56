@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import cv2
@@ -13,10 +14,56 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from camera_stream import check_preview_display, parse_args, preview_image
 import camera_stream
+from capture_scene import mask_top
 from nero.config import load_config
 
 
 class PreviewChecks(unittest.TestCase):
+    def test_snapshot_masks_top_third_in_images_and_scene_without_shifting_intrinsics(self):
+        color=np.arange(72,dtype=np.uint8).reshape(6,4,3)
+        depth=np.full((6,4),500,dtype=np.uint16);depth[3,1]=0
+        original_depth,original_color=depth.copy(),color.copy()
+        yy,xx=np.indices(depth.shape)
+        vertices=np.stack((xx*.01,yy*.01,np.full_like(xx,.5,dtype=float)),axis=-1).astype(np.float32).reshape(-1,3)
+        frames,rs,profile=MagicMock(),MagicMock(),MagicMock()
+        intr=SimpleNamespace(width=4,height=6,fx=100,fy=100,ppx=2,ppy=3,model='none',coeffs=[0]*5)
+        for frame,data in [(frames.get_depth_frame.return_value,depth),(frames.get_color_frame.return_value,color)]:
+            frame.get_data.return_value=data
+            frame.get_timestamp.return_value=10
+            frame.get_frame_number.return_value=1
+            frame.profile.as_video_stream_profile.return_value.intrinsics=intr
+        rs.pointcloud.return_value.calculate.return_value.get_vertices.return_value=vertices
+        device=profile.get_device.return_value
+        device.get_info.return_value='test-camera'
+        device.first_depth_sensor.return_value.get_depth_scale.return_value=.001
+        with tempfile.TemporaryDirectory() as folder:
+            output=Path(folder)/'capture'
+            meta=camera_stream.save_snapshot(output,frames,rs,cv2,profile,load_config()['camera'],0)
+            self.assertEqual(meta['masked_top_rows'],2)
+            self.assertTrue(meta['scene_cropped'])
+            self.assertEqual(meta['aligned_depth_intrinsics']['ppy'],3)
+            saved_depth=np.load(output/'depth.npy')
+            np.testing.assert_array_equal(saved_depth[:2],0)
+            np.testing.assert_array_equal(saved_depth[2:],original_depth[2:])
+            saved_color=cv2.imread(str(output/'color.png'))
+            np.testing.assert_array_equal(saved_color[:2],0)
+            np.testing.assert_array_equal(saved_color[2:],original_color[2:])
+            keep=original_depth>0;keep[:2]=False
+            np.testing.assert_array_equal(np.load(output/'scene.npy'),vertices[keep.ravel()])
+            np.testing.assert_allclose(np.load(output/'colors.npy'),original_color[:,:,::-1][keep]/255)
+            self.assertEqual(meta['point_count'],15)
+        np.testing.assert_array_equal(depth,original_depth)
+        np.testing.assert_array_equal(color,original_color)
+        # A full-size preview has the same top mask on both panels (below labels).
+        full=preview_image(np.ones((480,640,3),dtype=np.uint8),np.ones((480,640),dtype=np.uint16),
+                           .001,cv2,crop_top_fraction=1/3)
+        np.testing.assert_array_equal(full[100],0)
+
+    def test_invalid_crop_fraction_is_rejected(self):
+        for fraction in (-.1,1,float('nan')):
+            with self.assertRaises(ValueError):
+                mask_top(np.ones((6,4)),np.ones((6,4,3)),fraction)
+
     def test_default_and_headless_options(self):
         self.assertTrue(parse_args([])[1].preview)
         self.assertTrue(parse_args(['--preview'])[1].preview)

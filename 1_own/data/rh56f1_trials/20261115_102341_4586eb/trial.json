@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "status": "no_feasible_candidate",
+  "training_label": null,
+  "simulated": false,
+  "replay": false,
+  "assumed_drop_for_preview": false,
+  "config_file": "/home/jonas/Project/AnyDexGrasp/1_own/config/nero_rh56f1.json",
+  "config_sha256": "26023f65fafb37736d1e79b59f57a08dd072a63729c8f4c9495f0facac7a4583",
+  "calibration_file": "/home/jonas/Project/nero_calibration_build_ws/results/2026-11-14_11-59-12_calibration.json",
+  "calibration_sha256": "c84e576fb3ceef1b8043791f380635fe3befc613f426c078dbd3c71465e59810",
+  "assembly_sha256": "ac4a8a1f4f6b6ff32329fa2d386564ab915f5fad71d07d15c3a9f68b9efec2d9",
+  "hand_yaw_deg": 180.0,
+  "extra_depth_m": 0.0,
+  "observe_controls": [
+    1740,
+    1740,
+    1740,
+    1740,
+    1350,
+    1800
+  ],
+  "pregrasp_controls": [
+    1740,
+    1740,
+    1740,
+    1740,
+    1350,
+    900
+  ],
+  "automatic_observation": true,
+  "drop_joints_deg": [
+    -3.88,
+    -4.8,
+    73.87,
+    90.78,
+    2.85,
+    6.03,
+    -12.46
+  ],
+  "observation": {
+    "completed": true,
+    "mock": false,
+    "final_state": {
+      "joints": [
+        0.0,
+        0.0,
+        -1.7453292519943296e-05,
+        1.0471975511965976,
+        0.0,
+        0.0,
+        1.48351241090266
+      ],
+      "T_base_flange": [
+        [
+          -0.5735907317661262,
+          0.81914203246441,
+          -5.551644452410831e-05,
+          -0.23382999999999998
+        ],
+        [
+          4.0044187377992826e-05,
+          -3.97336095630824e-05,
+          -0.9999999984088517,
+          -0.023490999999999998
+        ],
+        [
+          -0.8191420333669022,
+          -0.573590733076569,
+          -1.0011046852196733e-05,
+          0.582997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "timestamp": 1794709422.5040233,
+      "joint_timestamp": 1794709422.501207,
+      "pose_timestamp": 1794709422.503695,
+      "status_timestamp": 1794709422.500177,
+      "enabled": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "arm_status": 0,
+      "motion_status": 0,
+      "enable_pending": false,
+      "firmware": "1.21",
+      "mock": false,
+      "hand": {
+        "angles": [
+          1742,
+          1742,
+          1742,
+          1744,
+          1350,
+          1800
+        ],
+        "forces": [
+          -4,
+          -26,
+          -11,
+          -6,
+          -27,
+          -46
+        ],
+        "faults": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "timestamp": 1794709422.523972
+      }
+    }
+  },
+  "capture": "/home/jonas/Project/AnyDexGrasp/1_own/data/rh56f1_trials/20261115_102341_4586eb/capture",
+  "inference": "/home/jonas/Project/AnyDexGrasp/1_own/data/rh56f1_trials/20261115_102341_4586eb/inference",
+  "T_base_flange_capture": [
+    [
+      -0.5735907317661262,
+      0.81914203246441,
+      -5.551644452410831e-05,
+      -0.23382999999999998
+    ],
+    [
+      4.0044187377992826e-05,
+      -3.97336095630824e-05,
+      -0.9999999984088517,
+      -0.023490999999999998
+    ],
+    [
+      -0.8191420333669022,
+      -0.573590733076569,
+      -1.0011046852196733e-05,
+      0.582997
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "capture_joints": [
+    0.0,
+    0.0,
+    -1.7453292519943296e-05,
+    1.0471975511965976,
+    0.0,
+    0.0,
+    1.48351241090266
+  ],
+  "checkpoint_sha256": "31f17275b430053dff78e70c287f80143caae303b29e083b0d93b00d79d66fb1",
+  "normal_exit_confirmed": true,
+  "final_observation_state": {
+    "joints": [
+      0.0,
+      0.0,
+      -3.490658503988659e-05,
+      1.0471975511965976,
+      0.0,
+      5.235987755982989e-05,
+      1.48351241090266
+    ],
+    "T_base_flange": [
+      [
+        -0.5735907323776661,
+        0.8191420283796211,
+        -9.525005395664431e-05,
+        -0.23382799999999998
+      ],
+      [
+        3.00331405440582e-05,
+        -9.52500539566734e-05,
+        -0.9999999950127189,
+        -0.02349
+      ],
+      [
+        -0.8191420333669022,
+        -0.5735907323776661,
+        3.003314054415044e-05,
+        0.583
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "timestamp": 1794709528.314704,
+    "joint_timestamp": 1794709528.313288,
+    "pose_timestamp": 1794709528.305955,
+    "status_timestamp": 1794709528.310868,
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "arm_status": 0,
+    "motion_status": 0,
+    "enable_pending": false,
+    "firmware": "1.21",
+    "mock": false,
+    "hand": {
+      "angles": [
+        1742,
+        1742,
+        1742,
+        1744,
+        1350,
+        1799
+      ],
+      "forces": [
+        -7,
+        -30,
+        -14,
+        -9,
+        -29,
+        -49
+      ],
+      "faults": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "timestamp": 1794709528.3349555
+    }
+  }
+}

@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
 from nero.rpc import receive_line
-from capture_scene import intrinsics_dict, valid_scene
+from capture_scene import intrinsics_dict, mask_top, valid_scene
 
 
 WINDOW = 'D435: RGB (left) / aligned depth (right) - Q or Esc exits'
@@ -26,13 +26,14 @@ def check_preview_display():
                            '无窗口服务请加 --no-preview。')
 
 
-def preview_image(color_bgr,depth,scale,cv2,max_depth_m=1.5):
+def preview_image(color_bgr,depth,scale,cv2,max_depth_m=1.5,crop_top_fraction=0):
     """Compose RGB/depth without drawing on the source camera buffers."""
     color_bgr,depth=np.asarray(color_bgr),np.asarray(depth)
     if color_bgr.ndim!=3 or color_bgr.shape[2]!=3 or depth.shape!=color_bgr.shape[:2]:
         raise ValueError('Preview requires aligned HxWx3 colour and HxW depth')
     if not np.isfinite([scale,max_depth_m]).all() or min(scale,max_depth_m)<=0:
         raise ValueError('Preview depth scale/range must be positive and finite')
+    depth,color_bgr,_=mask_top(depth,color_bgr,crop_top_fraction)
     # Clip instead of convertScaleAbs, so invalid negative values cannot turn
     # positive and distant depths saturate at the specified display range.
     intensity=np.rint(np.clip(depth.astype(np.float32)*scale/max_depth_m,0,1)*255).astype(np.uint8)
@@ -52,8 +53,7 @@ def save_snapshot(output, frames, rs, cv2, profile, config, request_time):
     if abs(depth_frame.get_timestamp()-color_frame.get_timestamp()) > 2000/config['fps']:
         raise RuntimeError("RGB/depth timestamps are too far apart")
     received = time.time()
-    depth = np.asanyarray(depth_frame.get_data()).copy()
-    color = np.asanyarray(color_frame.get_data()).copy()
+    depth,color,crop_rows=mask_top(depth_frame.get_data(),color_frame.get_data(),config.get('crop_top_fraction',1/3))
     pc = rs.pointcloud()
     rs_points = pc.calculate(depth_frame)
     vertices = np.asanyarray(rs_points.get_vertices()).view(np.float32).reshape(-1,3)
@@ -68,7 +68,7 @@ def save_snapshot(output, frames, rs, cv2, profile, config, request_time):
                     depth_frame_number=depth_frame.get_frame_number(), color_frame_number=color_frame.get_frame_number(),
                     depth_timestamp_ms=depth_frame.get_timestamp(), color_timestamp_ms=color_frame.get_timestamp(),
                     requested_wall_time=request_time, received_wall_time=received,
-                    point_count=len(points), scene_cropped=False,
+                    point_count=len(points), scene_cropped=bool(crop_rows), masked_top_rows=crop_rows,
                     pointcloud_method='librealsense pointcloud.calculate(aligned_depth_frame)')
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
@@ -119,7 +119,8 @@ def serve(config, preview=True):
                 continue
             if preview:
                 frame=preview_image(np.asanyarray(frames.get_color_frame().get_data()),
-                                    np.asanyarray(frames.get_depth_frame().get_data()),scale,cv2)
+                                    np.asanyarray(frames.get_depth_frame().get_data()),scale,cv2,
+                                    crop_top_fraction=camera.get('crop_top_fraction',1/3))
                 cv2.imshow(WINDOW,frame)
                 if cv2.waitKey(1)&255 in (27,ord('q'),ord('Q')) or cv2.getWindowProperty(WINDOW,cv2.WND_PROP_VISIBLE)<1:
                     break
