@@ -1,6 +1,0 @@
-{
-  "schema_version": 1,
-  "status": "error",
-  "config_file": "/home/jonas/Project/AnyDexGrasp/1_own/config/nero_rh56f1.json",
-  "error": "ValueError: NERO IK failed within configured joint limits"
-}

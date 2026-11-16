@@ -27,3 +27,6 @@ render_kitchen.py
 **/ur_toolbox/venv/
 **/PCAN-Basic_Linux-4.6.2.36/**
 **/peak-linux-driver-8.12.0/**
+
+# 本地采集数据，不入库
+/1_own/data/
