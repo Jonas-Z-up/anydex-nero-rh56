@@ -13,6 +13,7 @@ cd /home/jonas/Project/AnyDexGrasp/1_own
 conda activate anydex
 python3 D435/camera_stream.py
 
+ip -details link show can0
 sudo ip link set can0 up type can bitrate 1000000
 cd /home/jonas/Project/AnyDexGrasp/1_own
 /home/jonas/miniconda3/envs/anydex/bin/python collect_rh56f1_grasp_data.py --once
@@ -33,7 +34,7 @@ sys.path[:0] = [str(ROOT), str(OWN), str(OWN / 'script')]
 
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
 from nero.kinematics import ik
-from nero.nero_worker import Arm, Hand
+from nero.nero_worker import Arm, Hand, NoSolution
 from nero.rpc import socket_call
 from nero.planning import apply_points
 from nero.transforms import (load_handeye, matrix_pose, mount_from_model,
@@ -112,6 +113,25 @@ def approach_continuous(pre, final, q_pre, config, samples=21):
     return max_step
 
 
+def joint_margin(q_pre, pre, final, config):
+    """Smallest distance (degrees) to any joint limit along the whole approach.
+
+    A pose solved at the very edge of a limit is accepted by our own IK but the
+    controller can still answer NO_SOLUTION (0x02) once quantisation moves it a
+    fraction of a degree past the boundary, so margin is required.
+    """
+    limits = np.asarray(config['arm']['joint_limits_deg'], dtype=float)
+    poses = [np.asarray(q_pre)]
+    previous = np.asarray(q_pre)
+    for fraction in np.linspace(0, 1, 21)[1:]:
+        pose = pre.copy()
+        pose[:3, 3] = (1 - fraction) * pre[:3, 3] + fraction * final[:3, 3]
+        previous = ik(transform(pose), previous, limits)
+        poses.append(previous)
+    q = np.rad2deg(np.asarray(poses))
+    return float(min((q - limits[:, 0]).min(), (limits[:, 1] - q).min()))
+
+
 def choose_candidate(scene, grasps, state, handeye, mount, config, converter, cache, detector):
     """Best candidate over the configured depth backoffs.
 
@@ -121,6 +141,7 @@ def choose_candidate(scene, grasps, state, handeye, mount, config, converter, ca
     """
     c = config['collision']
     backoffs = list(c.get('depth_backoffs_mm') or [0])
+    min_margin = c.get('min_joint_margin_deg', 0)
     batch = converter.from_numpy(grasps, opening_margin_m=c['opening_margin_mm'] / 1000)
     checked = []
     for candidate in sorted(batch['converted'], key=lambda item: item['score'], reverse=True):
@@ -133,6 +154,10 @@ def choose_candidate(scene, grasps, state, handeye, mount, config, converter, ca
                     variant, state, handeye, mount, config, state['joints'])
                 # Reachability is the cheap test and fails most often, so it
                 # runs before the expensive scene sweep.
+                report['joint_margin_deg'] = joint_margin(q_pre, pre, final, config)
+                if report['joint_margin_deg'] < min_margin:
+                    raise ValueError('关节余量 %.1f° 不足 %.1f°（贴近限位，控制器可能无解）'
+                                     % (report['joint_margin_deg'], min_margin))
                 collision = detector.check(scene, variant)
                 report['collision'] = collision
                 if collision['collision']:
@@ -295,12 +320,24 @@ def run_trial(arm, hand, config, handeye, mount, trial, converter, cache, detect
     # 6. Joint transit to the approach start, then a straight approach.
     speed = a.get('approach_speed_percent', a['speed_percent'])
     arm.set_speed_percent(speed)
-    arm.move_j(np.asarray(q_pre).tolist())
-    arm.move_l(matrix_pose(pre))
+    try:
+        arm.move_j(np.asarray(q_pre).tolist())
+        arm.move_l(matrix_pose(pre))
+    except NoSolution:
+        # The controller cannot solve this pose; it holds position and waits.
+        arm.reset()
+        arm.move_j(np.deg2rad(a['observe_joints_deg']).tolist())
+        raise
 
     # 7. Close at the final pose, then retreat before lifting (as the official
     #    grasp sequence does) so the object is not dragged sideways.
-    arm.move_l(matrix_pose(final))
+    try:
+        arm.move_l(matrix_pose(final))
+    except NoSolution:
+        arm.reset()
+        arm.move_l(matrix_pose(pre))
+        arm.move_j(np.deg2rad(a['observe_joints_deg']).tolist())
+        raise
     hand.set(h['close_controls'])
     retreat = final.copy()
     retreat[:3, 3] -= axis * 0.004
