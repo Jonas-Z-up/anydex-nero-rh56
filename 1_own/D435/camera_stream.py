@@ -80,6 +80,27 @@ def save_snapshot(output, frames, rs, cv2, profile, config, request_time):
     return dict(output=str(output.resolve()), **metadata)
 
 
+def clear_stale_socket(path):
+    """Remove a leftover socket, but never steal the path from a live server."""
+    if not path.exists():
+        return
+    probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    probe.settimeout(1.0)
+    try:
+        probe.connect(str(path))
+    except (ConnectionRefusedError, FileNotFoundError):
+        # Nobody listening: the file is left over from an unclean exit.
+        path.unlink(missing_ok=True)
+        print('已清除上次退出残留的 socket：'+str(path), flush=True)
+    except OSError as exc:
+        raise RuntimeError('Socket 存在但无法确认状态（%s）：%s。若确认无相机进程，请手动删除该文件'
+                           % (exc, path))
+    else:
+        raise RuntimeError('已有相机服务在运行（%s）；请先关闭它，或改用其他 socket' % path)
+    finally:
+        probe.close()
+
+
 def serve(config, preview=True):
     if preview:
         check_preview_display()
@@ -88,8 +109,7 @@ def serve(config, preview=True):
     camera = config['camera']
     path = resolve_path(camera['socket'])
     path.parent.mkdir(parents=True, exist_ok=True)
-    if path.exists():
-        raise RuntimeError('Socket already exists (running server or stale socket): '+str(path))
+    clear_stale_socket(path)
     pipe, settings = rs.pipeline(), rs.config()
     if camera['serial']:
         settings.enable_device(camera['serial'])

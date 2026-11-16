@@ -34,7 +34,7 @@
     "mode": [0,0,0,0,0,0], "angle_tolerance": 25,
     "move_timeout_s": 8, "close_hold_s": 1.0
   },
-  "inference": {"checkpoint": "logs/model/checkpoint.tar.18", "top_k": 100, "max_points": 40000, "num_seed": 2048, "z_min": 0.25, "z_max": 1.0, "roi": null, "min_seed_height_mm": 15},
+  "inference": {"checkpoint": "logs/model/checkpoint.tar.18", "top_k": 100, "max_points": 40000, "num_seed": 2048, "z_min": 0.25, "z_max": 1.0, "roi": null, "min_seed_height_mm": 15, "min_approach_z": 0.7},
   "collision": {"opening_margin_mm": 5, "approach_mm": 40, "path_step_mm": 2, "max_hit_voxels": 2, "extra_depth_mm": 0, "depth_backoffs_mm": [0, 10, 20], "table_clearance_mm": 10, "table_height_m": null, "arm_radius_mm": 35, "self_collision_margin_mm": 5},
   "output_root": "1_own/data/rh56f1_trials"
 }
