@@ -19,6 +19,10 @@ from .serial_port import resolve_hand_port
 from .transforms import pose_distance, pose_matrix
 
 
+class NoSolution(RuntimeError):
+    """The controller rejected a target it could not solve for."""
+
+
 class Arm:
     def __init__(self, config):
         self.config = config
@@ -110,6 +114,15 @@ class Arm:
             return 'arm_status=%s' % self.robot.ARM_STATUS.ArmStatus(state['arm_status'])
         return None
 
+    def _no_solution(self, state):
+        """The controller failed to plan the last target (0x02).
+
+        This is a planning failure, not a hardware fault: it usually means the
+        commanded pose sits where the controller's own IK gives up, so the arm
+        holds position and waits for a new target.
+        """
+        return state['arm_status'] == self.robot.ARM_STATUS.ArmStatus.NO_SOLUTION.value
+
     # ----------------------------------------------------------------- enable
     def enable(self):
         """Enable and wait until the brakes have released."""
@@ -154,6 +167,8 @@ class Arm:
             fault = self._fault(state)
             if fault:
                 raise RuntimeError('机械臂异常：' + fault)
+            if self._no_solution(state):
+                raise NoSolution('控制器无法求解目标关节角（NO_SOLUTION 0x02）；目标关节角可能过于贴近限位')
             if state['joint_stamp'] != seen:
                 seen = state['joint_stamp']
                 error = max(abs(q - t) for q, t in zip(state['joints'], target))
@@ -185,6 +200,10 @@ class Arm:
             fault = self._fault(state)
             if fault:
                 raise RuntimeError('机械臂异常：' + fault)
+            if self._no_solution(state):
+                raise NoSolution(
+                    '控制器无法求解目标位姿（NO_SOLUTION 0x02）；'
+                    '该位姿往往贴近关节限位，改用 move_j 或换抓取点')
             if state['pose_stamp'] != seen:
                 seen = state['pose_stamp']
                 position, angle = pose_distance(state['T_base_flange'], goal)
