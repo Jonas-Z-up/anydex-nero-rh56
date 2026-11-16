@@ -53,9 +53,6 @@ def load_config(path=DEFAULT_CONFIG):
         value=a.get(key,default)
         if type(value) is not int or not 1<=value<=upper:
             raise ValueError('arm.%s must be an integer in 1..%d percent'%(key,upper))
-    corridor=a.get('joint_path_tolerance_deg',1.0)
-    if type(corridor) not in (int,float) or not math.isfinite(corridor) or not 0<corridor<=2:
-        raise ValueError('arm.joint_path_tolerance_deg must be in (0, 2] degrees')
     if not math.isfinite(a.get('observation_max_delta_deg',30)) or not 0<a.get('observation_max_delta_deg',30)<=30:
         raise ValueError('Observation startup range must be in (0, 30] degrees')
     if not math.isfinite(a.get('observation_j7_recovery_margin_deg',0)) or not 0<=a.get('observation_j7_recovery_margin_deg',0)<=10:

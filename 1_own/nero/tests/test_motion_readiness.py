@@ -1,5 +1,7 @@
 """Hardware-free regression for restart and delayed motion status feedback."""
 from contextlib import ExitStack
+import io
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -13,6 +15,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from nero.config import load_config
 from nero.kinematics import cartesian_joint_path, fk, interpolate_joints
 from nero.robot_worker import MotionNotReady, MotionTimeout, Robot
+import nero.robot_worker as worker_module
 from nero.transforms import matrix_pose, pose_distance, rotation_error
 
 
@@ -100,6 +103,26 @@ class ReadinessChecks(unittest.TestCase):
                 setattr(self.status,attribute,old)
         self.sdk.move_j.assert_not_called();self.hand.write_registers.assert_not_called()
 
+    def test_other_error_during_enable_is_logged_before_any_move(self):
+        self.status.arm_status=6
+        self.sdk.get_joints_enable_status_list.return_value=[False]*7
+        def enable():
+            self.status.arm_status=10
+            return False
+        self.sdk.enable.side_effect=enable
+        self.sdk.get_driver_states.return_value=None
+        with tempfile.TemporaryDirectory() as folder:
+            journal=Path(folder)/'observation.jsonl'
+            with self.assertRaisesRegex(RuntimeError,'使能阶段失败'):
+                self.robot.prepare_observation(journal)
+            events=[json.loads(line) for line in journal.read_text().splitlines()]
+        self.assertEqual([(e['stage'],e['phase']) for e in events],
+                         [('observation','start'),('enable','start'),('enable','failed')])
+        self.assertEqual(len(events[-1]['feedback']['drivers']),7)
+        self.sdk.enable.assert_called_once()
+        self.sdk.move_j.assert_not_called();self.sdk.move_l.assert_not_called()
+        self.hand.write_registers.assert_not_called()
+
     def test_no_new_arrival_feedback_or_loss_of_enable_never_completes(self):
         self.c['arm']['motion_timeout_s']=.2
         self.sdk.get_arm_status.side_effect=lambda:SimpleNamespace(msg=self.status,timestamp=1000)
@@ -126,6 +149,19 @@ class ReadinessChecks(unittest.TestCase):
         state=self.robot.move(target,linear_path=[target,target])
         self.assertEqual(state['motion_status'],0)
         self.sdk.move_l.assert_called_once();self.sdk.move_j.assert_not_called()
+
+    def test_move_l_waits_for_endpoint_without_matching_local_ik_samples(self):
+        target=self.q.copy()
+        def joints():
+            self.q=target.copy()
+            if self.sdk.move_l.called and self.elapsed<.4:
+                self.q[0]+=np.deg2rad(12)
+            self.status.motion_status=int(self.sdk.move_l.called and self.elapsed<.4)
+            return self.sample(self.q.tolist())
+        self.sdk.get_joint_angles.side_effect=joints
+        self.robot.move(target,linear_path=[target,target])
+        self.sdk.move_l.assert_called_once()
+        self.assertGreaterEqual(self.elapsed,1)
 
     def test_move_j_still_requires_joint_arrival_and_logs_timeout(self):
         target=self.q.copy();self.q=self.redundant_state()
@@ -174,15 +210,76 @@ class ReadinessChecks(unittest.TestCase):
                 with self.assertRaises(ValueError):self.robot.move(target,joint_path=path)
         self.sdk.move_j.assert_not_called()
 
-    def test_continuous_joint_move_rejects_actual_path_departure(self):
-        start=self.q.copy();target=start.copy();target[0]+=np.deg2rad(20)
+    def test_move_j_accepts_controller_axes_with_different_progress(self):
+        start=self.q.copy();target=start.copy();target[:2]+=np.deg2rad(20)
         def joints():
             if self.sdk.move_j.called:
-                self.q=start.copy();self.q[1]+=np.deg2rad(2)
+                self.q=start.copy()
+                self.q[0]+=(target[0]-start[0])*min(1,self.elapsed/.2)
+                self.q[1]+=(target[1]-start[1])*min(1,self.elapsed/.5)
             return self.sample(self.q.tolist())
         self.sdk.get_joint_angles.side_effect=joints
-        with self.assertRaisesRegex(RuntimeError,'corridor'):
+        checked=[]
+        self.robot.execution_check=lambda stage,path:checked.extend(np.asarray(path).tolist())
+        self.robot.move(target,joint_path=interpolate_joints(start,target))
+        self.sdk.move_j.assert_called_once_with(target.tolist())
+        self.assertGreaterEqual(self.elapsed,1.1)
+        # Collision checks still see the measured, non-affine configurations.
+        self.assertTrue(any(abs(q[0]-start[0]-(q[1]-start[1]))>np.deg2rad(1) for q in checked))
+
+    def test_measured_collision_rejection_still_aborts_sdk_motion(self):
+        start=self.q.copy();target=start.copy();target[0]+=np.deg2rad(20)
+        def check(stage,path):
+            if self.sdk.move_j.called:
+                raise ValueError('Hand intersects observed scene')
+        self.robot.execution_check=check
+        with self.assertRaisesRegex(ValueError,'intersects'):
             self.robot.move(target,joint_path=interpolate_joints(start,target))
+        self.assertFalse(self.robot.command_in_progress)
+
+    def run_rejected_motion_rpc(self,check):
+        start=self.q.copy();target=start.copy();target[0]+=np.deg2rad(20)
+        events=[]
+        self.robot.motion_started=True
+        self.robot.execution_check=check
+        self.robot.motion_event=lambda phase,data:events.append((phase,data))
+        self.robot.execute=MagicMock(side_effect=lambda *args:self.robot.move(
+            target,joint_path=interpolate_joints(start,target)))
+        request=dict(id='execute',operation='execute',parameters=dict(plan={},journal='unused'))
+        with patch.object(worker_module,'Robot',return_value=self.robot),\
+             patch.object(sys,'argv',['robot_worker.py','--stdio','--allow-motion']),\
+             patch.object(sys,'stdin',io.StringIO(json.dumps(request)+'\n')),\
+             patch.object(sys,'stdout',io.StringIO()) as output,\
+             patch.object(sys,'stderr',io.StringIO()),patch.object(worker_module.signal,'signal'):
+            worker_module.main()
+        return json.loads(output.getvalue()),events
+
+    def test_precommand_collision_keeps_power_after_stationary_confirmation(self):
+        def reject(stage,path):
+            raise ValueError('Hand intersects observed scene')
+        response,events=self.run_rejected_motion_rpc(reject)
+        self.assertFalse(response['ok'])
+        self.assertIn('PreMotionCheckFailed',response['error'])
+        self.assertEqual(events[-1][1]['context'],'before_command')
+        self.sdk.move_j.assert_not_called();self.sdk.electronic_emergency_stop.assert_not_called()
+        self.sdk.disable.assert_not_called()
+        self.hand.write_registers.assert_called_once_with(1130,[1])
+        self.assertGreaterEqual(self.elapsed,self.c['arm']['settle_s'])
+
+    def test_runtime_collision_logs_feedback_and_still_requests_emergency_stop(self):
+        def reject_after_send(stage,path):
+            if self.sdk.move_j.called:
+                raise ValueError('Hand intersects observed scene')
+        response,events=self.run_rejected_motion_rpc(reject_after_send)
+        self.assertFalse(response['ok'])
+        self.assertNotIn('PreMotionCheckFailed',response['error'])
+        self.assertEqual([phase for phase,data in events],['command_sent','path_rejected'])
+        failure=events[-1][1]
+        self.assertEqual(failure['context'],'measured_feedback')
+        self.assertIn('joint_timestamp',failure['feedback'])
+        self.assertEqual(failure['feedback']['enabled'],[True]*7)
+        self.sdk.electronic_emergency_stop.assert_called_once()
+        self.hand.write_registers.assert_called_once_with(1131,[1])
 
     def test_idle_timeout_keeps_power_only_after_fresh_stationary_confirmation(self):
         self.robot.stop(allow_idle_hold=True)
@@ -204,6 +301,15 @@ class ReadinessChecks(unittest.TestCase):
         self.robot.stop()
         self.sdk.electronic_emergency_stop.assert_called_once()
         self.hand.write_registers.assert_called_once_with(1131,[1])
+
+    def test_feedback_error_identifies_missing_or_expired_stream(self):
+        self.sdk.get_flange_pose.side_effect=lambda:None
+        with self.assertRaisesRegex(RuntimeError,'flange=missing'):
+            self.robot.state()
+        self.sdk.get_flange_pose.side_effect=lambda:SimpleNamespace(timestamp=999,msg=[])
+        with self.assertRaisesRegex(RuntimeError,'flange=age 1.000s'):
+            self.robot.state()
+        self.sdk.move_j.assert_not_called();self.sdk.electronic_emergency_stop.assert_not_called()
 
     def test_stale_feedback_or_failed_hand_pause_falls_back_to_emergency(self):
         self.sdk.get_arm_status.side_effect=lambda:SimpleNamespace(msg=self.status,timestamp=999)

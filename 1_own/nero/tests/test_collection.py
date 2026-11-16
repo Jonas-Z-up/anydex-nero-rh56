@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path[:0]=[str(ROOT),str(ROOT/'1_own')]
 from nero.config import DEFAULT_CONFIG, load_config, resolve_path
 from nero.kinematics import fk, ik, segment_distance
-from nero.planning import ExecutionPathChecker, apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_start, require_observation_state, validate_plan
-from nero.robot_worker import EnableNotReady, Robot, validate_joints
+from nero.planning import ExecutionPathChecker, PathCheckError, apply_points, capture_stationary, check_plan, estimate_table, observation_hand_path, paths_for_candidate, require_observation_start, require_observation_state, validate_plan
+from nero.robot_worker import EnableNotReady, PreMotionCheckFailed, Robot, validate_joints
 import nero.robot_worker as worker_module
 from nero.rpc import WorkerClient
 from nero.transforms import (candidate_to_flange,load_handeye,matrix_pose,mount_from_model,
@@ -48,15 +48,14 @@ def fixture():
 
 
 class MotionConfigChecks(unittest.TestCase):
-    def test_speed_and_corridor_validation(self):
+    def test_speed_validation(self):
         config=load_config()
         self.assertEqual(config['arm']['speed_percent'],10)
         self.assertEqual(config['arm']['approach_speed_percent'],5)
         with tempfile.TemporaryDirectory() as folder:
             path=Path(folder)/'config.json'
             for key,value in [('speed_percent',0),('speed_percent',21),('speed_percent',True),
-                              ('approach_speed_percent',10),('approach_speed_percent',2.5),
-                              ('joint_path_tolerance_deg',0),('joint_path_tolerance_deg',3)]:
+                              ('approach_speed_percent',10),('approach_speed_percent',2.5)]:
                 modified=copy.deepcopy(config);modified['arm'][key]=value
                 path.write_text(json.dumps(modified))
                 with self.subTest(key=key,value=value),self.assertRaises(ValueError):load_config(path)
@@ -379,6 +378,30 @@ class MotionChecks(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'失能'):
             collector.wait_for_observation_quit(worker,c)
 
+    def test_startup_hand_fault_with_execute_permission_does_not_send_estop(self):
+        robot=Robot(load_config(),mock=True)
+        robot.hand_state=MagicMock(side_effect=RuntimeError('RH56F1 emergency stop active'))
+        robot.stop=MagicMock()
+        with patch.object(worker_module,'Robot',return_value=robot),\
+             patch.object(sys,'argv',['robot_worker.py','--mock','--stdio','--allow-motion']),\
+             patch.object(sys,'stdin',io.StringIO('{"id":"startup","operation":"status"}\n')),\
+             patch.object(sys,'stdout',io.StringIO()) as output,\
+             patch.object(sys,'stderr',io.StringIO()),patch.object(worker_module.signal,'signal'):
+            worker_module.main()
+        response=json.loads(output.getvalue())
+        self.assertFalse(response['ok'])
+        self.assertIn('RH56F1 emergency stop active',response['error'])
+        robot.stop.assert_not_called()
+        self.assertFalse(robot.motion_started)
+
+    def test_parent_abort_only_stops_after_hardware_control_started(self):
+        for started in (False,True):
+            robot=Robot(load_config(),mock=True);robot.motion_started=started
+            with patch.object(robot,'stop',wraps=robot.stop) as stop:
+                robot.abort()
+                self.assertEqual(stop.call_count,int(started))
+                self.assertTrue(robot.stopped)
+
     def test_worker_unexpected_parent_eof_stops_but_explicit_close_does_not(self):
         c=load_config()
         with tempfile.TemporaryDirectory() as folder:
@@ -558,8 +581,12 @@ class MotionChecks(unittest.TestCase):
         scene_base=apply_points(fk(q)@mount,[[.205,.005,.105]])
         scene=apply_points(np.linalg.inv(np.asarray(plan['T_base_camera'])),scene_base)
         checker=ExecutionPathChecker(plan,scene,-1,mount,Cache(),candidate,c)
-        with patch('nero.planning.coarse_arm_check'),self.assertRaisesRegex(ValueError,'intersects'):
+        with patch('nero.planning.coarse_arm_check'),self.assertRaisesRegex(PathCheckError,'intersects') as caught:
             checker('approach',[q])
+        details=caught.exception.details
+        self.assertEqual(details['collision']['final_hit_voxels'],1)
+        np.testing.assert_allclose(details['joints'],q)
+        np.testing.assert_allclose(details['T_base_hand'],fk(q)@mount)
         checker.table=1
         with patch('nero.planning.coarse_arm_check'),self.assertRaisesRegex(ValueError,'clearance'):
             checker('retract',[q])
@@ -567,6 +594,19 @@ class MotionChecks(unittest.TestCase):
     def test_segments(self):
         self.assertAlmostEqual(segment_distance([0,0,0],[1,0,0],[.5,-1,0],[.5,1,0]),0)
         self.assertAlmostEqual(segment_distance([0,0,0],[0,0,0],[1,0,0],[2,0,0]),1)
+
+    def test_transit_rejection_happens_before_hand_preparation(self):
+        c,_,_,_,_,plan,_=fixture()
+        robot=Robot(c,mock=True)
+        robot.execution_check=MagicMock(side_effect=ValueError('Hand intersects observed scene during transit'))
+        robot.set_hand=MagicMock()
+        with tempfile.TemporaryDirectory() as folder:
+            journal=Path(folder)/'execution.jsonl'
+            with self.assertRaises(PreMotionCheckFailed):robot.execute(plan,journal)
+            events=[json.loads(line) for line in journal.read_text().splitlines()]
+        robot.set_hand.assert_not_called()
+        self.assertEqual([(e['stage'],e['phase']) for e in events],[('transit','path_rejected')])
+        self.assertEqual(events[0]['feedback']['context'],'before_command')
 
     def test_mock_stage_order_and_failure(self):
         c,_,_,_,_,plan,_=fixture()

@@ -102,13 +102,11 @@ def collect_report(arm,config):
 
 
 def diagnose(config):
-    sys.path[:0]=[str(resolve_path(config['driver_path'])),str(resolve_path(config['sdk_path']))]
-    from arm_driver import ArmDriver
-    arm=ArmDriver(config['arm']['interface'],config['arm']['bitrate'])
-    class Sink:
-        def put(self,value):
-            pass
-    arm._received=Sink()
+    sys.path.insert(0,str(resolve_path(config['driver_path'])))
+    if config.get('sdk_path'):
+        sys.path.insert(0,str(resolve_path(config['sdk_path'])))
+    from nero.sdk_arm import SDKArm
+    arm=SDKArm(config['arm']['interface'],config['arm']['bitrate'])
     try:
         arm.connect()  # Firmware/profile detection and feedback only.
         return collect_report(arm,config)

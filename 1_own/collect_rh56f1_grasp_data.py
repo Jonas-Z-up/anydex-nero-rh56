@@ -559,7 +559,7 @@ def run(args):
     except BaseException as exc:
         if worker and (args.execute or observation_started):
             try:
-                worker.call('stop')
+                worker.call('abort')
             except Exception:
                 pass
         if record is not None and current_trial is not None:

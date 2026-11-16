@@ -73,7 +73,7 @@ class DiagnosticChecks(unittest.TestCase):
     def test_driver_only_connects_reads_disconnects_and_cleans_up_on_error(self):
         driver=MagicMock(return_value=self.arm)
         self.arm.connect=MagicMock();self.arm.close=MagicMock()
-        with patch.dict(sys.modules,{'arm_driver':SimpleNamespace(ArmDriver=driver)}):
+        with patch('nero.sdk_arm.SDKArm',driver):
             with patch('nero.diagnose.collect_report',return_value={'read_only':True}):
                 self.assertEqual(diagnose(self.config),{'read_only':True})
             self.arm.connect.assert_called_once_with();self.arm.close.assert_called_once_with()

@@ -172,6 +172,13 @@ def validate_plan(plan,config):
             raise ValueError('Approach IK disagrees with Cartesian straight path')
 
 
+class PathCheckError(ValueError):
+    """Collision rejection with the sampled configuration needed for replay."""
+    def __init__(self,message,details):
+        self.details=details
+        super().__init__(message)
+
+
 class ExecutionPathChecker:
     """Recheck measured-state paths using the same open-hand collision model."""
     def __init__(self,plan,scene_camera,table_height,mount,cache,candidate,config):
@@ -190,7 +197,7 @@ class ExecutionPathChecker:
         controls=self.config['hand']['pregrasp_controls'] if stage=='return' else self.candidate['controls']
         geometry=self.cache.get(key)
         minimum=float('inf')
-        for q in path:
+        for index,q in enumerate(path):
             coarse_arm_check(q,self.arm_scene,self.table,self.config['collision'])
             hand=fk(q)@self.mount
             clearance=float(apply_points(hand,geometry['points_hand_m'])[:,2].min())-self.table
@@ -199,8 +206,11 @@ class ExecutionPathChecker:
                 raise ValueError('Hand/table clearance below threshold during '+stage)
             proxy=dict(self.candidate,lookup_key=key,controls=controls,T_scene_hand=hand.tolist(),
                        T_scene_grasp=(hand@transform(self.candidate['T_hand_grasp'])).tolist())
-            if self.single.check(self.scene,proxy)['collision']:
-                raise ValueError('Hand intersects observed scene during '+stage)
+            result=self.single.check(self.scene,proxy)
+            if result['collision']:
+                raise PathCheckError('Hand intersects observed scene during '+stage,
+                    dict(sample_index=index,sampled_poses=len(path),joints=np.asarray(q).tolist(),
+                         T_base_hand=hand.tolist(),lookup_key=key,collision=result))
         return dict(sampled_poses=len(path),minimum_open_hand_table_clearance_m=minimum)
 
 
