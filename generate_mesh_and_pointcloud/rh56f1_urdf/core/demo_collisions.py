@@ -9,7 +9,7 @@ import numpy as np
 from .collision_cache import CollisionCache
 from .convert_candidate import RH56F1Converter
 from .filter_collisions import RH56F1CollisionFilter
-from .paths import DEFAULT_CACHE, RESULTS
+from .paths import GRASP_TYPES, RESULTS, cache_path as cache_dir_for, table_path as lookup_path
 
 
 def box_points(centre, half_size=0.004, step=0.001):
@@ -17,11 +17,11 @@ def box_points(centre, half_size=0.004, step=0.001):
     return np.stack(np.meshgrid(values, values, values, indexing="ij"), axis=-1).reshape(-1, 3) + centre
 
 
-def run_demo(output=RESULTS / "collision_demo", cache_directory=DEFAULT_CACHE):
+def run_demo(output=RESULTS / "collision_demo", cache_directory=None, grasp_type="thumb_index"):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    converter = RH56F1Converter()
-    cache = CollisionCache(cache_directory)
+    converter = RH56F1Converter(grasp_type=grasp_type)
+    cache = CollisionCache(cache_directory or cache_dir_for(grasp_type), lookup_path(grasp_type))
     detector = RH56F1CollisionFilter(cache)
     # Rotate approach X onto scene +Y, so the demo also exercises transforms.
     rotation = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]])
@@ -68,10 +68,14 @@ def run_demo(output=RESULTS / "collision_demo", cache_directory=DEFAULT_CACHE):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
+    parser.add_argument("--grasp-type", default="thumb_index", choices=list(GRASP_TYPES))
+    parser.add_argument("--cache", type=Path, help="Override the per-type cache directory")
     parser.add_argument("--output", type=Path, default=RESULTS / "collision_demo")
     args = parser.parse_args()
-    run_demo(args.output, args.cache)
+    try:
+        run_demo(args.output, args.cache, args.grasp_type)
+    except (ValueError, OSError, KeyError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,120 @@
+{
+  "schema_version": 2,
+  "grasp_type": "tripod",
+  "name": "Tripod",
+  "status": "New type. Thumb opposes index+middle; ring and little stay open so they never enter the closing geometry.",
+  "hand_frame": "base_link",
+  "approach_hint_in_hand": [
+    0,
+    0,
+    1
+  ],
+  "frame_convention": "Columns of rotation: X approach, Y thumb-to-closing-group, Z X cross Y. translation and rotation describe the grasp frame in base_link, in metres.",
+  "closing_fingers": [
+    "index",
+    "middle"
+  ],
+  "approach_rule": "contact_plane",
+  "reference_selection": "thumb and index were user-picked for the two-finger type. middle uses the automatic closest-to-link-origin pad point, 0.002 mm off the link origin.",
+  "references": {
+    "thumb": {
+      "link": "thumb_force_sensor",
+      "point_local_m": [
+        -0.0034545441585203795,
+        0.0005286294212237371,
+        0.0001781851708235303
+      ],
+      "surface_triangle_id": 3563
+    },
+    "index": {
+      "link": "index_force_sensor",
+      "point_local_m": [
+        0.0003700547593755515,
+        -0.0001550974025505535,
+        2.1304405587362075e-06
+      ],
+      "surface_triangle_id": 13391
+    },
+    "middle": {
+      "link": "middle_force_sensor",
+      "point_local_m": [
+        9.213176051408499e-08,
+        1.252883690520696e-07,
+        -1.7734473658174982e-06
+      ],
+      "surface_triangle_id": 9608,
+      "source": "auto:closest_to_link_origin"
+    }
+  },
+  "width_definition": "distance between the thumb pad reference and the centroid of the index and middle pad references",
+  "sweep": {
+    "channels": [
+      "index",
+      "middle"
+    ],
+    "range": [
+      1300,
+      1740
+    ],
+    "note": "Index and middle move together so the two opposed pads stay level with the thumb. Width is strictly increasing over this range."
+  },
+  "width_bins_mm": 1,
+  "exclude_duplicate_tip_links": [
+    "thumb_tip",
+    "index_tip",
+    "middle_tip",
+    "ring_tip",
+    "little_tip"
+  ],
+  "duplicate_note": "The tip and force_sensor meshes overlap within about 0.004 mm in their world bounding boxes in the checked pose. Keep force_sensor meshes once; retain palm and all five fingers.",
+  "poses": {
+    "observe": {
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1800
+      ],
+      "note": "Camera-clear pose during capture; thumb rotation swings out of view."
+    },
+    "pregrasp": {
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        750
+      ],
+      "note": "Thumb rotated further toward the palm than in the two-finger type so index and middle can oppose it. Ring and little stay at 1740."
+    },
+    "close": {
+      "controls": [
+        1740,
+        1740,
+        900,
+        900,
+        1350,
+        750
+      ],
+      "note": "Index and middle close together; ring and little remain open at 1740. Fingers stall on contact."
+    }
+  },
+  "transition_step_units": 100,
+  "surface_samples": 100000,
+  "random_seed": 0,
+  "collision_voxel_size_m": 0.002,
+  "inward_offsets_m": [
+    0,
+    0.0015,
+    0.003,
+    0.0045,
+    0.006,
+    0.0075,
+    0.009,
+    0.0105
+  ],
+  "collision_note": "Surface samples plus inward normal offsets; approximate occupancy, not a solid guarantee. 2 mm voxels pair with the 1 mm width bins."
+}

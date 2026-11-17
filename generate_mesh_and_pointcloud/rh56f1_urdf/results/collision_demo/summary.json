@@ -12,7 +12,7 @@
     "collision": true,
     "final_collision": true,
     "path_only_collision": false,
-    "max_hit_voxels": 64,
+    "max_hit_voxels": 125,
     "accepted_input_indices": []
   },
   "approach_only": {

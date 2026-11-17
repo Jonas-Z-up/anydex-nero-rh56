@@ -223,6 +223,7 @@ def infer(args, model=None):
     import MinkowskiEngine as ME
     from models.minkowski_graspnet_single_point import MinkowskiGraspNet
     from generate_mesh_and_pointcloud.rh56f1_urdf.core.convert_candidate import RH56F1Converter
+    from generate_mesh_and_pointcloud.rh56f1_urdf.core.paths import GRASP_TYPES, table_path as lookup_path
 
     if args.output.exists():
         raise ValueError("Output already exists; choose a new --output directory: %s" % args.output)
@@ -269,7 +270,10 @@ def infer(args, model=None):
     table_filter['rejected_seed_rows'] = seed_rows[~table_mask].tolist()
     raw, seed_rows = raw[table_mask], seed_rows[table_mask]
     cgr["table_filter_seed_rows"] = seed_rows.copy()
-    converter = RH56F1Converter()
+    grasp_type = getattr(args, "grasp_type", "thumb_index")
+    if grasp_type not in GRASP_TYPES:
+        raise ValueError("Unknown grasp type: %s" % grasp_type)
+    converter = RH56F1Converter(grasp_type=grasp_type)
     raw, width_rejected = compatible_widths(raw, float(converter.widths[-1]), args.opening_margin_mm / 1000)
     width_keep = np.ones(len(seed_rows), dtype=bool)
     for rejection in width_rejected:
@@ -301,6 +305,8 @@ def infer(args, model=None):
         "width_rejected_before_nms": width_rejected,
         "table_seed_filter": table_filter,
         "maximum_model_opening_m": float(converter.widths[-1]),
+        "grasp_type": converter.grasp_type,
+        "width_lookup": str(lookup_path(grasp_type).resolve()),
         "opening_margin_mm": args.opening_margin_mm,
         "raw_grasps.npy": "Native GraspNet Nx17: translation is seed; depth retained.",
         "grasps.npy": "RH56F1 input Nx17: translation = seed + rotation[:,0] * native_depth; depth = 0.",
@@ -356,6 +362,8 @@ def main():
     parser.add_argument("--min-score", type=float, default=0)
     parser.add_argument("--min-approach-z", type=float, help="Optional lower bound on approach-axis camera Z component [-1,1]")
     parser.add_argument("--opening-margin-mm", type=float, default=5)
+    parser.add_argument("--grasp-type", default="thumb_index", choices=["thumb_index", "tripod", "envelope"],
+                        help="Grasp type whose width lookup converts the candidates")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--preview", action="store_true")
     parser.add_argument("--preview-count", type=int, default=5)

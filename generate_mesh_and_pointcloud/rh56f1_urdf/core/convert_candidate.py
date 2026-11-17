@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 
-from .paths import DEFAULT_TABLE
+from .paths import DEFAULT_GRASP_TYPE, GRASP_TYPES, table_path as lookup_path
 WIDTH_FIELDS = {
     "model_reference": "model_reference_width_m",
 }
@@ -27,10 +27,17 @@ def finite_scalar(value, name, positive=False):
 
 
 class RH56F1Converter:
-    def __init__(self, table_path=DEFAULT_TABLE, width_basis="model_reference"):
+    def __init__(self, table_path=None, width_basis="model_reference", grasp_type=None):
         if width_basis not in WIDTH_FIELDS:
             raise ValueError("Unknown width basis: %s" % width_basis)
+        if table_path is None:
+            table_path = lookup_path(grasp_type or DEFAULT_GRASP_TYPE)
         self.table = json.loads(Path(table_path).read_text(encoding="utf-8"))
+        # Keep this table's own type; callers may pass a matching --grasp-type.
+        if grasp_type is not None and self.table.get("grasp_type") != grasp_type:
+            raise ValueError("Table %s belongs to %s, not %s" % (
+                table_path, self.table.get("grasp_type"), grasp_type))
+        self.grasp_type = self.table.get("grasp_type")
         self.width_basis = width_basis
         self.entries = self.table["entries"]
         self.widths = np.array([entry[WIDTH_FIELDS[width_basis]] for entry in self.entries])
@@ -79,6 +86,8 @@ class RH56F1Converter:
             "uses_minimum_opening": bool(requested < self.widths[0]),
             "model_reference_width_m": entry["model_reference_width_m"],
             "controls": entry["controls"],
+            "sweep_control": entry["sweep_control"],
+            "width_bin_mm": entry["width_bin_mm"],
             "joint_angles_rad": entry["joint_angles_rad"],
             "approach_offset_m": approach_offset_m,
             "T_scene_grasp": scene_grasp.tolist(),
@@ -87,6 +96,7 @@ class RH56F1Converter:
             "translation": scene_hand[:3, 3].tolist(),
             "rotation_matrix": scene_hand[:3, :3].tolist(),
             "reference_points_hand_m": entry["reference_points_hand_m"],
+            "closing_centroid_hand_m": entry["closing_centroid_hand_m"],
             "scope": "Offline pregrasp conversion in the candidate's scene frame. Not a NERO flange/TCP pose; no closing motion, collision result or force command is supplied.",
         }
 
@@ -129,10 +139,11 @@ def main():
     parser.add_argument("--width-basis", choices=list(WIDTH_FIELDS), default="model_reference")
     parser.add_argument("--opening-margin-mm", type=float, default=0, help="Total extra opening; not per-finger")
     parser.add_argument("--approach-offset-mm", type=float, default=0, help="Additional displacement along candidate +X")
-    parser.add_argument("--table", type=Path, default=DEFAULT_TABLE)
+    parser.add_argument("--grasp-type", default=DEFAULT_GRASP_TYPE, choices=list(GRASP_TYPES))
+    parser.add_argument("--table", type=Path, help="Override the per-type lookup path")
     args = parser.parse_args()
     try:
-        converter = RH56F1Converter(args.table, args.width_basis)
+        converter = RH56F1Converter(args.table, args.width_basis, grasp_type=args.grasp_type)
         options = dict(opening_margin_m=args.opening_margin_mm / 1000, approach_offset_m=args.approach_offset_mm / 1000)
         if args.input_grasps is not None:
             result = converter.from_numpy(np.load(args.input_grasps, allow_pickle=False), **options)

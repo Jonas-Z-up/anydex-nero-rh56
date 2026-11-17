@@ -1,0 +1,108 @@
+{
+  "schema_version": 2,
+  "grasp_type": "thumb_index",
+  "name": "Thumb_Index",
+  "status": "Live. Pad references user-picked; 1 mm width bins over a 2 mm occupancy cache.",
+  "hand_frame": "base_link",
+  "approach_hint_in_hand": [
+    0,
+    0,
+    1
+  ],
+  "frame_convention": "Columns of rotation: X approach, Y thumb-to-closing-group, Z X cross Y. translation and rotation describe the grasp frame in base_link, in metres.",
+  "closing_fingers": [
+    "index"
+  ],
+  "approach_rule": "hint_projection",
+  "reference_selection": "thumb and index were user-picked on pad triangles. Width is the distance from the thumb pad to the closing-finger pad centroid, which equals thumb-index for this type.",
+  "references": {
+    "thumb": {
+      "link": "thumb_force_sensor",
+      "point_local_m": [
+        -0.0034545441585203795,
+        0.0005286294212237371,
+        0.0001781851708235303
+      ],
+      "surface_triangle_id": 3563
+    },
+    "index": {
+      "link": "index_force_sensor",
+      "point_local_m": [
+        0.0003700547593755515,
+        -0.0001550974025505535,
+        2.1304405587362075e-06
+      ],
+      "surface_triangle_id": 13391
+    }
+  },
+  "width_definition": "distance between the thumb pad reference and the centroid of the closing-finger pad references",
+  "sweep": {
+    "channels": [
+      "index"
+    ],
+    "range": [
+      1300,
+      1740
+    ],
+    "note": "Width is strictly increasing over this range. Below about 1253 the curled pad reference turns back, so the range is not extended downward."
+  },
+  "width_bins_mm": 1,
+  "exclude_duplicate_tip_links": [
+    "thumb_tip",
+    "index_tip",
+    "middle_tip",
+    "ring_tip",
+    "little_tip"
+  ],
+  "duplicate_note": "The tip and force_sensor meshes overlap within about 0.004 mm in their world bounding boxes in the checked pose. Keep force_sensor meshes once; retain palm and all five fingers.",
+  "poses": {
+    "observe": {
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1800
+      ],
+      "note": "Camera-clear pose during capture; thumb rotation swings out of view."
+    },
+    "pregrasp": {
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        900
+      ],
+      "note": "Thumb rotation on the grasp side. The swept channel is overwritten per width-table entry."
+    },
+    "close": {
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1100,
+        1350,
+        900
+      ],
+      "note": "Executed after reaching the final pose; fingers stall on contact above this target."
+    }
+  },
+  "transition_step_units": 100,
+  "surface_samples": 100000,
+  "random_seed": 0,
+  "collision_voxel_size_m": 0.002,
+  "inward_offsets_m": [
+    0,
+    0.0015,
+    0.003,
+    0.0045,
+    0.006,
+    0.0075,
+    0.009,
+    0.0105
+  ],
+  "collision_note": "Surface samples plus inward normal offsets; approximate occupancy, not a solid guarantee. 2 mm voxels pair with the 1 mm width bins."
+}

@@ -1,0 +1,1241 @@
+{
+  "schema_version": 2,
+  "fingerprint": "a76e5223b939352d473766d25550f278f331ff4c69f2d0becd3adb1f82c3559b",
+  "sources": [
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/config/control_mapping.json",
+      "sha256": "fe65c3d7c7bf7c443735b86d189e707fcb17b449e305ba93e45aabb6eec9044c"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/config/grasp_template_tripod.json",
+      "sha256": "665f620c8f8291314b01aa5735560b83303a0157fe2420a4e87dd831ae09388c"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/build_collision_cache.py",
+      "sha256": "3f34e74dc4998fa22ddfa61dbfa56f69848843f7809567fe8db9432c5a43ac9d"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/generate_geometry.py",
+      "sha256": "ff99143c504ceb0f21cad506eb4f58eb4c45da44ac1d260b70de5c4d6d779ee7"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/paths.py",
+      "sha256": "1d891b87024fc21fccc375e08f1306865f7c15a69db1516d4d4d1199ceb66e55"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/rh56f1_kinematics.py",
+      "sha256": "bca34dc8de085484afbfdbd7f731f7158f640ff506b860bfdcbceca4d1ae7ab4"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/core/templates.py",
+      "sha256": "59870b7544c1219c06fd14aa8eb5913b95b5646808f17a3ec058e16ab55a8c13"
+    },
+    {
+      "path": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/generated/width_lookup_tripod.json",
+      "sha256": "ce956b576d5b23d59a1042a602d125c88a4e165b617112348c58086bd7356d5a"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/base_link.STL",
+      "sha256": "652c2a4b5208e68ab663da533c0936138fbd9b250f56d9e7ed86915f0fdd27da"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/index_force_sensor.STL",
+      "sha256": "208f4c76ab71708e8b44330d478547902f9c1b9510a77beaf669f22ae90dc1f8"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/index_tip.STL",
+      "sha256": "fe19c7085ec362e90e639910d9ccabee80143b219fd1c981bccab788f1f392ec"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/little_force_sensor.STL",
+      "sha256": "e1d3a7e6c4134eeedbe34940b60e61ecc516413d7651a8517f152b4a34b37152"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/little_tip.STL",
+      "sha256": "b0e90aee4186db11ab75c8ebf89ba0bae29bb53b5664ab468ecfa08693da24d3"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/middle_force_sensor.STL",
+      "sha256": "36b7355184ed5574a8811fa14a0458425051400478bbdffeedaa2ccd732fc165"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/middle_tip.STL",
+      "sha256": "7100fb2470042711857652e08bfa0d9a383f529e4f9fa904fd2540d8c02ccbef"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/plam_1.STL",
+      "sha256": "57412ac2352ee892605760292bc7390fd2b8b1a62187f9ce104040b4d34082ce"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/plam_2.STL",
+      "sha256": "90072a65a95daf2d60a7e4309eb1184031e5bda9b1c881ec6fbe37b403c27a92"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/plam_3.STL",
+      "sha256": "f98bac3a01e5be2787ae5b71b50f5ba43ff4f0585abe1957d2051b7328700fc1"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/plam_force_sensor.STL",
+      "sha256": "c24dbd7acb7b17b768f4be8c37716ea11b44e2f71125b61dbea37d37dc7a01e6"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_index_1.STL",
+      "sha256": "5ffba86376a5deae2e93de722f2ce9ebbf9d5b732b88b4c76687b491ff1a9d8a"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_index_2.STL",
+      "sha256": "339ded7d02d5100090acd6a041b1212877e47b666150ebbf2623627dd0dd7951"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_little_1.STL",
+      "sha256": "68b7ea0b56c6eef342b32dbcad935588d7d0ff4113485390ef8ee20124f9d2a7"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_little_2.STL",
+      "sha256": "f692bdeba45859897879124f3770b1894a8b68532924be830c97547d620dde55"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_middle_1.STL",
+      "sha256": "ee0b3aa451f183cbef94fbd12e76736d2d6ec488417d853cd83e2b1c7171db6f"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_middle_2.STL",
+      "sha256": "6e2453c72fdefbbb19a5fd1636bbd6b759e616a8186200db9ed117fdfd24d128"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_ring_1.STL",
+      "sha256": "cbead71575a9d37da0db2341f5f04581ac8c1f35da53d9cd0be2ceb8a05f79f2"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_ring_2.STL",
+      "sha256": "b59e55c26e5ee331ed5d91bbf2470214e5d47a85a9b1d23d37a11214ba4a1efb"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_thumb_1.STL",
+      "sha256": "4767ca7f43d0288d1f94f2ede9b336f3a5178cbb4beb5e228996d32d83454b4d"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_thumb_2.STL",
+      "sha256": "7c5ab8ce74b2c308f52575275d0a6e37447998e6af685b411be64049cc7c8dc2"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_thumb_3.STL",
+      "sha256": "54df9d6dec7ca6b00f11e7b60187d92b4e41a2fd15242318180d6bdf65b2f295"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/right_thumb_4.STL",
+      "sha256": "7b9513db5ac151072fabb24e4a53d2409ca239c667f4bc4f9be9ea472f22bdf9"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/ring_force_sensor.STL",
+      "sha256": "7d3dfab8d06dcfd6567181ee7357fc916a3490d693598b0a2239161b376da664"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/ring_tip.STL",
+      "sha256": "638688fc2ad812fbb5dd2fc70d892d21f3cd671f6379b8805169d154efd0fcc0"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/thumb_force_sensor.STL",
+      "sha256": "3404f8ec982e3a2f1622e275661fbf295f3384c61478c5355813abe3868e7d08"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/meshes/thumb_tip.STL",
+      "sha256": "451fec7c8a7157d80be1a96c2fd0d3c08521b7b6c7831747fdf849d0211de80c"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/RH56F1_SDK/SDK/urdf/urdf/RH56F1/RH56F1_R/urdf/RH56F1_R.urdf",
+      "sha256": "0a08548b113ef767abe5e38ae1d9c03fa7f2c609d859e29ef5eb482325e415e2"
+    },
+    {
+      "path": "/home/jonas/Project/NERO&RH56F1/simulation/models/rh56f1_right_kinematic.xml",
+      "sha256": "45aa1389557c51c3fb9274097eac0a87dd8f25aecdc0e20f9233c3ae294219c1"
+    }
+  ],
+  "grasp_type": "tripod",
+  "template": "/home/jonas/Project/AnyDexGrasp/generate_mesh_and_pointcloud/rh56f1_urdf/config/grasp_template_tripod.json",
+  "width_lookup_sha256": "ce956b576d5b23d59a1042a602d125c88a4e165b617112348c58086bd7356d5a",
+  "geometry_frame": "base_link",
+  "length_unit": "metre",
+  "voxel_size_m": 0.002,
+  "method": "Area-weighted surface samples, inward normal offsets, occupied 3D grid cells. Approximate occupancy, not a complete solid model.",
+  "entries": {
+    "controls_1740_1740_1740_1740_1350_1036": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1036.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1036.ply",
+      "sha256": "c929fa7b7dae91549adc95debeb77a52b09a1db8080abf84a4c97d0b2ede64f2",
+      "points": 94729,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1036
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_1132": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1132.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1132.ply",
+      "sha256": "fbae4d66b7fba815dc16c60af950741f7853d1dbcb7190e7b2fe5faf5deddb7c",
+      "points": 94730,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1132
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_1227": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1227.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1227.ply",
+      "sha256": "99dc33c9898cd290c1fa3cf13579477bd6b2161a5609b18897a012b73522adcb",
+      "points": 94768,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1227
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_1323": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1323.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1323.ply",
+      "sha256": "a0348b30e687db4a20e71e4038554572941a749f0d199bb2279ee589ea166db5",
+      "points": 94747,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1323
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_1418": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1418.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1418.ply",
+      "sha256": "527828565b2a5cf8dfb2265635a566f4271cc82c33cc896d28b59e153d933d5a",
+      "points": 94736,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1418
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_1514": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1514.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1514.ply",
+      "sha256": "b4649a2867838716f566e6e98da83de311b95a1ccfb65ec8296011436b519459",
+      "points": 94717,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1514
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_1609": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1609.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1609.ply",
+      "sha256": "1d3cb6f60c2922c10a71d3cc523ea15592ccf062c7943b343a3f93909cfba77d",
+      "points": 94730,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1609
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_1705": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1705.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1705.ply",
+      "sha256": "1f22b6cc88df2ae4a9a18479bdfd7e82db3af01a5d074aefc47b0a358feba6e4",
+      "points": 94589,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1705
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_1800": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1800.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_1800.ply",
+      "sha256": "e6b3a00919f12f79720e673377b74b7f4f10fc870adb982eb4f90414210e8fb4",
+      "points": 94412,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        1800
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_750": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_750.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_750.ply",
+      "sha256": "f414b0ad9579d6341059c6b8194a9a6724e5477c97547d5b4c5449b4599a52f8",
+      "points": 94675,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        750
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_845": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_845.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_845.ply",
+      "sha256": "a70c694d44b1315c5e6d5af683d7ecabd90c490d247ba55da4ba554eb9cb9765",
+      "points": 94707,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        845
+      ]
+    },
+    "controls_1740_1740_1740_1740_1350_941": {
+      "npz": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_941.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_1740_1740_1350_941.ply",
+      "sha256": "2363d147dbe45bc22c1c2498a00ee918d92fb0645bea658f852753377c4470db",
+      "points": 94667,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1740,
+        1350,
+        941
+      ]
+    },
+    "controls_1740_1740_900_900_1350_750": {
+      "npz": "a76e5223b939352d/controls_1740_1740_900_900_1350_750.npz",
+      "ply": "a76e5223b939352d/controls_1740_1740_900_900_1350_750.ply",
+      "sha256": "bfa336d1b4a9f5530fcfd60ed13daf4520be1d7dc7e8ad978c4915f9942f1c9f",
+      "points": 94926,
+      "controls": [
+        1740,
+        1740,
+        900,
+        900,
+        1350,
+        750
+      ]
+    },
+    "tripod_32": {
+      "npz": "a76e5223b939352d/tripod_32.npz",
+      "ply": "a76e5223b939352d/tripod_32.ply",
+      "sha256": "a89e4de125f02ad0fe00e4170b2ba2afa85b59232a63cf2ada0f46621e1f3fc2",
+      "points": 95156,
+      "controls": [
+        1740,
+        1740,
+        1313,
+        1313,
+        1350,
+        750
+      ]
+    },
+    "tripod_33": {
+      "npz": "a76e5223b939352d/tripod_33.npz",
+      "ply": "a76e5223b939352d/tripod_33.ply",
+      "sha256": "2dc53cf55f683c66adba9e11b626be743ab43abe2bde2928299b8809ac31e925",
+      "points": 95152,
+      "controls": [
+        1740,
+        1740,
+        1327,
+        1327,
+        1350,
+        750
+      ]
+    },
+    "tripod_34": {
+      "npz": "a76e5223b939352d/tripod_34.npz",
+      "ply": "a76e5223b939352d/tripod_34.ply",
+      "sha256": "e29984df1706cf8b9b5ce7ca588fb1dcb0b5d7fe5def1180b0c9ff7ff250b00e",
+      "points": 95181,
+      "controls": [
+        1740,
+        1740,
+        1338,
+        1338,
+        1350,
+        750
+      ]
+    },
+    "tripod_35": {
+      "npz": "a76e5223b939352d/tripod_35.npz",
+      "ply": "a76e5223b939352d/tripod_35.ply",
+      "sha256": "5589972e2971e1d81eaf417c33c24e56b4aba2138aa8af57877d36c047e85e95",
+      "points": 95135,
+      "controls": [
+        1740,
+        1740,
+        1348,
+        1348,
+        1350,
+        750
+      ]
+    },
+    "tripod_36": {
+      "npz": "a76e5223b939352d/tripod_36.npz",
+      "ply": "a76e5223b939352d/tripod_36.ply",
+      "sha256": "484151774f7978574b069754174b884436bb39a742c51e910fc394b442d011ec",
+      "points": 95146,
+      "controls": [
+        1740,
+        1740,
+        1358,
+        1358,
+        1350,
+        750
+      ]
+    },
+    "tripod_37": {
+      "npz": "a76e5223b939352d/tripod_37.npz",
+      "ply": "a76e5223b939352d/tripod_37.ply",
+      "sha256": "6b169d9f346193f21b91c1db799a17425a917de96be181c9d9f60af13d68443f",
+      "points": 95137,
+      "controls": [
+        1740,
+        1740,
+        1367,
+        1367,
+        1350,
+        750
+      ]
+    },
+    "tripod_38": {
+      "npz": "a76e5223b939352d/tripod_38.npz",
+      "ply": "a76e5223b939352d/tripod_38.ply",
+      "sha256": "ec842449241e1a41ac29e868aa9eba277de006bced4069f21b53bb4ba4e20762",
+      "points": 95166,
+      "controls": [
+        1740,
+        1740,
+        1375,
+        1375,
+        1350,
+        750
+      ]
+    },
+    "tripod_39": {
+      "npz": "a76e5223b939352d/tripod_39.npz",
+      "ply": "a76e5223b939352d/tripod_39.ply",
+      "sha256": "706753ce41182cb731e14179ab1c7e4c68718efa77e4c825a5fd5e5a7c469e60",
+      "points": 95134,
+      "controls": [
+        1740,
+        1740,
+        1383,
+        1383,
+        1350,
+        750
+      ]
+    },
+    "tripod_40": {
+      "npz": "a76e5223b939352d/tripod_40.npz",
+      "ply": "a76e5223b939352d/tripod_40.ply",
+      "sha256": "41c8083ec2a301e1af2cd905befa10cc0342501d88d7e9af340b8c790e718ca5",
+      "points": 95145,
+      "controls": [
+        1740,
+        1740,
+        1391,
+        1391,
+        1350,
+        750
+      ]
+    },
+    "tripod_41": {
+      "npz": "a76e5223b939352d/tripod_41.npz",
+      "ply": "a76e5223b939352d/tripod_41.ply",
+      "sha256": "bf040bd8d04fc36fef8f2e4ba8dcfe2cd759319c79f40b65aec5188c75a7054f",
+      "points": 95115,
+      "controls": [
+        1740,
+        1740,
+        1399,
+        1399,
+        1350,
+        750
+      ]
+    },
+    "tripod_42": {
+      "npz": "a76e5223b939352d/tripod_42.npz",
+      "ply": "a76e5223b939352d/tripod_42.ply",
+      "sha256": "1a21ce26ad38bc7a98c7ac539d8e99d20c6e061d60c420345cc97ace143f4859",
+      "points": 95153,
+      "controls": [
+        1740,
+        1740,
+        1406,
+        1406,
+        1350,
+        750
+      ]
+    },
+    "tripod_43": {
+      "npz": "a76e5223b939352d/tripod_43.npz",
+      "ply": "a76e5223b939352d/tripod_43.ply",
+      "sha256": "53282ebec6ff65b501376b6c98a82000ebd619748cbb45676a790dee1b9897ad",
+      "points": 95103,
+      "controls": [
+        1740,
+        1740,
+        1413,
+        1413,
+        1350,
+        750
+      ]
+    },
+    "tripod_44": {
+      "npz": "a76e5223b939352d/tripod_44.npz",
+      "ply": "a76e5223b939352d/tripod_44.ply",
+      "sha256": "2316e9ae411b8c296b080d7df17a0aec175534fa5b19b38f84b8ac53e8b365e2",
+      "points": 95118,
+      "controls": [
+        1740,
+        1740,
+        1420,
+        1420,
+        1350,
+        750
+      ]
+    },
+    "tripod_45": {
+      "npz": "a76e5223b939352d/tripod_45.npz",
+      "ply": "a76e5223b939352d/tripod_45.ply",
+      "sha256": "b6995d1dbd78719a719e9d49d16a16c7a336e7a34b067212f5125edd50de00a4",
+      "points": 95081,
+      "controls": [
+        1740,
+        1740,
+        1427,
+        1427,
+        1350,
+        750
+      ]
+    },
+    "tripod_46": {
+      "npz": "a76e5223b939352d/tripod_46.npz",
+      "ply": "a76e5223b939352d/tripod_46.ply",
+      "sha256": "1b36579e59bffdb49adc1387bd78c70266e058eca9293ec1261dad88ee56689b",
+      "points": 95094,
+      "controls": [
+        1740,
+        1740,
+        1434,
+        1434,
+        1350,
+        750
+      ]
+    },
+    "tripod_47": {
+      "npz": "a76e5223b939352d/tripod_47.npz",
+      "ply": "a76e5223b939352d/tripod_47.ply",
+      "sha256": "bddd3decfeb6803ada85fb9d3b68f242770bf2847641cea25b9b91b04101e384",
+      "points": 95091,
+      "controls": [
+        1740,
+        1740,
+        1441,
+        1441,
+        1350,
+        750
+      ]
+    },
+    "tripod_48": {
+      "npz": "a76e5223b939352d/tripod_48.npz",
+      "ply": "a76e5223b939352d/tripod_48.ply",
+      "sha256": "e68acccae178de406c3b2a63057e65e28c7fb791b1d80e53278b04053ff2ceb7",
+      "points": 95092,
+      "controls": [
+        1740,
+        1740,
+        1447,
+        1447,
+        1350,
+        750
+      ]
+    },
+    "tripod_49": {
+      "npz": "a76e5223b939352d/tripod_49.npz",
+      "ply": "a76e5223b939352d/tripod_49.ply",
+      "sha256": "f6b78186a394a0b9815f13237dec22f80ff8e7866f763108b2a82f9d711f55bb",
+      "points": 95108,
+      "controls": [
+        1740,
+        1740,
+        1454,
+        1454,
+        1350,
+        750
+      ]
+    },
+    "tripod_50": {
+      "npz": "a76e5223b939352d/tripod_50.npz",
+      "ply": "a76e5223b939352d/tripod_50.ply",
+      "sha256": "6b499373f87dee92b384a672175545be324253ebe4a964f804bf5de8b36ea262",
+      "points": 95099,
+      "controls": [
+        1740,
+        1740,
+        1460,
+        1460,
+        1350,
+        750
+      ]
+    },
+    "tripod_51": {
+      "npz": "a76e5223b939352d/tripod_51.npz",
+      "ply": "a76e5223b939352d/tripod_51.ply",
+      "sha256": "2c2468580438db68126556b2cafcc0d094f3ada185ef0feb1f7b45107fb85ec4",
+      "points": 95081,
+      "controls": [
+        1740,
+        1740,
+        1467,
+        1467,
+        1350,
+        750
+      ]
+    },
+    "tripod_52": {
+      "npz": "a76e5223b939352d/tripod_52.npz",
+      "ply": "a76e5223b939352d/tripod_52.ply",
+      "sha256": "605e78f0c4fafed3654936eaaf37ee160ea4b362815fdedbb673774c2396ba6a",
+      "points": 95042,
+      "controls": [
+        1740,
+        1740,
+        1473,
+        1473,
+        1350,
+        750
+      ]
+    },
+    "tripod_53": {
+      "npz": "a76e5223b939352d/tripod_53.npz",
+      "ply": "a76e5223b939352d/tripod_53.ply",
+      "sha256": "c0253d19ba68e49ef86bd23570436dde7071cafe64a2b3a1b9a7a465925e569e",
+      "points": 95052,
+      "controls": [
+        1740,
+        1740,
+        1479,
+        1479,
+        1350,
+        750
+      ]
+    },
+    "tripod_54": {
+      "npz": "a76e5223b939352d/tripod_54.npz",
+      "ply": "a76e5223b939352d/tripod_54.ply",
+      "sha256": "369a5744fd3fbe0489fc3127d8203db937d44b84e6a5cab2825ac0e52b16dd80",
+      "points": 95070,
+      "controls": [
+        1740,
+        1740,
+        1485,
+        1485,
+        1350,
+        750
+      ]
+    },
+    "tripod_55": {
+      "npz": "a76e5223b939352d/tripod_55.npz",
+      "ply": "a76e5223b939352d/tripod_55.ply",
+      "sha256": "e56eec5e2e795f5f5ceff68d24a12edf348dcd2a5981f9bbe220661df1792629",
+      "points": 95027,
+      "controls": [
+        1740,
+        1740,
+        1492,
+        1492,
+        1350,
+        750
+      ]
+    },
+    "tripod_56": {
+      "npz": "a76e5223b939352d/tripod_56.npz",
+      "ply": "a76e5223b939352d/tripod_56.ply",
+      "sha256": "061cd501a3248f2ca5e49a9f922a68ba1a92b165ddb1899fefb17e47f330bb3c",
+      "points": 95035,
+      "controls": [
+        1740,
+        1740,
+        1498,
+        1498,
+        1350,
+        750
+      ]
+    },
+    "tripod_57": {
+      "npz": "a76e5223b939352d/tripod_57.npz",
+      "ply": "a76e5223b939352d/tripod_57.ply",
+      "sha256": "ea95987df1773da143c032347efbdb802330a914afa3071092422a73ceaf5eed",
+      "points": 94991,
+      "controls": [
+        1740,
+        1740,
+        1504,
+        1504,
+        1350,
+        750
+      ]
+    },
+    "tripod_58": {
+      "npz": "a76e5223b939352d/tripod_58.npz",
+      "ply": "a76e5223b939352d/tripod_58.ply",
+      "sha256": "7e17f37a425d34e81da5ba4654c89f3732be8435f3eb2e6f3676f198449ccf72",
+      "points": 95002,
+      "controls": [
+        1740,
+        1740,
+        1510,
+        1510,
+        1350,
+        750
+      ]
+    },
+    "tripod_59": {
+      "npz": "a76e5223b939352d/tripod_59.npz",
+      "ply": "a76e5223b939352d/tripod_59.ply",
+      "sha256": "f7579b856667b5b67c54cd998b8b0fb1c2dbce054075750bf05cbe4735ce0c6c",
+      "points": 95019,
+      "controls": [
+        1740,
+        1740,
+        1516,
+        1516,
+        1350,
+        750
+      ]
+    },
+    "tripod_60": {
+      "npz": "a76e5223b939352d/tripod_60.npz",
+      "ply": "a76e5223b939352d/tripod_60.ply",
+      "sha256": "effdd9bdb3d1e629ed498c95841ae3267990cd37f723cf7ec49f33af33192a59",
+      "points": 95041,
+      "controls": [
+        1740,
+        1740,
+        1522,
+        1522,
+        1350,
+        750
+      ]
+    },
+    "tripod_61": {
+      "npz": "a76e5223b939352d/tripod_61.npz",
+      "ply": "a76e5223b939352d/tripod_61.ply",
+      "sha256": "27a03df2efb4eaae551341994dec27ec7af5e801d1922fddc90afacac7d8240f",
+      "points": 95027,
+      "controls": [
+        1740,
+        1740,
+        1528,
+        1528,
+        1350,
+        750
+      ]
+    },
+    "tripod_62": {
+      "npz": "a76e5223b939352d/tripod_62.npz",
+      "ply": "a76e5223b939352d/tripod_62.ply",
+      "sha256": "8866b6d04471dc9949c7193a43aa72d4caa7cbb50b03d21cf29315e203b8e961",
+      "points": 95020,
+      "controls": [
+        1740,
+        1740,
+        1534,
+        1534,
+        1350,
+        750
+      ]
+    },
+    "tripod_63": {
+      "npz": "a76e5223b939352d/tripod_63.npz",
+      "ply": "a76e5223b939352d/tripod_63.ply",
+      "sha256": "59e457fe1661cf1655776d6d8d89633f886f919a47c08b9a283bb1840f21afff",
+      "points": 95003,
+      "controls": [
+        1740,
+        1740,
+        1540,
+        1540,
+        1350,
+        750
+      ]
+    },
+    "tripod_64": {
+      "npz": "a76e5223b939352d/tripod_64.npz",
+      "ply": "a76e5223b939352d/tripod_64.ply",
+      "sha256": "659568c7c611b03b7656ad408b398ce767aecf62685e0824356e072a339ba6c5",
+      "points": 94965,
+      "controls": [
+        1740,
+        1740,
+        1546,
+        1546,
+        1350,
+        750
+      ]
+    },
+    "tripod_65": {
+      "npz": "a76e5223b939352d/tripod_65.npz",
+      "ply": "a76e5223b939352d/tripod_65.ply",
+      "sha256": "eaa2ae03d494a0ce2f2f8700f299141a6e5ea8f94f89fa430ad16ff22e3db117",
+      "points": 95021,
+      "controls": [
+        1740,
+        1740,
+        1552,
+        1552,
+        1350,
+        750
+      ]
+    },
+    "tripod_66": {
+      "npz": "a76e5223b939352d/tripod_66.npz",
+      "ply": "a76e5223b939352d/tripod_66.ply",
+      "sha256": "d76d6aa8791dd75a5109171557c088ba5e2198b2270cda335a99cedb0540dea8",
+      "points": 94990,
+      "controls": [
+        1740,
+        1740,
+        1558,
+        1558,
+        1350,
+        750
+      ]
+    },
+    "tripod_67": {
+      "npz": "a76e5223b939352d/tripod_67.npz",
+      "ply": "a76e5223b939352d/tripod_67.ply",
+      "sha256": "62c4f1091c1466e3c3f29b1221dfd9222a5482855d2ac031b7631a85c9acd554",
+      "points": 94962,
+      "controls": [
+        1740,
+        1740,
+        1564,
+        1564,
+        1350,
+        750
+      ]
+    },
+    "tripod_68": {
+      "npz": "a76e5223b939352d/tripod_68.npz",
+      "ply": "a76e5223b939352d/tripod_68.ply",
+      "sha256": "29799f32de5e3ec7c6289de6242c63ec4d005b985896e74281b07a1f08aca081",
+      "points": 94936,
+      "controls": [
+        1740,
+        1740,
+        1570,
+        1570,
+        1350,
+        750
+      ]
+    },
+    "tripod_69": {
+      "npz": "a76e5223b939352d/tripod_69.npz",
+      "ply": "a76e5223b939352d/tripod_69.ply",
+      "sha256": "838399fa147a1b3a5d28232920cfa304a2da1c5d5a2f71045d2a7e11547738bd",
+      "points": 94923,
+      "controls": [
+        1740,
+        1740,
+        1576,
+        1576,
+        1350,
+        750
+      ]
+    },
+    "tripod_70": {
+      "npz": "a76e5223b939352d/tripod_70.npz",
+      "ply": "a76e5223b939352d/tripod_70.ply",
+      "sha256": "43f4afd74391cee829c32436f979fa672ca63652b2bcbf91f54070da680add95",
+      "points": 94930,
+      "controls": [
+        1740,
+        1740,
+        1582,
+        1582,
+        1350,
+        750
+      ]
+    },
+    "tripod_71": {
+      "npz": "a76e5223b939352d/tripod_71.npz",
+      "ply": "a76e5223b939352d/tripod_71.ply",
+      "sha256": "b9858f05cb820bff2a22215b83e1b67a84a9169260c9d4c3589d39e105fed44e",
+      "points": 94919,
+      "controls": [
+        1740,
+        1740,
+        1588,
+        1588,
+        1350,
+        750
+      ]
+    },
+    "tripod_72": {
+      "npz": "a76e5223b939352d/tripod_72.npz",
+      "ply": "a76e5223b939352d/tripod_72.ply",
+      "sha256": "d80efd3ab5461cf84923af9a45c375be72b44270419f195126b31b22a006b3dd",
+      "points": 94918,
+      "controls": [
+        1740,
+        1740,
+        1594,
+        1594,
+        1350,
+        750
+      ]
+    },
+    "tripod_73": {
+      "npz": "a76e5223b939352d/tripod_73.npz",
+      "ply": "a76e5223b939352d/tripod_73.ply",
+      "sha256": "f85c091d87c9bfdb0b26c57d161dc34b0cf41e8c12394122b5b07ed53bdf50cf",
+      "points": 94948,
+      "controls": [
+        1740,
+        1740,
+        1600,
+        1600,
+        1350,
+        750
+      ]
+    },
+    "tripod_74": {
+      "npz": "a76e5223b939352d/tripod_74.npz",
+      "ply": "a76e5223b939352d/tripod_74.ply",
+      "sha256": "ccafbdc6e7fae2435ebaa0585d16e20c09ba17c0d136b902975f3d2d90fb3f25",
+      "points": 94972,
+      "controls": [
+        1740,
+        1740,
+        1606,
+        1606,
+        1350,
+        750
+      ]
+    },
+    "tripod_75": {
+      "npz": "a76e5223b939352d/tripod_75.npz",
+      "ply": "a76e5223b939352d/tripod_75.ply",
+      "sha256": "c84d2df209baeb0ac0c7c641da36531abcbea0cb8be55c4b9f651de78636cf93",
+      "points": 94868,
+      "controls": [
+        1740,
+        1740,
+        1613,
+        1613,
+        1350,
+        750
+      ]
+    },
+    "tripod_76": {
+      "npz": "a76e5223b939352d/tripod_76.npz",
+      "ply": "a76e5223b939352d/tripod_76.ply",
+      "sha256": "06d93d40b7d8b010c5bc4454af6ca9011b500372acdd63a328613d6170dd8666",
+      "points": 94838,
+      "controls": [
+        1740,
+        1740,
+        1619,
+        1619,
+        1350,
+        750
+      ]
+    },
+    "tripod_77": {
+      "npz": "a76e5223b939352d/tripod_77.npz",
+      "ply": "a76e5223b939352d/tripod_77.ply",
+      "sha256": "f79f74e4fd0dd8bd2b19f1361cd3834bb66327f1907723abf5810ffc3161a647",
+      "points": 94828,
+      "controls": [
+        1740,
+        1740,
+        1625,
+        1625,
+        1350,
+        750
+      ]
+    },
+    "tripod_78": {
+      "npz": "a76e5223b939352d/tripod_78.npz",
+      "ply": "a76e5223b939352d/tripod_78.ply",
+      "sha256": "a46fa171e4595ba79151311f043b1f4db9b287bb69023dd33df5437fc2fa30c1",
+      "points": 94822,
+      "controls": [
+        1740,
+        1740,
+        1631,
+        1631,
+        1350,
+        750
+      ]
+    },
+    "tripod_79": {
+      "npz": "a76e5223b939352d/tripod_79.npz",
+      "ply": "a76e5223b939352d/tripod_79.ply",
+      "sha256": "282f428ea027dbf223fe24ae8b9c473b7f52085ec4158ee37114e067f520b432",
+      "points": 94805,
+      "controls": [
+        1740,
+        1740,
+        1637,
+        1637,
+        1350,
+        750
+      ]
+    },
+    "tripod_80": {
+      "npz": "a76e5223b939352d/tripod_80.npz",
+      "ply": "a76e5223b939352d/tripod_80.ply",
+      "sha256": "b117f468363a1fc403041df6e2727564740a7a47d52777e9658051d31077e85b",
+      "points": 94807,
+      "controls": [
+        1740,
+        1740,
+        1643,
+        1643,
+        1350,
+        750
+      ]
+    },
+    "tripod_81": {
+      "npz": "a76e5223b939352d/tripod_81.npz",
+      "ply": "a76e5223b939352d/tripod_81.ply",
+      "sha256": "3717fc26678535a9721b542e8193c42eb56072c2005141a3af99007458087759",
+      "points": 94816,
+      "controls": [
+        1740,
+        1740,
+        1649,
+        1649,
+        1350,
+        750
+      ]
+    },
+    "tripod_82": {
+      "npz": "a76e5223b939352d/tripod_82.npz",
+      "ply": "a76e5223b939352d/tripod_82.ply",
+      "sha256": "2c8582cc8449a33c46d5028443b5545d6073be96a51eb49e742ad55ac4e11e15",
+      "points": 94794,
+      "controls": [
+        1740,
+        1740,
+        1655,
+        1655,
+        1350,
+        750
+      ]
+    },
+    "tripod_83": {
+      "npz": "a76e5223b939352d/tripod_83.npz",
+      "ply": "a76e5223b939352d/tripod_83.ply",
+      "sha256": "7a27465a32a117f6a65e510c6482d61110f545bfd9d184e5d5b82397abefaac7",
+      "points": 94835,
+      "controls": [
+        1740,
+        1740,
+        1662,
+        1662,
+        1350,
+        750
+      ]
+    },
+    "tripod_84": {
+      "npz": "a76e5223b939352d/tripod_84.npz",
+      "ply": "a76e5223b939352d/tripod_84.ply",
+      "sha256": "ed060105e46f13926f7b5d2d969892a4115b98689bbafe89fdc3c8d5f7baf8ae",
+      "points": 94780,
+      "controls": [
+        1740,
+        1740,
+        1668,
+        1668,
+        1350,
+        750
+      ]
+    },
+    "tripod_85": {
+      "npz": "a76e5223b939352d/tripod_85.npz",
+      "ply": "a76e5223b939352d/tripod_85.ply",
+      "sha256": "f83b836779cc66e27d5b92682e86db25ba43d59950eb1b33285eff276f85d268",
+      "points": 94755,
+      "controls": [
+        1740,
+        1740,
+        1674,
+        1674,
+        1350,
+        750
+      ]
+    },
+    "tripod_86": {
+      "npz": "a76e5223b939352d/tripod_86.npz",
+      "ply": "a76e5223b939352d/tripod_86.ply",
+      "sha256": "aacc553f4423d0683935b356139dd3edd804d5e697fcb1e91cab848c0eff3db1",
+      "points": 94761,
+      "controls": [
+        1740,
+        1740,
+        1680,
+        1680,
+        1350,
+        750
+      ]
+    },
+    "tripod_87": {
+      "npz": "a76e5223b939352d/tripod_87.npz",
+      "ply": "a76e5223b939352d/tripod_87.ply",
+      "sha256": "cc9299a85159d8b0996d3d6a27c94917e4a13b9963a4fa1e0ede61ed0c18721d",
+      "points": 94769,
+      "controls": [
+        1740,
+        1740,
+        1687,
+        1687,
+        1350,
+        750
+      ]
+    },
+    "tripod_88": {
+      "npz": "a76e5223b939352d/tripod_88.npz",
+      "ply": "a76e5223b939352d/tripod_88.ply",
+      "sha256": "eba7f63928695b4a06f874fe3f8ef4be28d6b4f930adf15c19cb0f6c9ea7de2a",
+      "points": 94746,
+      "controls": [
+        1740,
+        1740,
+        1693,
+        1693,
+        1350,
+        750
+      ]
+    },
+    "tripod_89": {
+      "npz": "a76e5223b939352d/tripod_89.npz",
+      "ply": "a76e5223b939352d/tripod_89.ply",
+      "sha256": "aab153c214da00e5b125c1c7b2ca2a5ac194f70bc9c620a7c3a67368e7b64c08",
+      "points": 94725,
+      "controls": [
+        1740,
+        1740,
+        1700,
+        1700,
+        1350,
+        750
+      ]
+    },
+    "tripod_90": {
+      "npz": "a76e5223b939352d/tripod_90.npz",
+      "ply": "a76e5223b939352d/tripod_90.ply",
+      "sha256": "a0a4bcc8cf975e2ed894151a60573ff226621948bded01821d2a5d283012e7d0",
+      "points": 94703,
+      "controls": [
+        1740,
+        1740,
+        1706,
+        1706,
+        1350,
+        750
+      ]
+    },
+    "tripod_91": {
+      "npz": "a76e5223b939352d/tripod_91.npz",
+      "ply": "a76e5223b939352d/tripod_91.ply",
+      "sha256": "99b0638ac444ae933090707997401b3733508300d92248b5b6ac34d86ab26e9a",
+      "points": 94704,
+      "controls": [
+        1740,
+        1740,
+        1713,
+        1713,
+        1350,
+        750
+      ]
+    },
+    "tripod_92": {
+      "npz": "a76e5223b939352d/tripod_92.npz",
+      "ply": "a76e5223b939352d/tripod_92.ply",
+      "sha256": "dc22c3ec979860d9029efe3dbd9e2c0979cb19720cb10afd129afef05efc76ca",
+      "points": 94705,
+      "controls": [
+        1740,
+        1740,
+        1719,
+        1719,
+        1350,
+        750
+      ]
+    },
+    "tripod_93": {
+      "npz": "a76e5223b939352d/tripod_93.npz",
+      "ply": "a76e5223b939352d/tripod_93.ply",
+      "sha256": "e58276701543b235999a7d64ccef3c044d801d02996a2bae5e61e10d032f0e47",
+      "points": 94724,
+      "controls": [
+        1740,
+        1740,
+        1726,
+        1726,
+        1350,
+        750
+      ]
+    },
+    "tripod_94": {
+      "npz": "a76e5223b939352d/tripod_94.npz",
+      "ply": "a76e5223b939352d/tripod_94.ply",
+      "sha256": "7ba326d42a700b26762792a55304d82fd7274d2e77b142620945cca32dd9323f",
+      "points": 94694,
+      "controls": [
+        1740,
+        1740,
+        1732,
+        1732,
+        1350,
+        750
+      ]
+    },
+    "tripod_95": {
+      "npz": "a76e5223b939352d/tripod_95.npz",
+      "ply": "a76e5223b939352d/tripod_95.ply",
+      "sha256": "24afe7bf6ffb2540ac9c563478918b18b28a325424aed7565670d62172b2315f",
+      "points": 94674,
+      "controls": [
+        1740,
+        1740,
+        1739,
+        1739,
+        1350,
+        750
+      ]
+    }
+  }
+}

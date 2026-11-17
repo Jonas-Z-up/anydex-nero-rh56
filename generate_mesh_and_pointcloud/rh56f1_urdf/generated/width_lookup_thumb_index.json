@@ -1,0 +1,6165 @@
+{
+  "schema_version": 2,
+  "grasp_type": "thumb_index",
+  "name": "Thumb_Index",
+  "hand_frame": "base_link",
+  "default_width_basis": "model_reference",
+  "width_bins_mm": 1,
+  "width_definition": "distance between the thumb pad reference and the centroid of the closing-finger pad references",
+  "closing_fingers": [
+    "index"
+  ],
+  "approach_rule": "hint_projection",
+  "sweep": {
+    "channels": [
+      "index"
+    ],
+    "range": [
+      1300,
+      1740
+    ],
+    "note": "Width is strictly increasing over this range. Below about 1253 the curled pad reference turns back, so the range is not extended downward."
+  },
+  "width_definitions": {
+    "model_reference": "Distance between the thumb pad reference and the closing-finger pad centroid; used by default so candidate width and model placement stay consistent."
+  },
+  "selection_policy": "Choose the smallest lookup width >= candidate width + explicit opening margin. A request below the lookup minimum uses the minimum opening; a request above the maximum is rejected. No control extrapolation and no interpolation of rotation matrices.",
+  "control_order": [
+    "little",
+    "ring",
+    "middle",
+    "index",
+    "thumb_bend",
+    "thumb_rotation"
+  ],
+  "geometry_template": {
+    "schema_version": 2,
+    "grasp_type": "thumb_index",
+    "name": "Thumb_Index",
+    "status": "Live. Pad references user-picked; 1 mm width bins over a 2 mm occupancy cache.",
+    "hand_frame": "base_link",
+    "approach_hint_in_hand": [
+      0,
+      0,
+      1
+    ],
+    "frame_convention": "Columns of rotation: X approach, Y thumb-to-closing-group, Z X cross Y. translation and rotation describe the grasp frame in base_link, in metres.",
+    "closing_fingers": [
+      "index"
+    ],
+    "approach_rule": "hint_projection",
+    "reference_selection": "thumb and index were user-picked on pad triangles. Width is the distance from the thumb pad to the closing-finger pad centroid, which equals thumb-index for this type.",
+    "references": {
+      "thumb": {
+        "link": "thumb_force_sensor",
+        "point_local_m": [
+          -0.0034545441585203795,
+          0.0005286294212237371,
+          0.0001781851708235303
+        ],
+        "surface_triangle_id": 3563
+      },
+      "index": {
+        "link": "index_force_sensor",
+        "point_local_m": [
+          0.0003700547593755515,
+          -0.0001550974025505535,
+          2.1304405587362075e-06
+        ],
+        "surface_triangle_id": 13391
+      }
+    },
+    "width_definition": "distance between the thumb pad reference and the centroid of the closing-finger pad references",
+    "sweep": {
+      "channels": [
+        "index"
+      ],
+      "range": [
+        1300,
+        1740
+      ],
+      "note": "Width is strictly increasing over this range. Below about 1253 the curled pad reference turns back, so the range is not extended downward."
+    },
+    "width_bins_mm": 1,
+    "exclude_duplicate_tip_links": [
+      "thumb_tip",
+      "index_tip",
+      "middle_tip",
+      "ring_tip",
+      "little_tip"
+    ],
+    "duplicate_note": "The tip and force_sensor meshes overlap within about 0.004 mm in their world bounding boxes in the checked pose. Keep force_sensor meshes once; retain palm and all five fingers.",
+    "poses": {
+      "observe": {
+        "controls": [
+          1740,
+          1740,
+          1740,
+          1740,
+          1350,
+          1800
+        ],
+        "note": "Camera-clear pose during capture; thumb rotation swings out of view."
+      },
+      "pregrasp": {
+        "controls": [
+          1740,
+          1740,
+          1740,
+          1740,
+          1350,
+          900
+        ],
+        "note": "Thumb rotation on the grasp side. The swept channel is overwritten per width-table entry."
+      },
+      "close": {
+        "controls": [
+          1740,
+          1740,
+          1740,
+          1100,
+          1350,
+          900
+        ],
+        "note": "Executed after reaching the final pose; fingers stall on contact above this target."
+      }
+    },
+    "transition_step_units": 100,
+    "surface_samples": 100000,
+    "random_seed": 0,
+    "collision_voxel_size_m": 0.002,
+    "inward_offsets_m": [
+      0,
+      0.0015,
+      0.003,
+      0.0045,
+      0.006,
+      0.0075,
+      0.009,
+      0.0105
+    ],
+    "collision_note": "Surface samples plus inward normal offsets; approximate occupancy, not a solid guarantee. 2 mm voxels pair with the 1 mm width bins."
+  },
+  "model_reference_range_m": [
+    0.03405909292082589,
+    0.09502032301714015
+  ],
+  "maximum_model_width_step_m": 0.0011401865291116309,
+  "geometry_note": "Each entry is exact FK at its integer controls, so the grasp frame follows the hand as it closes. Rebuild this table after changing the mapping, references, model or bins.",
+  "entries": [
+    {
+      "key": "thumb_index_34",
+      "width_bin_mm": 34,
+      "sweep_control": 1308,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1308,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.03405909292082589,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.7539822368615504,
+        "right_index_2_joint": 0.87047249245666,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05369070128708708,
+          0.028695277311504102,
+          0.1511179158121744
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05369070128708708,
+        0.028695277311504102,
+        0.1511179158121744
+      ],
+      "T_hand_grasp": [
+        [
+          0.3182417780876959,
+          0.9458142359403046,
+          0.06447946783464993,
+          0.06979748876095246
+        ],
+        [
+          -0.02056285108980373,
+          -0.06111277221087432,
+          0.9979190339039338,
+          0.027654554517814386
+        ],
+        [
+          0.9477865476121933,
+          -0.3189054094325772,
+          0.0,
+          0.14568710132576532
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.31824177808769594,
+          -0.02056285108980373,
+          0.9477865476121934,
+          -0.1597240952400117
+        ],
+        [
+          0.9458142359403046,
+          -0.061112772210874314,
+          -0.3189054094325772,
+          -0.017865007314813296
+        ],
+        [
+          0.06447946783464993,
+          0.9979190339039336,
+          -3.810721869613411e-19,
+          -0.032097511258962166
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_35",
+      "width_bin_mm": 35,
+      "sweep_control": 1322,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1322,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.035003806407194096,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.7295476273336297,
+        "right_index_2_joint": 0.8422627357566755,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05345943472535428,
+          0.028823065077216922,
+          0.1532068856830274
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05345943472535428,
+        0.028823065077216922,
+        0.1532068856830274
+      ],
+      "T_hand_grasp": [
+        [
+          0.3691221422033297,
+          0.9268946677409174,
+          0.06793466750252895,
+          0.06968185548008607
+        ],
+        [
+          -0.025134255862602945,
+          -0.06311408900485194,
+          0.9976897718987204,
+          0.027718448400670795
+        ],
+        [
+          0.9290409642838457,
+          -0.36997687317255645,
+          3.469446951953615e-18,
+          0.14673158626119182
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.3691221422033297,
+          -0.025134255862602952,
+          0.929040964283846,
+          -0.16134408758429133
+        ],
+        [
+          0.9268946677409173,
+          -0.06311408900485194,
+          -0.3699768731725565,
+          -0.008551022182783669
+        ],
+        [
+          0.06793466750252894,
+          0.9976897718987204,
+          4.761793314117043e-18,
+          -0.032388226145250616
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_36",
+      "width_bin_mm": 36,
+      "sweep_control": 1335,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1335,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.0360456974626461,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.7068583470577035,
+        "right_index_2_joint": 0.8160679616781187,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05316094741733903,
+          0.02894177584044684,
+          0.1551474721417542
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05316094741733903,
+        0.02894177584044684,
+        0.1551474721417542
+      ],
+      "T_hand_grasp": [
+        [
+          0.4120794668890839,
+          0.9083838328114056,
+          0.07091773583010569,
+          0.06953261182607844
+        ],
+        [
+          -0.029297508990275133,
+          -0.06458313419332792,
+          0.9974821676324501,
+          0.027777803782285754
+        ],
+        [
+          0.9106767642447967,
+          -0.4131196328724004,
+          0.0,
+          0.14770187949055522
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.41207946688908403,
+          -0.029297508990275146,
+          0.9106767642447968,
+          -0.16234781084398817
+        ],
+        [
+          0.9083838328114058,
+          -0.06458313419332795,
+          -0.41311963287240044,
+          -0.00034977657699181283
+        ],
+        [
+          0.07091773583010569,
+          0.9974821676324501,
+          -1.4703036125411907e-18,
+          -0.03263895932588238
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_37",
+      "width_bin_mm": 37,
+      "sweep_control": 1346,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1346,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.037041544481931164,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.6876597252857658,
+        "right_index_2_joint": 0.7939031528424166,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05284519819157941,
+          0.02904209308715172,
+          0.15678737643716512
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05284519819157941,
+        0.02904209308715172,
+        0.15678737643716512
+      ],
+      "T_hand_grasp": [
+        [
+          0.4450860517001823,
+          0.8924864906582022,
+          0.07325483311392765,
+          0.06937473721319863
+        ],
+        [
+          -0.03269254094600703,
+          -0.06555507868230381,
+          0.9973132554144915,
+          0.027827962405638194
+        ],
+        [
+          0.8948908337604293,
+          -0.4462851057917614,
+          3.469446951953614e-18,
+          0.14852183163826066
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.4450860517001823,
+          -0.032692540946007036,
+          0.8948908337604292,
+          -0.1628787868199592
+        ],
+        [
+          0.8924864906582023,
+          -0.06555507868230383,
+          -0.4462851057917614,
+          0.006191329854394506
+        ],
+        [
+          0.07325483311392765,
+          0.9973132554144915,
+          7.198704227538674e-18,
+          -0.032835230575194566
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_38",
+      "width_bin_mm": 38,
+      "sweep_control": 1356,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1356,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.03803059245343406,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.6702064327658225,
+        "right_index_2_joint": 0.7737533266281421,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05250783753088975,
+          0.029133066533573268,
+          0.15827453592823365
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05250783753088975,
+        0.029133066533573268,
+        0.15827453592823365
+      ],
+      "T_hand_grasp": [
+        [
+          0.4724407600965035,
+          0.8781466853249741,
+          0.07522052414201263,
+          0.0692060568828538
+        ],
+        [
+          -0.03563820737860521,
+          -0.06624232353290936,
+          0.9971669232118567,
+          0.027873449128848968
+        ],
+        [
+          0.880641610630725,
+          -0.47378302378380166,
+          0.0,
+          0.14926541138379495
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.4724407600965035,
+          -0.03563820737860521,
+          0.8806416106307251,
+          -0.16315173464908933
+        ],
+        [
+          0.8781466853249741,
+          -0.06624232353290936,
+          -0.47378302378380177,
+          0.011792750530829108
+        ],
+        [
+          0.07522052414201265,
+          0.9971669232118567,
+          -7.401512219584704e-18,
+          -0.03300019737964674
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_39",
+      "width_bin_mm": 39,
+      "sweep_control": 1366,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1366,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.0390931313919004,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.6527531402458793,
+        "right_index_2_joint": 0.7536035004138677,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05212257580478417,
+          0.029223721846232405,
+          0.15975649482876944
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05212257580478417,
+        0.029223721846232405,
+        0.15975649482876944
+      ],
+      "T_hand_grasp": [
+        [
+          0.49733216174217854,
+          0.8641339086239794,
+          0.07702797454883105,
+          0.06901342601980101
+        ],
+        [
+          -0.03842264539127302,
+          -0.0667608357065117,
+          0.9970289319457609,
+          0.027918776785178536
+        ],
+        [
+          0.8667089599271419,
+          -0.4988141725953784,
+          0.0,
+          0.15000639083406284
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.4973321617421784,
+          -0.03842264539127302,
+          0.8667089599271418,
+          -0.16326176607370146
+        ],
+        [
+          0.8641339086239794,
+          -0.06676083570651171,
+          -0.49881417259537836,
+          0.017052353023971588
+        ],
+        [
+          0.07702797454883102,
+          0.9970289319457608,
+          2.2296287416370848e-18,
+          -0.033151792622339527
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_40",
+      "width_bin_mm": 40,
+      "sweep_control": 1375,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1375,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.04010731910233804,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.6370451769779303,
+        "right_index_2_joint": 0.7354686568210206,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05173494950929058,
+          0.029304955799502916,
+          0.16108444105214853
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05173494950929058,
+        0.029304955799502916,
+        0.16108444105214853
+      ],
+      "T_hand_grasp": [
+        [
+          0.5177073960281767,
+          0.8519474123498666,
+          0.07851534046344764,
+          0.06881961287205421
+        ],
+        [
+          -0.040773845169502936,
+          -0.06709807924363037,
+          0.9969129055799754,
+          0.02795939376181379
+        ],
+        [
+          0.8545855987833039,
+          -0.51931055675018,
+          0.0,
+          0.1506703639457524
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.5177073960281766,
+          -0.040773845169502936,
+          0.8545855987833039,
+          -0.16324913377486017
+        ],
+        [
+          0.8519474123498664,
+          -0.06709807924363037,
+          -0.5193105567501801,
+          0.021490041099388842
+        ],
+        [
+          0.07851534046344764,
+          0.9969129055799755,
+          -2.40347114220014e-18,
+          -0.03327647580855642
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_41",
+      "width_bin_mm": 41,
+      "sweep_control": 1383,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1383,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.04105131668148852,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.6230825429619757,
+        "right_index_2_joint": 0.719348795849601,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05135795338323372,
+          0.029376818737911783,
+          0.16225919758951876
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05135795338323372,
+        0.029376818737911783,
+        0.16225919758951876
+      ],
+      "T_hand_grasp": [
+        [
+          0.5342794251980988,
+          0.8415399466873197,
+          0.07972461313479208,
+          0.06863111480902578
+        ],
+        [
+          -0.0427312371246568,
+          -0.06730568559407603,
+          0.9968169270535627,
+          0.027995325231018227
+        ],
+        [
+          0.8442271833954327,
+          -0.535985506162447,
+          0.0,
+          0.1512577422144375
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.5342794251980987,
+          -0.0427312371246568,
+          0.8442271833954327,
+          -0.1631678153664895
+        ],
+        [
+          0.8415399466873196,
+          -0.06730568559407603,
+          -0.5359855061624469,
+          0.025200377382418142
+        ],
+        [
+          0.07972461313479205,
+          0.9968169270535627,
+          1.0288520091601644e-17,
+          -0.03337780314580774
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_42",
+      "width_bin_mm": 42,
+      "sweep_control": 1391,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1391,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.04203232410493573,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.609119908946021,
+        "right_index_2_joint": 0.7032289348781813,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05095052538859686,
+          0.029448302997139422,
+          0.16342776378937218
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05095052538859686,
+        0.029448302997139422,
+        0.16342776378937218
+      ],
+      "T_hand_grasp": [
+        [
+          0.5494738692138744,
+          0.8315921517677028,
+          0.08082672930099039,
+          0.06842740081170735
+        ],
+        [
+          -0.04455796187399381,
+          -0.06743551143968057,
+          0.996728167471204,
+          0.028031067360632045
+        ],
+        [
+          0.8343219133432669,
+          -0.5512775570574503,
+          0.0,
+          0.1518420253143642
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.5494738692138746,
+          -0.04455796187399383,
+          0.8343219133432668,
+          -0.1630351905397122
+        ],
+        [
+          0.8315921517677032,
+          -0.0674355114396806,
+          -0.5512775570574503,
+          0.028693700656743776
+        ],
+        [
+          0.08082672930099037,
+          0.9967281674712039,
+          -1.6680647412428675e-19,
+          -0.03347011740480289
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_43",
+      "width_bin_mm": 43,
+      "sweep_control": 1399,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1399,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.043047589206008346,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5951572749300664,
+        "right_index_2_joint": 0.6871090739067618,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05051278620343809,
+          0.02951935691644814,
+          0.16458929514422407
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05051278620343809,
+        0.02951935691644814,
+        0.16458929514422407
+      ],
+      "T_hand_grasp": [
+        [
+          0.5633630192191807,
+          0.8221480153513453,
+          0.0818214484722257,
+          0.06820853121912797
+        ],
+        [
+          -0.04625025516906523,
+          -0.06749565413335469,
+          0.9966470039938449,
+          0.028066594320286402
+        ],
+        [
+          0.8249139485261753,
+          -0.5652583281358663,
+          0.0,
+          0.15242279099179015
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.5633630192191806,
+          -0.046250255169065224,
+          0.8249139485261753,
+          -0.16286376329749133
+        ],
+        [
+          0.8221480153513453,
+          -0.06749565413335469,
+          -0.5652583281358662,
+          0.03197511657692876
+        ],
+        [
+          0.0818214484722257,
+          0.9966470039938448,
+          8.703278327212845e-18,
+          -0.03355340796413618
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_44",
+      "width_bin_mm": 44,
+      "sweep_control": 1407,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1407,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.04409448246644022,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5811946409141117,
+        "right_index_2_joint": 0.670989212935342,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.05004488097992435,
+          0.029589929011818845,
+          0.16574295003544184
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.05004488097992435,
+        0.029589929011818845,
+        0.16574295003544184
+      ],
+      "T_hand_grasp": [
+        [
+          0.5760207974786231,
+          0.8132399622149019,
+          0.08270915746636542,
+          0.0679745786073711
+        ],
+        [
+          -0.04780599117319551,
+          -0.06749364367660399,
+          0.9965737279655751,
+          0.028101880367971756
+        ],
+        [
+          0.8160359232779151,
+          -0.5780011867807544,
+          -6.938893903907228e-18,
+          0.15299961843739904
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.5760207974786231,
+          -0.0478059911731955,
+          0.8160359232779153,
+          -0.16266451762560147
+        ],
+        [
+          0.8132399622149018,
+          -0.06749364367660397,
+          -0.5780011867807544,
+          0.03505101559578533
+        ],
+        [
+          0.08270915746636544,
+          0.9965737279655751,
+          -3.5475122904215444e-18,
+          -0.03362771580689911
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_45",
+      "width_bin_mm": 45,
+      "sweep_control": 1414,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1414,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.045034489461819566,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5689773361501514,
+        "right_index_2_joint": 0.6568843345853499,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.049610851017677905,
+          0.02965124404311538,
+          0.16674527801491917
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.049610851017677905,
+        0.02965124404311538,
+        0.16674527801491917
+      ],
+      "T_hand_grasp": [
+        [
+          0.5861443164342441,
+          0.8059028902261602,
+          0.08339887191655578,
+          0.06775756362624788
+        ],
+        [
+          -0.049054669180217496,
+          -0.06744635845302173,
+          0.9965162458098944,
+          0.028132537883620023
+        ],
+        [
+          0.8087202728653783,
+          -0.5881934377877298,
+          0.0,
+          0.15350078242713772
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.5861443164342444,
+          -0.04905466918021751,
+          0.8087202728653784,
+          -0.16247487312539985
+        ],
+        [
+          0.8059028902261605,
+          -0.06744635845302174,
+          -0.5881934377877298,
+          0.03757957379214021
+        ],
+        [
+          0.0833988719165558,
+          0.9965162458098945,
+          -1.4095718376193226e-17,
+          -0.03368543540713299
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_46",
+      "width_bin_mm": 46,
+      "sweep_control": 1422,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1422,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.046134046055818785,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5550147021341968,
+        "right_index_2_joint": 0.6407644736139302,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04908686054227995,
+          0.029720774755274564,
+          0.16788190922518606
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04908686054227995,
+        0.029720774755274564,
+        0.16788190922518606
+      ],
+      "T_hand_grasp": [
+        [
+          0.5966912004984237,
+          0.7980530397873957,
+          0.08408898223814648,
+          0.0674955683885489
+        ],
+        [
+          -0.05035349527568242,
+          -0.06734599058124502,
+          0.9964582495348978,
+          0.028167303239699615
+        ],
+        [
+          0.8008895908683492,
+          -0.5988120433314015,
+          0.0,
+          0.15406909803227115
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.5966912004984237,
+          -0.05035349527568241,
+          0.8008895908683492,
+          -0.16224802644799902
+        ],
+        [
+          0.7980530397873957,
+          -0.067345990581245,
+          -0.5988120433314015,
+          0.040290342820950675
+        ],
+        [
+          0.08408898223814648,
+          0.9964582495348977,
+          -6.74465757050027e-18,
+          -0.03374317533172801
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_47",
+      "width_bin_mm": 47,
+      "sweep_control": 1429,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1429,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.04711656561263684,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5427973973702365,
+        "right_index_2_joint": 0.626659595263938,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.048604068830389105,
+          0.029781100322379777,
+          0.16886806225338846
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.048604068830389105,
+        0.029781100322379777,
+        0.16886806225338846
+      ],
+      "T_hand_grasp": [
+        [
+          0.6050776663108668,
+          0.7916580276900463,
+          0.0846084211275767,
+          0.06725417253260348
+        ],
+        [
+          -0.05137889640217786,
+          -0.06722197505426065,
+          0.9964142788390273,
+          0.028197466023252224
+        ],
+        [
+          0.7945069079223225,
+          -0.6072551138226094,
+          0.0,
+          0.15456217454637233
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6050776663108667,
+          -0.05137889640217784,
+          0.7945069079223223,
+          -0.16204595846067205
+        ],
+        [
+          0.7916580276900462,
+          -0.06722197505426064,
+          -0.6072551138226093,
+          0.04251185467334882
+        ],
+        [
+          0.08460842112757667,
+          0.996414278839027,
+          2.0427219808937804e-18,
+          -0.03378662712487205
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_48",
+      "width_bin_mm": 48,
+      "sweep_control": 1436,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1436,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.04811662907421873,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5305800926062761,
+        "right_index_2_joint": 0.6125547169139458,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04809876324860017,
+          0.029840910951540938,
+          0.16984579749727108
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04809876324860017,
+        0.029840910951540938,
+        0.16984579749727108
+      ],
+      "T_hand_grasp": [
+        [
+          0.6127257304132933,
+          0.7857057677067026,
+          0.08505072534621527,
+          0.06700151974170901
+        ],
+        [
+          -0.05230227870313643,
+          -0.06706785760986247,
+          0.9963766226272487,
+          0.028227371337832804
+        ],
+        [
+          0.7885630291434894,
+          -0.6149539406069728,
+          0.0,
+          0.15505104216831367
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6127257304132933,
+          -0.052302278703136425,
+          0.7885630291434894,
+          -0.1618447187638714
+        ],
+        [
+          0.7857057677067026,
+          -0.06706785760986246,
+          -0.6149539406069728,
+          0.044598918192033626
+        ],
+        [
+          0.08505072534621527,
+          0.9963766226272486,
+          5.547173161785863e-18,
+          -0.03382362077256616
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_49",
+      "width_bin_mm": 49,
+      "sweep_control": 1443,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1443,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.04913287701944181,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5183627878423158,
+        "right_index_2_joint": 0.5984498385639536,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04757111692471025,
+          0.029900173098288504,
+          0.1708145665992832
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04757111692471025,
+        0.029900173098288504,
+        0.1708145665992832
+      ],
+      "T_hand_grasp": [
+        [
+          0.6196786773618378,
+          0.780193663296762,
+          0.08541770644697608,
+          0.06673769657976406
+        ],
+        [
+          -0.05312569359667566,
+          -0.0668868092715889,
+          0.9963452290372742,
+          0.028257002411206586
+        ],
+        [
+          0.7830555519903779,
+          -0.6219517686260283,
+          0.0,
+          0.15553542671931972
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.619678677361838,
+          -0.05312569359667568,
+          0.7830555519903778,
+          -0.16164763411842142
+        ],
+        [
+          0.7801936632967623,
+          -0.06688680927158892,
+          -0.6219517686260283,
+          0.046557226488396206
+        ],
+        [
+          0.08541770644697608,
+          0.9963452290372741,
+          -5.938682398784208e-18,
+          -0.033854310514698074
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_50",
+      "width_bin_mm": 50,
+      "sweep_control": 1449,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1449,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.050015849114694734,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.5078908123303499,
+        "right_index_2_joint": 0.5863599428353891,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.047101208644962825,
+          0.02995050742993377,
+          0.17163739108244042
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.047101208644962825,
+        0.02995050742993377,
+        0.17163739108244042
+      ],
+      "T_hand_grasp": [
+        [
+          0.6251163169357685,
+          0.7758154320418129,
+          0.08567383326567685,
+          0.06650274243989034
+        ],
+        [
+          -0.053753750865041736,
+          -0.06671236747690808,
+          0.9963232378568538,
+          0.02828216957702922
+        ],
+        [
+          0.7786784474791881,
+          -0.6274232028156125,
+          0.0,
+          0.15594683896089834
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6251163169357684,
+          -0.05375375086504172,
+          0.7786784474791882,
+          -0.16148411917414507
+        ],
+        [
+          0.7758154320418128,
+          -0.06671236747690806,
+          -0.6274232028156124,
+          0.04813758180171545
+        ],
+        [
+          0.08567383326567685,
+          0.9963232378568538,
+          6.215439040820876e-18,
+          -0.033875727634107775
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_51",
+      "width_bin_mm": 51,
+      "sweep_control": 1456,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1456,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.051058784646279075,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.49567350756638956,
+        "right_index_2_joint": 0.5722550644853968,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.046532579069640416,
+          0.030008662830899875,
+          0.17258806800967122
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.046532579069640416,
+        0.030008662830899875,
+        0.17258806800967122
+      ],
+      "T_hand_grasp": [
+        [
+          0.6308857061514932,
+          0.7711052552060041,
+          0.08590640935003226,
+          0.06621842765222913
+        ],
+        [
+          -0.05439822446763148,
+          -0.06648867830077908,
+          0.99630321129292,
+          0.02831124727751227
+        ],
+        [
+          0.7739664456218376,
+          -0.6332266111365653,
+          0.0,
+          0.15642217742451373
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.630885706151493,
+          -0.05439822446763146,
+          0.7739664456218378,
+          -0.16130169458293675
+        ],
+        [
+          0.7711052552060038,
+          -0.06648867830077905,
+          -0.6332266111365653,
+          0.049871685175543266
+        ],
+        [
+          0.08590640935003223,
+          0.9963032112929199,
+          2.0191820919776228e-18,
+          -0.0338951739307013
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_52",
+      "width_bin_mm": 52,
+      "sweep_control": 1463,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1463,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.05211439731697472,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.4834562028024293,
+        "right_index_2_joint": 0.5581501861354047,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04594217970251663,
+          0.03006617534599562,
+          0.17352823556453714
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04594217970251663,
+        0.03006617534599562,
+        0.17352823556453714
+      ],
+      "T_hand_grasp": [
+        [
+          0.6360714443191008,
+          0.7668149031685099,
+          0.08606986697144378,
+          0.06592322796866723
+        ],
+        [
+          -0.05495050020897489,
+          -0.06624548684450497,
+          0.9962891036238015,
+          0.028340003535060145
+        ],
+        [
+          0.7696710727632918,
+          -0.6384406313443745,
+          -6.938893903907228e-18,
+          0.1568922612019467
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6360714443191008,
+          -0.054950500208974885,
+          0.7696710727632919,
+          -0.16113002044559274
+        ],
+        [
+          0.7668149031685098,
+          -0.06624548684450496,
+          -0.6384406313443745,
+          0.05149287795482325
+        ],
+        [
+          0.08606986697144377,
+          0.9962891036238015,
+          -2.0083290890906365e-18,
+          -0.033908840180231783
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_53",
+      "width_bin_mm": 53,
+      "sweep_control": 1469,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1469,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.05302845866681709,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.47298422729046335,
+        "right_index_2_joint": 0.54606029040684,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04541896721485148,
+          0.030114935481155066,
+          0.17432532637114617
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04541896721485148,
+        0.030114935481155066,
+        0.17432532637114617
+      ],
+      "T_hand_grasp": [
+        [
+          0.6400781330543801,
+          0.7634638086379139,
+          0.08615681334467998,
+          0.06566162172483467
+        ],
+        [
+          -0.05535291716124723,
+          -0.0660231099498511,
+          0.9962815884649732,
+          0.02836438360263987
+        ],
+        [
+          0.7663132767656837,
+          -0.6424670900930574,
+          -6.938893903907228e-18,
+          0.1572908066052512
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6400781330543801,
+          -0.05535291716124722,
+          0.7663132767656836,
+          -0.16099255028585582
+        ],
+        [
+          0.763463808637914,
+          -0.0660231099498511,
+          -0.6424670900930572,
+          0.05279659983193814
+        ],
+        [
+          0.08615681334467996,
+          0.996281588464973,
+          4.734825087012355e-18,
+          -0.033916109238323444
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_54",
+      "width_bin_mm": 54,
+      "sweep_control": 1476,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1476,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.05410472609511624,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.460766922526503,
+        "right_index_2_joint": 0.5319554120568477,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.044788748536968445,
+          0.030171168170661893,
+          0.17524457238410776
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.044788748536968445,
+        0.030171168170661893,
+        0.17524457238410776
+      ],
+      "T_hand_grasp": [
+        [
+          0.6442701241419834,
+          0.7599248839291451,
+          0.08619847982040375,
+          0.06534651238589315
+        ],
+        [
+          -0.05574258005072911,
+          -0.06574908891107625,
+          0.9962779843380318,
+          0.02839249994739328
+        ],
+        [
+          0.7627639031229528,
+          -0.6466770663110287,
+          0.0,
+          0.157750429611732
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6442701241419835,
+          -0.05574258005072911,
+          0.7627639031229528,
+          -0.16084446785591447
+        ],
+        [
+          0.7599248839291453,
+          -0.06574908891107625,
+          -0.6466770663110287,
+          0.05422192519404387
+        ],
+        [
+          0.08619847982040375,
+          0.9962779843380317,
+          -4.474702571586616e-18,
+          -0.03391959264713582
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_55",
+      "width_bin_mm": 55,
+      "sweep_control": 1482,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1482,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.05503497442919672,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.45029494701453704,
+        "right_index_2_joint": 0.519865516328283,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04423176695945576,
+          0.03021878400403166,
+          0.17602295708103222
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04423176695945576,
+        0.03021878400403166,
+        0.17602295708103222
+      ],
+      "T_hand_grasp": [
+        [
+          0.6474716975528187,
+          0.7572004840117509,
+          0.08618484716260338,
+          0.0650680215971368
+        ],
+        [
+          -0.05601065577417171,
+          -0.0655029336761992,
+          0.9962791637485744,
+          0.028416307864078165
+        ],
+        [
+          0.7600284253288285,
+          -0.6498898311961663,
+          0.0,
+          0.1581396219601942
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6474716975528186,
+          -0.056010655774171705,
+          0.7600284253288283,
+          -0.16072869422225647
+        ],
+        [
+          0.757200484011751,
+          -0.06550293367619921,
+          -0.6498898311961663,
+          0.055365146303440256
+        ],
+        [
+          0.0861848471626034,
+          0.9962791637485745,
+          7.742821414517528e-18,
+          -0.03391845293216805
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_56",
+      "width_bin_mm": 56,
+      "sweep_control": 1489,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1489,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.056128444739018984,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.4380776422505767,
+        "right_index_2_joint": 0.5057606379782909,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04356259484801876,
+          0.03027362707226349,
+          0.17691948670202018
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04356259484801876,
+        0.03027362707226349,
+        0.17691948670202018
+      ],
+      "T_hand_grasp": [
+        [
+          0.6507753370717283,
+          0.7543711852996399,
+          0.08611373554082519,
+          0.0647334355414183
+        ],
+        [
+          -0.05624964510835729,
+          -0.06520393296404012,
+          0.9962853128251992,
+          0.02844372939819408
+        ],
+        [
+          0.7571838865720547,
+          -0.6532017773365575,
+          -6.938893903907228e-18,
+          0.1585878867706882
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6507753370717281,
+          -0.05624964510835726,
+          0.757183886572055,
+          -0.16060716611834958
+        ],
+        [
+          0.7543711852996394,
+          -0.06520393296404008,
+          -0.6532017773365574,
+          0.05661149402969186
+        ],
+        [
+          0.08611373554082517,
+          0.996285312825199,
+          6.620963416842322e-18,
+          -0.03391250779025785
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_57",
+      "width_bin_mm": 57,
+      "sweep_control": 1495,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1495,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.057072064397673955,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.4276056667386107,
+        "right_index_2_joint": 0.4936707422497261,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04297262260932225,
+          0.030320005506416864,
+          0.1776776434086759
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04297262260932225,
+        0.030320005506416864,
+        0.1776776434086759
+      ],
+      "T_hand_grasp": [
+        [
+          0.6532564050503255,
+          0.7522358631773154,
+          0.08600741485828167,
+          0.06443844942207005
+        ],
+        [
+          -0.05639386226842592,
+          -0.06493849173683029,
+          0.9962944969181531,
+          0.028466918615270766
+        ],
+        [
+          0.7550336426671167,
+          -0.6556860517357563,
+          -6.938893903907228e-18,
+          0.15896696512401606
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6532564050503253,
+          -0.0563938622684259,
+          0.7550336426671164,
+          -0.16051487707020493
+        ],
+        [
+          0.7522358631773155,
+          -0.06493849173683029,
+          -0.6556860517357563,
+          0.05760810785503391
+        ],
+        [
+          0.08600741485828164,
+          0.9962944969181527,
+          -1.7863194717518013e-17,
+          -0.03390361881287956
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_58",
+      "width_bin_mm": 58,
+      "sweep_control": 1501,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1501,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.05802097940486084,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.41713369122664473,
+        "right_index_2_joint": 0.4815808465211614,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04236770624881698,
+          0.03036578203069503,
+          0.1784259605850193
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04236770624881698,
+        0.03036578203069503,
+        0.1784259605850193
+      ],
+      "T_hand_grasp": [
+        [
+          0.6554304705551526,
+          0.7503591017002635,
+          0.0858610316932251,
+          0.06413599124181742
+        ],
+        [
+          -0.056484526817930224,
+          -0.06466540801370953,
+          0.9963071229478263,
+          0.02848980687740985
+        ],
+        [
+          0.7531403564396252,
+          -0.6578598661584352,
+          -6.938893903907228e-18,
+          0.15934112371218778
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6554304705551526,
+          -0.05648452681793023,
+          0.7531403564396254,
+          -0.16043368036662836
+        ],
+        [
+          0.7503591017002633,
+          -0.06466540801370951,
+          -0.6578598661584352,
+          0.05854141052992794
+        ],
+        [
+          0.08586103169322512,
+          0.9963071229478263,
+          -1.0299365715027941e-17,
+          -0.0338913799000615
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_59",
+      "width_bin_mm": 59,
+      "sweep_control": 1508,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1508,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.059134047092298275,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.40491638646268446,
+        "right_index_2_joint": 0.46747596817116926,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04164333386222496,
+          0.03041840170857659,
+          0.17928614403916635
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04164333386222496,
+        0.03041840170857659,
+        0.17928614403916635
+      ],
+      "T_hand_grasp": [
+        [
+          0.657598502202186,
+          0.7484849177244544,
+          0.08564191637544301,
+          0.0637738050485214
+        ],
+        [
+          -0.0565256722786857,
+          -0.06433806193771299,
+          0.9963259818751801,
+          0.02851611671635063
+        ],
+        [
+          0.7512450054908081,
+          -0.6600234402845976,
+          0.0,
+          0.1597712154392613
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6575985022021861,
+          -0.056525672278685705,
+          0.7512450054908081,
+          -0.16035299363141362
+        ],
+        [
+          0.7484849177244545,
+          -0.064338061937713,
+          -0.6600234402845976,
+          0.05955368773147454
+        ],
+        [
+          0.08564191637544298,
+          0.99632598187518,
+          1.823253209031178e-18,
+          -0.033873058865594545
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_60",
+      "width_bin_mm": 60,
+      "sweep_control": 1514,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1514,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.060092680861403715,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.3944444109507185,
+        "right_index_2_joint": 0.4553860724426046,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04100669229508378,
+          0.03046280875779732,
+          0.1800120741574224
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04100669229508378,
+        0.03046280875779732,
+        0.1800120741574224
+      ],
+      "T_hand_grasp": [
+        [
+          0.6591568042625436,
+          0.7471389742668455,
+          0.08541463882659177,
+          0.06345548426495082
+        ],
+        [
+          -0.05650814985058229,
+          -0.0640506793589362,
+          0.9963454920227837,
+          0.028538320240960993
+        ],
+        [
+          0.7498794145693392,
+          -0.661574533673376,
+          0.0,
+          0.16013418049838932
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6591568042625434,
+          -0.0565081498505823,
+          0.7498794145693394,
+          -0.16029579206903005
+        ],
+        [
+          0.7471389742668451,
+          -0.06405067935893619,
+          -0.6615745336733762,
+          0.0603585291622653
+        ],
+        [
+          0.08541463882659177,
+          0.9963454920227837,
+          -1.6049754148471146e-18,
+          -0.0338540539920413
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_61",
+      "width_bin_mm": 61,
+      "sweep_control": 1520,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1520,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.06105503768515846,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.3839724354387525,
+        "right_index_2_joint": 0.44329617671403976,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.04035572489550445,
+          0.03050655412378261,
+          0.18072718761936424
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.04035572489550445,
+        0.03050655412378261,
+        0.18072718761936424
+      ],
+      "T_hand_grasp": [
+        [
+          0.660451755509431,
+          0.746024457051241,
+          0.08515273410708556,
+          0.06313000056516115
+        ],
+        [
+          -0.056444283450700156,
+          -0.06375759556044307,
+          0.9963679098977888,
+          0.02856019292395364
+        ],
+        [
+          0.748743962586843,
+          -0.6628593202857995,
+          0.0,
+          0.16049173722936022
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6604517555094309,
+          -0.05644428345070014,
+          0.7487439625868431,
+          -0.16024947936932327
+        ],
+        [
+          0.7460244570512409,
+          -0.06375759556044305,
+          -0.6628593202857995,
+          0.06110784868564565
+        ],
+        [
+          0.08515273410708556,
+          0.9963679098977887,
+          -5.1742374780982445e-18,
+          -0.03383215188222263
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_62",
+      "width_bin_mm": 62,
+      "sweep_control": 1526,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1526,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.0620206636241293,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.3735004599267865,
+        "right_index_2_joint": 0.43120628098547503,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.03969064082470298,
+          0.030549619456451845,
+          0.18143118445288328
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.03969064082470298,
+        0.030549619456451845,
+        0.18143118445288328
+      ],
+      "T_hand_grasp": [
+        [
+          0.6614953792125934,
+          0.7451328752331398,
+          0.08485789018813383,
+          0.06279745852976042
+        ],
+        [
+          -0.05633630367729533,
+          -0.06345929731064583,
+          0.996393064243634,
+          0.028581725590288258
+        ],
+        [
+          0.7478302509048205,
+          -0.6638899877476939,
+          0.0,
+          0.16084373564611976
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6614953792125935,
+          -0.056336303677295335,
+          0.7478302509048205,
+          -0.16021385105596173
+        ],
+        [
+          0.7451328752331399,
+          -0.06345929731064584,
+          -0.663889987747694,
+          0.06180387107766694
+        ],
+        [
+          0.08485789018813385,
+          0.996393064243634,
+          -7.682336607789571e-18,
+          -0.033807492982290306
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_63",
+      "width_bin_mm": 63,
+      "sweep_control": 1533,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1533,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.06315077899526081,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.3612831551628262,
+        "right_index_2_joint": 0.4171014026354829,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.03889715560496607,
+          0.030598978749654816,
+          0.1822380698051111
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.03889715560496607,
+        0.030598978749654816,
+        0.1822380698051111
+      ],
+      "T_hand_grasp": [
+        [
+          0.6624102775831252,
+          0.7443632743371139,
+          0.08447449301639588,
+          0.062400715919891964
+        ],
+        [
+          -0.05615749937499024,
+          -0.06310527105024653,
+          0.9964256419972456,
+          0.028606405236889742
+        ],
+        [
+          0.7470334392891627,
+          -0.6647864623951101,
+          6.93889390390723e-18,
+          0.16124717832223368
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6624102775831253,
+          -0.05615749937499027,
+          0.7470334392891624,
+          -0.16018544556740114
+        ],
+        [
+          0.7443632743371142,
+          -0.06310527105024658,
+          -0.6647864623951101,
+          0.06255135498116744
+        ],
+        [
+          0.08447449301639587,
+          0.9964256419972455,
+          2.0144854862750468e-18,
+          -0.03377542454459424
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_64",
+      "width_bin_mm": 64,
+      "sweep_control": 1539,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1539,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.06412201715154611,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.3508111796508603,
+        "right_index_2_joint": 0.40501150690691823,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.038202233886476124,
+          0.030640509014034405,
+          0.1829169725978284
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.038202233886476124,
+        0.030640509014034405,
+        0.1829169725978284
+      ],
+      "T_hand_grasp": [
+        [
+          0.6629470536991471,
+          0.7439261031917105,
+          0.08411395235997683,
+          0.06205325506064699
+        ],
+        [
+          -0.0559614162020408,
+          -0.06279710883693942,
+          0.9964561420445878,
+          0.028627170369079538
+        ],
+        [
+          0.7465718477737305,
+          -0.6653047994052935,
+          0.0,
+          0.16158662971859233
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.662947053699147,
+          -0.05596141620204081,
+          0.7465718477737302,
+          -0.16017203434372587
+        ],
+        [
+          0.7439261031917107,
+          -0.06279710883693945,
+          -0.6653047994052935,
+          0.06313902757723779
+        ],
+        [
+          0.08411395235997682,
+          0.9964561420445878,
+          8.440802622233851e-18,
+          -0.03374526428357889
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_65",
+      "width_bin_mm": 65,
+      "sweep_control": 1545,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1545,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.06509520363671216,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.34033920413889424,
+        "right_index_2_joint": 0.39292161117835345,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.037493900394663736,
+          0.030681302944943225,
+          0.1835838384132435
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.037493900394663736,
+        0.030681302944943225,
+        0.1835838384132435
+      ],
+      "T_hand_grasp": [
+        [
+          0.663265792114567,
+          0.7436857577145946,
+          0.08372563993846584,
+          0.06169908831474079
+        ],
+        [
+          -0.05572802264719697,
+          -0.06248496038999407,
+          0.9964888445019817,
+          0.028647567334533948
+        ],
+        [
+          0.7463061546727786,
+          -0.6656028271405783,
+          0.0,
+          0.16192006262629988
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6632657921145668,
+          -0.05572802264719695,
+          0.7463061546727788,
+          -0.16016836170562654
+        ],
+        [
+          0.7436857577145941,
+          -0.06248496038999403,
+          -0.6656028271405782,
+          0.06367976032136505
+        ],
+        [
+          0.08372563993846578,
+          0.9964888445019813,
+          1.8858545782600927e-17,
+          -0.03371277692375403
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_66",
+      "width_bin_mm": 66,
+      "sweep_control": 1551,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1551,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.06606995462511216,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.32986722862692824,
+        "right_index_2_joint": 0.38083171544978867,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.03677239080905349,
+          0.03072134336546367,
+          0.18423838645715765
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.03677239080905349,
+        0.03072134336546367,
+        0.18423838645715765
+      ],
+      "T_hand_grasp": [
+        [
+          0.6633756582504584,
+          0.7436343146373237,
+          0.08331111651303694,
+          0.06133833352193567
+        ],
+        [
+          -0.05545936646298145,
+          -0.06216913065319108,
+          0.9965235862062429,
+          0.02866758754479417
+        ],
+        [
+          0.7462285137357696,
+          -0.6656898717028105,
+          0.0,
+          0.16224733664825694
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6633756582504585,
+          -0.05545936646298145,
+          0.7462285137357697,
+          -0.16017406001745974
+        ],
+        [
+          0.7436343146373239,
+          -0.06216913065319109,
+          -0.6656898717028105,
+          0.06417535810350475
+        ],
+        [
+          0.08331111651303692,
+          0.9965235862062427,
+          -3.986654807155468e-18,
+          -0.033678092198781207
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_67",
+      "width_bin_mm": 67,
+      "sweep_control": 1557,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1557,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.06704590069044306,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.3193952531149623,
+        "right_index_2_joint": 0.368741819721224,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.036037946907531676,
+          0.030760613402187355,
+          0.184880340896892
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.036037946907531676,
+        0.030760613402187355,
+        0.184880340896892
+      ],
+      "T_hand_grasp": [
+        [
+          0.6632852437583306,
+          0.7437640305187858,
+          0.08287190307276886,
+          0.06097111157117476
+        ],
+        [
+          -0.05515744056664211,
+          -0.06184989142302303,
+          0.9965602077552052,
+          0.028687222563156013
+        ],
+        [
+          0.7463312549817199,
+          -0.6655746823891447,
+          0.0,
+          0.16256831386812412
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.663285243758331,
+          -0.05515744056664213,
+          0.7463312549817199,
+          -0.16018873853661295
+        ],
+        [
+          0.743764030518786,
+          -0.061849891423023044,
+          -0.6655746823891447,
+          0.06462753578268726
+        ],
+        [
+          0.08287190307276887,
+          0.9965602077552052,
+          -1.3113077443041263e-18,
+          -0.03364133652582394
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_68",
+      "width_bin_mm": 68,
+      "sweep_control": 1563,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1563,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.06802268597956106,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.3089232776029963,
+        "right_index_2_joint": 0.35665192399265927,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.035290816457037896,
+          0.030799096493419262,
+          0.18550943099540274
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.035290816457037896,
+        0.030799096493419262,
+        0.18550943099540274
+      ],
+      "T_hand_grasp": [
+        [
+          0.6630026054019356,
+          0.7440673511920406,
+          0.08240947834021328,
+          0.06059754634592787
+        ],
+        [
+          -0.05482418033705419,
+          -0.0615274846769819,
+          0.9965985540224781,
+          0.028706464108771965
+        ],
+        [
+          0.7466068942091383,
+          -0.6652654699587109,
+          0.0,
+          0.16288285891737947
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6630026054019357,
+          -0.054824180337054204,
+          0.7466068942091384,
+          -0.1602119881593862
+        ],
+        [
+          0.7440673511920405,
+          -0.061527484676981894,
+          -0.6652654699587109,
+          0.0650379224181202
+        ],
+        [
+          0.08240947834021328,
+          0.9965985540224779,
+          -8.349349941990979e-18,
+          -0.03360263280496511
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_69",
+      "width_bin_mm": 69,
+      "sweep_control": 1570,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1570,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.06916287250867269,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.29670597283903605,
+        "right_index_2_joint": 0.34254704564266714,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.03440346858518259,
+          0.030842977171233254,
+          0.18622675642444295
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.03440346858518259,
+        0.030842977171233254,
+        0.18622675642444295
+      ],
+      "T_hand_grasp": [
+        [
+          0.6624399688175423,
+          0.7446308370604084,
+          0.08184255746082666,
+          0.06015387241000022
+        ],
+        [
+          -0.054398272686647944,
+          -0.06114762579559246,
+          0.9966452707900998,
+          0.028728404447678962
+        ],
+        [
+          0.7471372803184986,
+          -0.6646697558624715,
+          0.0,
+          0.1632415216318996
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6624399688175425,
+          -0.054398272686647965,
+          0.7471372803184985,
+          -0.16024938029164862
+        ],
+        [
+          0.7446308370604088,
+          -0.06114762579559249,
+          -0.6646697558624715,
+          0.06546594768948066
+        ],
+        [
+          0.08184255746082666,
+          0.9966452707900998,
+          -7.202395113946225e-18,
+          -0.03355517518933119
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_70",
+      "width_bin_mm": 70,
+      "sweep_control": 1576,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1576,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.07014031531405482,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.28623399732707,
+        "right_index_2_joint": 0.33045714991410235,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.03362972843068883,
+          0.03087969993264105,
+          0.18682707009083732
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.03362972843068883,
+        0.03087969993264105,
+        0.18682707009083732
+      ],
+      "T_hand_grasp": [
+        [
+          0.6617661583925232,
+          0.7452853265638822,
+          0.08133470117341808,
+          0.05976700233275334
+        ],
+        [
+          -0.05400347463810487,
+          -0.06081906232408372,
+          0.9966868446934729,
+          0.02874676582838286
+        ],
+        [
+          0.7477627807890773,
+          -0.6639659808051813,
+          0.0,
+          0.16354167846509676
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6617661583925231,
+          -0.05400347463810487,
+          0.7477627807890771,
+          -0.16028973455701642
+        ],
+        [
+          0.7452853265638824,
+          -0.06081906232408373,
+          -0.6639659808051813,
+          0.06579099243582544
+        ],
+        [
+          0.08133470117341807,
+          0.9966868446934728,
+          1.1447714156593318e-17,
+          -0.03351265460339853
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_71",
+      "width_bin_mm": 71,
+      "sweep_control": 1582,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1582,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.07111755151153687,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.27576202181510406,
+        "right_index_2_joint": 0.3183672541855377,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.03284412453986713,
+          0.030915585450191133,
+          0.18741369717946282
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.03284412453986713,
+        0.030915585450191133,
+        0.18741369717946282
+      ],
+      "T_hand_grasp": [
+        [
+          0.6609225112724277,
+          0.7460908111599309,
+          0.08080801690466047,
+          0.05937420038734249
+        ],
+        [
+          -0.0535830709993603,
+          -0.060487933493725866,
+          0.9967296847209559,
+          0.0287647085871579
+        ],
+        [
+          0.748538768932929,
+          -0.6630910279926693,
+          6.93889390390723e-18,
+          0.16383499200940954
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6609225112724281,
+          -0.05358307099936033,
+          0.7485387689329293,
+          -0.16033728742915287
+        ],
+        [
+          0.746090811159931,
+          -0.06048793349372587,
+          -0.6630910279926694,
+          0.06607888572371191
+        ],
+        [
+          0.08080801690466047,
+          0.9967296847209558,
+          -6.273906994727233e-18,
+          -0.033468550309769134
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_72",
+      "width_bin_mm": 72,
+      "sweep_control": 1588,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1588,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.07209427399973421,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.26529004630313807,
+        "right_index_2_joint": 0.3062773584569729,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.03204692839244082,
+          0.030950618545916887,
+          0.18798638957333627
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.03204692839244082,
+        0.030950618545916887,
+        0.18798638957333627
+      ],
+      "T_hand_grasp": [
+        [
+          0.6599152252836853,
+          0.7470405741595454,
+          0.08026379008095688,
+          0.05897560231362933
+        ],
+        [
+          -0.05313874089912887,
+          -0.06015438648856091,
+          0.9967736573574968,
+          0.028782225135020777
+        ],
+        [
+          0.7494585843490207,
+          -0.6620512293966093,
+          0.0,
+          0.16412133820634625
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6599152252836851,
+          -0.05313874089912886,
+          0.7494585843490208,
+          -0.16039159247668458
+        ],
+        [
+          0.7470405741595451,
+          -0.06015438648856089,
+          -0.6620512293966092,
+          0.06633094301072238
+        ],
+        [
+          0.08026379008095685,
+          0.9967736573574965,
+          -4.0183314266238545e-18,
+          -0.03342296917872066
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_73",
+      "width_bin_mm": 73,
+      "sweep_control": 1594,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1594,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.0730701857428174,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.25481807079117214,
+        "right_index_2_joint": 0.29418746272840823,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.031238416846157788,
+          0.030984784393477717,
+          0.1885449049035684
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.031238416846157788,
+        0.030984784393477717,
+        0.1885449049035684
+      ],
+      "T_hand_grasp": [
+        [
+          0.6587501297125521,
+          0.7481281022203172,
+          0.07970325759918842,
+          0.05857134654048782
+        ],
+        [
+          -0.052672100468268604,
+          -0.05981855150522458,
+          0.9968186348218403,
+          0.028799308058801192
+        ],
+        [
+          0.7505157669469419,
+          -0.6608525429806891,
+          0.0,
+          0.16440059587146233
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.658750129712552,
+          -0.0526721004682686,
+          0.750515766946942,
+          -0.1604522013805002
+        ],
+        [
+          0.748128102220317,
+          -0.05981855150522456,
+          -0.6608525429806891,
+          0.066548414409803
+        ],
+        [
+          0.0797032575991884,
+          0.9968186348218402,
+          1.052116667202344e-17,
+          -0.03337601406423566
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_74",
+      "width_bin_mm": 74,
+      "sweep_control": 1600,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1600,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.07404499922068566,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.24434609527920614,
+        "right_index_2_joint": 0.2820975669998435,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.030418872010003813,
+          0.031018068525376186,
+          0.18908900666734485
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.030418872010003813,
+        0.031018068525376186,
+        0.18908900666734485
+      ],
+      "T_hand_grasp": [
+        [
+          0.6574327113365634,
+          0.7493470836490101,
+          0.07912760764346814,
+          0.05816157412241083
+        ],
+        [
+          -0.05218470302357726,
+          -0.05948054355602079,
+          0.9968644951590069,
+          0.028815950124750425
+        ],
+        [
+          0.7517040553535652,
+          -0.6595005785933807,
+          0.0,
+          0.16467264675335053
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6574327113365633,
+          -0.05218470302357726,
+          0.7517040553535654,
+          -0.16051866594159545
+        ],
+        [
+          0.7493470836490098,
+          -0.05948054355602076,
+          -0.6595005785933808,
+          0.06673248823977716
+        ],
+        [
+          0.07912760764346813,
+          0.9968644951590065,
+          -1.784915951808318e-17,
+          -0.03332778379072106
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_75",
+      "width_bin_mm": 75,
+      "sweep_control": 1606,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1606,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.07501843591529911,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.23387411976724015,
+        "right_index_2_joint": 0.2700076712712788,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.029588581114798628,
+          0.031050456840001642,
+          0.18961846434306906
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.029588581114798628,
+        0.031050456840001642,
+        0.18961846434306906
+      ],
+      "T_hand_grasp": [
+        [
+          0.655968138674824,
+          0.7506914058246088,
+          0.07853797975858148,
+          0.05774642867480824
+        ],
+        [
+          -0.05167803954221707,
+          -0.05914046409720171,
+          0.9969111222849512,
+          0.028832144282063155
+        ],
+        [
+          0.7530173844424576,
+          -0.658000622133019,
+          0.0,
+          0.16493737559121263
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6559681386748238,
+          -0.05167803954221705,
+          0.7530173844424577,
+          -0.16059053980513524
+        ],
+        [
+          0.7506914058246087,
+          -0.05914046409720169,
+          -0.6580006221330189,
+          0.06688429442252172
+        ],
+        [
+          0.07853797975858147,
+          0.9969111222849509,
+          1.1351945720076368e-17,
+          -0.03327837316050567
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_76",
+      "width_bin_mm": 76,
+      "sweep_control": 1613,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1613,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.0761520122081343,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.22165681500327983,
+        "right_index_2_joint": 0.2559027929212866,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.028606716703330124,
+          0.03108709269886177,
+          0.19021735739769546
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.028606716703330124,
+        0.03108709269886177,
+        0.19021735739769546
+      ],
+      "T_hand_grasp": [
+        [
+          0.6540799693132588,
+          0.7524103155000728,
+          0.07783386712895274,
+          0.057255496469073984
+        ],
+        [
+          -0.05106448555593958,
+          -0.0587412051898385,
+          0.9969663430265601,
+          0.02885046221149322
+        ],
+        [
+          0.754699815859308,
+          -0.6560702614369336,
+          0.0,
+          0.16523682211852586
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.654079969313259,
+          -0.05106448555593958,
+          0.7546998158593082,
+          -0.16068063858865508
+        ],
+        [
+          0.7524103155000726,
+          -0.05874120518983848,
+          -0.6560702614369336,
+          0.06702204984448712
+        ],
+        [
+          0.07783386712895274,
+          0.99696634302656,
+          1.7752568541333825e-19,
+          -0.03321935651019448
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_77",
+      "width_bin_mm": 77,
+      "sweep_control": 1619,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1619,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.07712155038565513,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.21118483949131386,
+        "right_index_2_joint": 0.24381289719272187,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.027754151629586898,
+          0.031117493485029027,
+          0.1907143245838685
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.027754151629586898,
+        0.031117493485029027,
+        0.1907143245838685
+      ],
+      "T_hand_grasp": [
+        [
+          0.652312913489568,
+          0.7540061670757991,
+          0.07721763339039318,
+          0.056829213932202374
+        ],
+        [
+          -0.05052090162439324,
+          -0.05839692976066072,
+          0.9970142612287884,
+          0.028865662604576847
+        ],
+        [
+          0.7562641743424117,
+          -0.6542663819929848,
+          6.93889390390723e-18,
+          0.16548530571161235
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6523129134895681,
+          -0.05052090162439325,
+          0.7562641743424117,
+          -0.16076271890046223
+        ],
+        [
+          0.7540061670757994,
+          -0.05839692976066074,
+          -0.6542663819929848,
+          0.06710756053760353
+        ],
+        [
+          0.07721763339039317,
+          0.9970142612287883,
+          1.077575202015571e-18,
+          -0.03316769468386267
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_78",
+      "width_bin_mm": 78,
+      "sweep_control": 1625,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1625,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.07808888393688138,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.2007128639793479,
+        "right_index_2_joint": 0.23172300146415717,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.026891782336442255,
+          0.031146956289558776,
+          0.19119595841344642
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.026891782336442255,
+        0.031146956289558776,
+        0.19119595841344642
+      ],
+      "T_hand_grasp": [
+        [
+          0.6504132175550577,
+          0.7557092754210052,
+          0.07659071400853054,
+          0.05639802928563005
+        ],
+        [
+          -0.04996237134562161,
+          -0.05805083050102493,
+          0.9970626171548422,
+          0.028880394006841722
+        ],
+        [
+          0.7579356225163186,
+          -0.6523293586224681,
+          -6.938893903907228e-18,
+          0.16572612262640132
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6504132175550578,
+          -0.0499623713456216,
+          0.7579356225163186,
+          -0.16084882264151054
+        ],
+        [
+          0.7557092754210052,
+          -0.058050830501024914,
+          -0.6523293586224681,
+          0.06716403229054675
+        ],
+        [
+          0.07659071400853054,
+          0.9970626171548421,
+          -6.473471346212113e-19,
+          -0.03311512656458505
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_79",
+      "width_bin_mm": 79,
+      "sweep_control": 1631,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1631,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.07905376703761963,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.19024088846738194,
+        "right_index_2_joint": 0.21963310573559247,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.026019915947475224,
+          0.03117546860720569,
+          0.19166205446090714
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.026019915947475224,
+        0.03117546860720569,
+        0.19166205446090714
+      ],
+      "T_hand_grasp": [
+        [
+          0.6483849494900077,
+          0.7575143162860944,
+          0.07595405121816089,
+          0.05596209609114654
+        ],
+        [
+          -0.049390136019427336,
+          -0.057702966651927645,
+          0.9971113188122723,
+          0.028894650165665177
+        ],
+        [
+          0.7597088730157248,
+          -0.6502633530049017,
+          0.0,
+          0.1659591706501317
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6483849494900078,
+          -0.049390136019427336,
+          0.7597088730157248,
+          -0.16093852464673292
+        ],
+        [
+          0.7575143162860946,
+          -0.057702966651927645,
+          -0.6502633530049017,
+          0.06719238484537421
+        ],
+        [
+          0.0759540512181609,
+          0.9971113188122723,
+          -1.1875732628098634e-17,
+          -0.033061730646088236
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_80",
+      "width_bin_mm": 80,
+      "sweep_control": 1637,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1637,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08001596070710697,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.17976891295541594,
+        "right_index_2_joint": 0.20754321000702772,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.02513886400031628,
+          0.03120301833210611,
+          0.19211241482949348
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.02513886400031628,
+        0.03120301833210611,
+        0.19211241482949348
+      ],
+      "T_hand_grasp": [
+        [
+          0.6462319596746283,
+          0.7594161426984457,
+          0.07530854203942164,
+          0.05552157011756706
+        ],
+        [
+          -0.04880538032957744,
+          -0.05735339009150749,
+          0.9971602797423775,
+          0.028908425028115387
+        ],
+        [
+          0.7615788134828693,
+          -0.6480723037239172,
+          -6.938893903907228e-18,
+          0.16618435083442484
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6462319596746284,
+          -0.04880538032957745,
+          0.7615788134828689,
+          -0.1610314071109635
+        ],
+        [
+          0.759416142698446,
+          -0.05735339009150753,
+          -0.6480723037239172,
+          0.06719349465045392
+        ],
+        [
+          0.07530854203942165,
+          0.9971602797423776,
+          -1.2284513759148657e-17,
+          -0.03300758168524058
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_81",
+      "width_bin_mm": 81,
+      "sweep_control": 1644,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1644,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08113481104913924,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.16755160819145562,
+        "right_index_2_joint": 0.19343833165703553,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.024099782088114915,
+          0.03123392748053361,
+          0.19261769230608622
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.024099782088114915,
+        0.03123392748053361,
+        0.19261769230608622
+      ],
+      "T_hand_grasp": [
+        [
+          0.6435673602826936,
+          0.7617506388136047,
+          0.07454540258011043,
+          0.05500202916146638
+        ],
+        [
+          -0.04810884501615158,
+          -0.05694344630458049,
+          0.997217620659688,
+          0.028923879602329138
+        ],
+        [
+          0.7638760317027742,
+          -0.645363004974737,
+          0.0,
+          0.16643698957272124
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6435673602826935,
+          -0.04810884501615157,
+          0.7638760317027742,
+          -0.16114324339994868
+        ],
+        [
+          0.7617506388136047,
+          -0.05694344630458049,
+          -0.6453630049747369,
+          0.0671614702648642
+        ],
+        [
+          0.0745454025801104,
+          0.9972176206596878,
+          1.6813875177464813e-17,
+          -0.03294355080384642
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_82",
+      "width_bin_mm": 82,
+      "sweep_control": 1650,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1650,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08209038835170857,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.15707963267948966,
+        "right_index_2_joint": 0.18134843592847083,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.02319991698707338,
+          0.03125935199691275,
+          0.19303331150406472
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.02319991698707338,
+        0.03125935199691275,
+        0.19303331150406472
+      ],
+      "T_hand_grasp": [
+        [
+          0.6411564053839256,
+          0.7638453235120964,
+          0.07388359482228887,
+          0.054552096610945615
+        ],
+        [
+          -0.0475007657357746,
+          -0.056590306929537086,
+          0.9972668722143216,
+          0.02893659186051871
+        ],
+        [
+          0.7659387319424958,
+          -0.6429135703267754,
+          6.938893903907228e-18,
+          0.1666447991717105
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6411564053839254,
+          -0.047500765735774574,
+          0.7659387319424958,
+          -0.1612416220604641
+        ],
+        [
+          0.7638453235120962,
+          -0.05659030692953706,
+          -0.6429135703267752,
+          0.06710636954270344
+        ],
+        [
+          0.07388359482228883,
+          0.9972668722143213,
+          1.8838497826344272e-17,
+          -0.032888009459991346
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_83",
+      "width_bin_mm": 83,
+      "sweep_control": 1656,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1656,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08304256091667118,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.1466076571675237,
+        "right_index_2_joint": 0.1692585401999061,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.022291880334194006,
+          0.03128377828591691,
+          0.1934326124974096
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.022291880334194006,
+        0.03128377828591691,
+        0.1934326124974096
+      ],
+      "T_hand_grasp": [
+        [
+          0.6386316543569291,
+          0.766021606251468,
+          0.07321549569082059,
+          0.05409807828450593
+        ],
+        [
+          -0.046883561863869175,
+          -0.05623557980682087,
+          0.9973161440540044,
+          0.02894880500502079
+        ],
+        [
+          0.7680830304597861,
+          -0.6403502622156967,
+          6.938893903907228e-18,
+          0.1668444496683829
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6386316543569293,
+          -0.046883561863869175,
+          0.7680830304597859,
+          -0.16134191265871348
+        ],
+        [
+          0.7660216062514682,
+          -0.056235579806820875,
+          -0.6403502622156966,
+          0.06702654310593964
+        ],
+        [
+          0.07321549569082057,
+          0.9973161440540042,
+          1.2916550050935081e-17,
+          -0.03283192820009951
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_84",
+      "width_bin_mm": 84,
+      "sweep_control": 1663,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1663,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08414884071669408,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.13439035240356337,
+        "right_index_2_joint": 0.15515366184991392,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.02122261456976917,
+          0.031311000149596535,
+          0.19387761325892994
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.02122261456976917,
+        0.031311000149596535,
+        0.19387761325892994
+      ],
+      "T_hand_grasp": [
+        [
+          0.6355464096570511,
+          0.7686577867758628,
+          0.0724290549494058,
+          0.053563445402293505
+        ],
+        [
+          -0.04615324423516203,
+          -0.055819763949998276,
+          0.9973735669242173,
+          0.0289624159368606
+        ],
+        [
+          0.7706819312911141,
+          -0.6372200254083347,
+          0.0,
+          0.16706695004914307
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.635546409657051,
+          -0.04615324423516201,
+          0.7706819312911138,
+          -0.16146082567670447
+        ],
+        [
+          0.7686577867758628,
+          -0.05581976394999827,
+          -0.6372200254083347,
+          0.06690312198120846
+        ],
+        [
+          0.07242905494940578,
+          0.9973735669242171,
+          2.1972709916875163e-18,
+          -0.03276589782001166
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_85",
+      "width_bin_mm": 85,
+      "sweep_control": 1669,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1669,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08509290987157268,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.12391837689159739,
+        "right_index_2_joint": 0.1430637661213492,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.020298004185580025,
+          0.03133322857246407,
+          0.19424098533440085
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.020298004185580025,
+        0.03133322857246407,
+        0.19424098533440085
+      ],
+      "T_hand_grasp": [
+        [
+          0.6327855276860893,
+          0.7709957521520271,
+          0.07174974644253179,
+          0.05310114021019893
+        ],
+        [
+          -0.0455195201884849,
+          -0.05546169305365389,
+          0.997422665616454,
+          0.028973530148294367
+        ],
+        [
+          0.7729880007043107,
+          -0.6344206418198831,
+          6.938893903907228e-18,
+          0.16724863608687854
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6327855276860894,
+          -0.0455195201884849,
+          0.7729880007043108,
+          -0.16156396066744588
+        ],
+        [
+          0.7709957521520271,
+          -0.05546169305365388,
+          -0.6344206418198831,
+          0.06677215454901048
+        ],
+        [
+          0.07174974644253179,
+          0.9974226656164538,
+          8.140208386523131e-18,
+          -0.03270884901872156
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_86",
+      "width_bin_mm": 86,
+      "sweep_control": 1675,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1675,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08603291511994562,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.11344640137963143,
+        "right_index_2_joint": 0.1309738703927845,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.019366274347616026,
+          0.03135442736995404,
+          0.19458752593637332
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.019366274347616026,
+        0.03135442736995404,
+        0.19458752593637332
+      ],
+      "T_hand_grasp": [
+        [
+          0.6299201602239967,
+          0.7734016892771293,
+          0.0710662983885975,
+          0.052635275291216935
+        ],
+        [
+          -0.04487956782712457,
+          -0.05510211573349702,
+          0.9974715941987234,
+          0.028984129547039352
+        ],
+        [
+          0.7753621193578035,
+          -0.631516891195299,
+          -6.93889390390723e-18,
+          0.16742190638786478
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6299201602239968,
+          -0.044879567827124565,
+          0.7753621193578037,
+          -0.16166783000077967
+        ],
+        [
+          0.7734016892771293,
+          -0.05510211573349701,
+          -0.6315168911952991,
+          0.06661863787499647
+        ],
+        [
+          0.07106629838859749,
+          0.9974715941987234,
+          4.2285292345948156e-18,
+          -0.03265144008535926
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_87",
+      "width_bin_mm": 87,
+      "sweep_control": 1682,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1682,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08712418804367492,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.10122909661567112,
+        "right_index_2_joint": 0.11686899204279232,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.018270710942183657,
+          0.03137784597282419,
+          0.19497035410102856
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.018270710942183657,
+        0.03137784597282419,
+        0.19497035410102856
+      ],
+      "T_hand_grasp": [
+        [
+          0.6264487154533628,
+          0.7762891891598441,
+          0.07026451238273503,
+          0.052087493588500754
+        ],
+        [
+          -0.044126176013145335,
+          -0.054680730525848306,
+          0.9975283947335116,
+          0.02899583884847443
+        ],
+        [
+          0.778212623578729,
+          -0.6280008857499417,
+          0.0,
+          0.1676133204701924
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6264487154533628,
+          -0.044126176013145335,
+          0.7782126235787291,
+          -0.16178946983087572
+        ],
+        [
+          0.776289189159844,
+          -0.054680730525848306,
+          -0.6280008857499417,
+          0.06641186920602819
+        ],
+        [
+          0.070264512382735,
+          0.9975283947335114,
+          -2.377468334270651e-19,
+          -0.03258407491870512
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_88",
+      "width_bin_mm": 88,
+      "sweep_control": 1688,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1688,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08805471600066966,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.09075712110370514,
+        "right_index_2_joint": 0.10477909631422759,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.0173247240604559,
+          0.031396783597090416,
+          0.19527993089264892
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.0173247240604559,
+        0.031396783597090416,
+        0.19527993089264892
+      ],
+      "T_hand_grasp": [
+        [
+          0.6233659301412032,
+          0.7788288383536481,
+          0.0695741165082223,
+          0.051614500147636876
+        ],
+        [
+          -0.043475484289127966,
+          -0.05431795240733471,
+          0.9975767851709965,
+          0.029005307660607542
+        ],
+        [
+          0.7807206923125699,
+          -0.6248801489845726,
+          6.938893903907228e-18,
+          0.16776810886600257
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6233659301412031,
+          -0.043475484289127966,
+          0.7807206923125698,
+          -0.16189373519764097
+        ],
+        [
+          0.778828838353648,
+          -0.05431795240733471,
+          -0.6248801489845726,
+          0.06621160859192843
+        ],
+        [
+          0.0695741165082223,
+          0.9975767851709963,
+          1.9756048106064825e-18,
+          -0.03252605481574989
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_89",
+      "width_bin_mm": 89,
+      "sweep_control": 1695,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1695,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.08913441107385671,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.07853981633974483,
+        "right_index_2_joint": 0.09067421796423542,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.016213470636838326,
+          0.03141754148496181,
+          0.19561926386481554
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.016213470636838326,
+        0.03141754148496181,
+        0.19561926386481554
+      ],
+      "T_hand_grasp": [
+        [
+          0.6196475986400612,
+          0.7818619628308732,
+          0.06876572240484503,
+          0.05105887343582809
+        ],
+        [
+          -0.042711620167479515,
+          -0.05389287597196092,
+          0.9976328359783172,
+          0.029015686604543237
+        ],
+        [
+          0.7837171498712239,
+          -0.6211178865543363,
+          0.0,
+          0.16793777535208587
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6196475986400611,
+          -0.04271162016747951,
+          0.7837171498712243,
+          -0.16201491598327647
+        ],
+        [
+          0.7818619628308727,
+          -0.053892875971960894,
+          -0.6211178865543363,
+          0.06595190389427477
+        ],
+        [
+          0.068765722404845,
+          0.997632835978317,
+          1.2844762690339942e-18,
+          -0.032458102032140806
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_90",
+      "width_bin_mm": 90,
+      "sweep_control": 1701,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1701,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.09005457932006737,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.06806784082777885,
+        "right_index_2_joint": 0.07858432223567069,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.015254850775770165,
+          0.031434180169530326,
+          0.19589125947065755
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.015254850775770165,
+        0.031434180169530326,
+        0.19589125947065755
+      ],
+      "T_hand_grasp": [
+        [
+          0.6163587359185992,
+          0.7845178556433994,
+          0.06807086626089627,
+          0.05057956350529401
+        ],
+        [
+          -0.042053616928839854,
+          -0.05352696644413188,
+          0.9976804885164845,
+          0.029024005946827497
+        ],
+        [
+          0.7863417844423816,
+          -0.6177917108864209,
+          -6.938893903907228e-18,
+          0.16807377315500688
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6163587359185992,
+          -0.04205361692883983,
+          0.7863417844423816,
+          -0.1621180220982814
+        ],
+        [
+          0.7845178556433994,
+          -0.053526966444131865,
+          -0.6177917108864209,
+          0.06570758016440564
+        ],
+        [
+          0.06807086626089626,
+          0.9976804885164844,
+          -1.0498832604710864e-18,
+          -0.03239967913463958
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_91",
+      "width_bin_mm": 91,
+      "sweep_control": 1708,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1708,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.0911216922233754,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.05585053606381855,
+        "right_index_2_joint": 0.06447944388567851,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.014129818666307999,
+          0.031452235958882364,
+          0.19618642074639076
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.014129818666307999,
+        0.031452235958882364,
+        0.19618642074639076
+      ],
+      "T_hand_grasp": [
+        [
+          0.612406147395527,
+          0.7876769605261741,
+          0.0672585792922838,
+          0.05001704745056292
+        ],
+        [
+          -0.041283049671561343,
+          -0.05309827019999639,
+          0.9977355779521866,
+          0.029033033841503516
+        ],
+        [
+          0.7894646416667332,
+          -0.6137960406829099,
+          0.0,
+          0.1682213537928735
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6124061473955268,
+          -0.041283049671561343,
+          0.7894646416667334,
+          -0.16223698594788724
+        ],
+        [
+          0.7876769605261738,
+          -0.05309827019999638,
+          -0.6137960406829099,
+          0.06539792888167376
+        ],
+        [
+          0.0672585792922838,
+          0.9977355779521865,
+          -1.2298973798937837e-17,
+          -0.03233136635147751
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_92",
+      "width_bin_mm": 92,
+      "sweep_control": 1714,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1714,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.09203066061861312,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.04537856055185257,
+        "right_index_2_joint": 0.052389548157113795,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.013160217457551552,
+          0.03146654254681333,
+          0.1964202931439223
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.013160217457551552,
+        0.03146654254681333,
+        0.1964202931439223
+      ],
+      "T_hand_grasp": [
+        [
+          0.6089215551845775,
+          0.7904328653982722,
+          0.06656143725816582,
+          0.0495322468461847
+        ],
+        [
+          -0.04062077743091333,
+          -0.052729283806827384,
+          0.9977823285016263,
+          0.029040187135469
+        ],
+        [
+          0.7921896818770766,
+          -0.6102749445352448,
+          0.0,
+          0.16833828999163925
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6089215551845774,
+          -0.040620777430913316,
+          0.7921896818770767,
+          -0.16233747419939096
+        ],
+        [
+          0.790432865398272,
+          -0.052729283806827364,
+          -0.6102749445352448,
+          0.06511199305283083
+        ],
+        [
+          0.06656143725816584,
+          0.9977823285016263,
+          -4.7293751136334354e-18,
+          -0.03227272308085954
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_93",
+      "width_bin_mm": 93,
+      "sweep_control": 1721,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1721,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.09308423435344745,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.03316125578789226,
+        "right_index_2_joint": 0.03828466980712161,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.012023348054854974,
+          0.03148186027765874,
+          0.1966706948787629
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.012023348054854974,
+        0.03148186027765874,
+        0.1966706948787629
+      ],
+      "T_hand_grasp": [
+        [
+          0.6047462674959071,
+          0.7936996924681331,
+          0.06574762448757943,
+          0.04896381214483641
+        ],
+        [
+          -0.0398468477635023,
+          -0.052297025241136094,
+          0.9978362841038806,
+          0.029047846000891702
+        ],
+        [
+          0.7954207570041663,
+          -0.6060576039675758,
+          -6.938893903907228e-18,
+          0.16846349085905957
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6047462674959071,
+          -0.039846847763502294,
+          0.7954207570041665,
+          -0.162452574966183
+        ],
+        [
+          0.793699692468133,
+          -0.052297025241136094,
+          -0.6060576039675759,
+          0.06475513292014044
+        ],
+        [
+          0.06574762448757944,
+          0.9978362841038806,
+          -4.956281465973037e-18,
+          -0.03220424904913063
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_94",
+      "width_bin_mm": 94,
+      "sweep_control": 1728,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1728,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.09413013683347805,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.020943951023931952,
+        "right_index_2_joint": 0.02417979145712944,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.010880918070493397,
+          0.03149569070131875,
+          0.1968967833322683
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.010880918070493397,
+        0.03149569070131875,
+        0.1968967833322683
+      ],
+      "T_hand_grasp": [
+        [
+          0.6004555245817674,
+          0.7970174132121506,
+          0.06493385893235257,
+          0.04839259715265562
+        ],
+        [
+          -0.03907235379499731,
+          -0.05186286922997245,
+          0.9978895700247365,
+          0.02905476121272171
+        ],
+        [
+          0.7987030200069067,
+          -0.6017254239533567,
+          0.0,
+          0.16857653508581227
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.6004555245817673,
+          -0.0390723537949973,
+          0.7987030200069066,
+          -0.16256495207497784
+        ],
+        [
+          0.7970174132121506,
+          -0.05186286922997245,
+          -0.6017254239533567,
+          0.06437390772315452
+        ],
+        [
+          0.06493385893235257,
+          0.9978895700247363,
+          -1.3217261652988677e-17,
+          -0.03213576125061496
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "key": "thumb_index_95",
+      "width_bin_mm": 95,
+      "sweep_control": 1734,
+      "controls": [
+        1740,
+        1740,
+        1740,
+        1734,
+        1350,
+        900
+      ],
+      "model_reference_width_m": 0.09502032301714015,
+      "joint_angles_rad": {
+        "right_thumb_1_joint": 1.5707963267948966,
+        "right_thumb_2_joint": 0.0,
+        "right_thumb_3_joint": 0.0,
+        "right_thumb_4_joint": 0.0,
+        "right_index_1_joint": 0.010471975511965976,
+        "right_index_2_joint": 0.01208989572856472,
+        "right_middle_1_joint": 0.0,
+        "right_middle_2_joint": 0.0,
+        "right_ring_1_joint": 0.0,
+        "right_ring_2_joint": 0.0,
+        "right_little_1_joint": 0.0,
+        "right_little_2_joint": 0.0
+      },
+      "reference_points_hand_m": {
+        "thumb": [
+          0.08590427623481785,
+          0.026613831724124667,
+          0.14025628683935623
+        ],
+        "index": [
+          0.009897701582943624,
+          0.03150635551547283,
+          0.19707112299085647
+        ]
+      },
+      "closing_centroid_hand_m": [
+        0.009897701582943624,
+        0.03150635551547283,
+        0.19707112299085647
+      ],
+      "T_hand_grasp": [
+        [
+          0.5966880953315066,
+          0.7998980874666555,
+          0.0642368006429795,
+          0.04790098890888073
+        ],
+        [
+          -0.03840866024807277,
+          -0.051489235523495644,
+          0.9979346839563972,
+          0.02906009361979875
+        ],
+        [
+          0.8015535488709453,
+          -0.5979229952865109,
+          0.0,
+          0.16866370491510635
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_grasp_hand": [
+        [
+          0.5966880953315066,
+          -0.03840866024807277,
+          0.8015535488709454,
+          -0.16265878181434104
+        ],
+        [
+          0.7998980874666554,
+          -0.05148923552349564,
+          -0.5979229952865109,
+          0.0640282802277101
+        ],
+        [
+          0.06423680064297949,
+          0.997934683956397,
+          9.522096015208254e-19,
+          -0.03207708161735851
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ]
+}

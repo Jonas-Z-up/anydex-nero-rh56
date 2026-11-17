@@ -12,7 +12,7 @@ import numpy as np
 
 from .collision_cache import CollisionCache
 from .convert_candidate import RH56F1Converter, finite_scalar
-from .paths import DEFAULT_CACHE, DEFAULT_TABLE
+from .paths import DEFAULT_CACHE, GRASP_TYPES, cache_path as cache_dir_for, table_path as lookup_path
 
 
 def row_keys(cells):
@@ -166,8 +166,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scene", type=Path, required=True)
     parser.add_argument("--grasps", type=Path, required=True, help="Nx17 GraspNet .npy; same frame as scene")
-    parser.add_argument("--table", type=Path, default=DEFAULT_TABLE)
-    parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
+    parser.add_argument("--grasp-type", default="thumb_index", choices=list(GRASP_TYPES))
+    parser.add_argument("--table", type=Path, help="Override the per-type lookup path")
+    parser.add_argument("--cache", type=Path, help="Override the per-type cache directory")
     parser.add_argument("--output", type=Path, required=True, help="Result JSON")
     parser.add_argument("--approach-mm", type=float, default=40)
     parser.add_argument("--path-step-mm", type=float, default=2)
@@ -177,11 +178,13 @@ def main():
     parser.add_argument("--preview-index", type=int, help="Preview this original input index after writing results")
     args = parser.parse_args()
     try:
+        table = args.table or lookup_path(args.grasp_type)
+        directory = args.cache or cache_dir_for(args.grasp_type)
         scene = read_scene(args.scene)
         grasps = np.load(args.grasps, allow_pickle=False)
-        cache = CollisionCache(args.cache, args.table)
+        cache = CollisionCache(directory, table)
         detector = RH56F1CollisionFilter(cache, args.approach_mm / 1000, args.path_step_mm / 1000, args.max_hit_voxels)
-        result = detector.filter_numpy(scene, grasps, RH56F1Converter(args.table),
+        result = detector.filter_numpy(scene, grasps, RH56F1Converter(table, grasp_type=args.grasp_type),
                                        opening_margin_m=args.opening_margin_mm / 1000,
                                        approach_offset_m=args.approach_offset_mm / 1000)
         args.output.parent.mkdir(parents=True, exist_ok=True)

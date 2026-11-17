@@ -45,22 +45,25 @@ class ReferencePickerTests(unittest.TestCase):
         template = json.loads(PICKER.LIVE_TEMPLATE.read_text())
         with tempfile.TemporaryDirectory(prefix="rh56_picker_test_") as directory:
             assets = PICKER.load_assets(PICKER.LIVE_TEMPLATE, PICKER.MUJOCO_PYTHON, directory, "assets")
+        # The picker exports the whole sweep so a proposal can be re-checked.
         self.assertEqual(assets["widths"].shape, (441,))
         self.assertTrue(np.all(np.diff(assets["widths"]) > 0))
-        for finger in PICKER.FINGERS:
+        fingers = tuple(template["closing_fingers"])
+        for finger in fingers:
             original = template["references"][finger]
             PICKER.validate_reference(original, assets[finger + "_triangles"])
             for index in (0, 456, 49999):
                 reference = PICKER.chosen_reference(original, assets[finger + "_local"], assets[finger + "_ids"], [index])
                 PICKER.validate_reference(reference, assets[finger + "_triangles"])
         for pose in template["poses"]:
-            pair = []
-            for finger in PICKER.FINGERS:
+            points = []
+            for finger in fingers + ("thumb",):
                 local = np.array([template["references"][finger]["point_local_m"]])
-                pair.append(PICKER.transform_points(local, assets[pose + "_" + finger + "_transform"])[0])
+                points.append(PICKER.transform_points(local, assets[pose + "_" + finger + "_transform"])[0])
+            thumb, closing = points[-1], np.mean(points[:-1], axis=0)
             frame = assets[pose + "_frame"]
-            np.testing.assert_allclose(np.mean(pair, axis=0), frame[:3, 3], atol=1e-12)
-            expected_y = (pair[0] - pair[1]) / np.linalg.norm(pair[0] - pair[1])
+            np.testing.assert_allclose((thumb + closing) / 2, frame[:3, 3], atol=1e-12)
+            expected_y = (thumb - closing) / np.linalg.norm(thumb - closing)
             np.testing.assert_allclose(expected_y, frame[:3, 1], atol=1e-12)
 
 

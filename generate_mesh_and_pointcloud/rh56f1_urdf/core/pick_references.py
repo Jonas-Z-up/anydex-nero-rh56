@@ -16,12 +16,15 @@ import tempfile
 import numpy as np
 
 
-from .paths import HERE, CONFIG, RESULTS
+from .templates import load_template, sweep_controls, sweep_entry
+from .paths import HERE, CONFIG, RESULTS, template_path as template_file_for
 
-LIVE_TEMPLATE = CONFIG / "grasp_template.json"
+LIVE_TEMPLATE = template_file_for()
 DEFAULT_OUTPUT = RESULTS / "reference_selection/grasp_template.proposed.json"
 MUJOCO_PYTHON = Path("/home/jonas/miniconda3/envs/mujoco/bin/python")
-FINGERS = ("thumb", "index")
+FINGERS = ("thumb", "index", "middle", "ring", "little")
+# Pad selection happens in the open-handed pregrasp pose, where pads are visible.
+PICK_POSE = "pregrasp"
 
 
 def sample_triangles(triangles, count, seed):
@@ -69,8 +72,12 @@ def prepare(template_path, output):
 
     hand = HandGeometry(template_path=template_path)
     meshes = dict(hand.visuals)
+    # Pick every finger that defines the closing geometry, plus the thumb that
+    # opposes it, so a proposal can be re-checked against its own width rule.
+    closing = tuple(hand.template["closing_fingers"])
+    fingers = closing + ("thumb",)
     data = {}
-    for finger in FINGERS:
+    for finger in closing:
         reference = hand.template["references"][finger]
         triangles = meshes[reference["link"]]
         validate_reference(reference, triangles)
@@ -78,20 +85,18 @@ def prepare(template_path, output):
         data[finger + "_local"] = points
         data[finger + "_ids"] = ids
         data[finger + "_triangles"] = triangles
-    # Evaluate full lookup range to check that the proposed width definition
+    # Evaluate the full sweep to check that the proposed width definition
     # remains usable, without touching the official lookup or dense cache.
     widths = []
-    for control in range(1300, 1741):
-        controls = list(hand.template["poses"]["open"]["controls"])
-        controls[3] = control
-        widths.append(hand.frame_from_controls(controls)["reference_separation_m"])
+    for control in sweep_controls(hand.template):
+        widths.append(hand.frame_from_controls(sweep_entry(hand.template, control))["reference_separation_m"])
     data["widths"] = np.asarray(widths)
     for pose in hand.template["poses"]:
         frame, triangles = hand.pose(pose)
         data[pose + "_context"], _ = sample_triangles(triangles, 60000, 5)
         data[pose + "_frame"] = np.array(frame["T_hand_grasp"])
         root_inverse = np.linalg.inv(hand.body_transform(hand.template["hand_frame"]))
-        for finger in FINGERS:
+        for finger in fingers:
             data[pose + "_" + finger + "_transform"] = root_inverse @ hand.body_transform(hand.template["references"][finger]["link"])
     np.savez_compressed(output, **data)
 
@@ -125,10 +130,11 @@ def initial_camera(view, centre, approach, closing):
 def pick_one(finger, template, assets):
     import open3d as o3d
     reference = template["references"][finger]
-    transform = assets["open_" + finger + "_transform"]
+    pose = PICK_POSE
+    transform = assets[pose + "_" + finger + "_transform"]
     local, ids = assets[finger + "_local"], assets[finger + "_ids"]
     target = transform_points(local, transform)
-    context = assets["open_context"]
+    context = assets[pose + "_context"]
     old = transform_points(np.array([reference["point_local_m"]]), transform)[0]
     # Marker is part of the editable cloud, but its rows are deliberately
     # outside the selectable pad range and will be rejected if picked.
@@ -152,7 +158,7 @@ def pick_one(finger, template, assets):
             viewer.add_geometry(geometry)
             viewer.get_render_option().point_size = 3
             viewer.get_render_option().background_color = np.array([0.1, 0.1, 0.12])
-            frame = assets["open_frame"]
+            frame = assets[pose + "_frame"]
             sign = -1 if finger == "thumb" else 1
             initial_camera(viewer.get_view_control(), old, frame[:3, 0], frame[:3, 1] * sign)
             viewer.run()
@@ -188,17 +194,20 @@ def compare(original, proposed, old_assets, new_assets):
         context = old_assets[pose + "_context"]
         geometries = [cloud(context, np.tile([0.65, 0.65, 0.65], (len(context), 1)))]
         positions = []
-        for template, assets, palette in [(original, old_assets, [[1, 0, 1], [0, 1, 1]]),
-                                           (proposed, new_assets, [[1, 0.15, 0.1], [1, 0.85, 0]])]:
+        for template, assets, palette in [(original, old_assets, [[0, 1, 1], [1, 0, 1], [0.6, 0.4, 1], [1, 0.5, 0.6]]),
+                                           (proposed, new_assets, [[1, 0.85, 0], [1, 0.15, 0.1], [1, 0.6, 0.2], [0.7, 0.2, 0.2]])]:
             pair = []
-            for finger, color in zip(FINGERS, palette):
+            for index, finger in enumerate(template["closing_fingers"] + ["thumb"]):
                 reference = template["references"][finger]
                 point = transform_points(np.array([reference["point_local_m"]]), assets[pose + "_" + finger + "_transform"])[0]
                 pair.append(point)
-                geometries.append(sphere(point, color))
+                geometries.append(sphere(point, palette[index % len(palette)]))
             positions.append(pair)
         for i, pair in enumerate(positions):
-            line = o3d.geometry.LineSet(o3d.utility.Vector3dVector(pair), o3d.utility.Vector2iVector([[0, 1]]))
+            # Draw the thumb-to-each-closing-pad closing lines of both templates.
+            centroid = np.mean(np.array(pair[:-1]), axis=0)
+            line = o3d.geometry.LineSet(o3d.utility.Vector3dVector(np.array([pair[-1], centroid])),
+                                        o3d.utility.Vector2iVector([[0, 1]]))
             line.paint_uniform_color([0, 0.8, 0] if i else [0.4, 0.4, 0.4])
             geometries.append(line)
         old_frame, new_frame = old_assets[pose + "_frame"], new_assets[pose + "_frame"]
@@ -206,7 +215,8 @@ def compare(original, proposed, old_assets, new_assets):
         axes = o3d.geometry.TriangleMesh.create_coordinate_frame(size=0.025)
         axes.transform(new_frame)
         geometries.append(axes)
-        old_width, new_width = [float(np.linalg.norm(np.array(pair[0]) - pair[1])) for pair in positions]
+        old_width, new_width = [float(np.linalg.norm(np.mean(np.array(pair[:-1]), axis=0) - pair[-1]))
+                                for pair in positions]
         report = {"old_width_mm": old_width * 1000, "new_width_mm": new_width * 1000,
                   "centre_shift_hand_mm": ((new_frame[:3, 3] - old_frame[:3, 3]) * 1000).tolist(),
                   "T_hand_grasp": new_frame.tolist()}
@@ -234,8 +244,10 @@ def run(args):
         raise ValueError("Output must be a separate proposal, never the source/live template")
     if not args.review and args.output.exists():
         raise ValueError("Proposal already exists; use --review or choose a new --output")
-    if "open" not in original["poses"]:
-        raise ValueError("Template must define the open pose")
+    fingers = tuple(original["closing_fingers"])
+    for name in ("observe", "pregrasp", "close"):
+        if name not in original["poses"]:
+            raise ValueError("Template must define the %s pose" % name)
     with tempfile.TemporaryDirectory(prefix="rh56f1_pick_") as directory:
         assets = load_assets(args.template.resolve(), args.mujoco_python, directory, "old")
         if args.review:
@@ -244,13 +256,13 @@ def run(args):
             expected = review.get("source_template_sha256")
             if expected != hashlib.sha256(args.template.read_bytes()).hexdigest():
                 raise ValueError("Source template changed since this proposal; compare against the original template")
-            for finger in FINGERS:
+            for finger in fingers:
                 if proposed["references"][finger]["link"] != original["references"][finger]["link"]:
                     raise ValueError("Proposal must keep the same pad links")
                 validate_reference(proposed["references"][finger], assets[finger + "_triangles"])
         else:
             proposed = copy.deepcopy(original)
-            for finger in FINGERS:
+            for finger in fingers:
                 proposed["references"][finger] = pick_one(finger, original, assets)
             proposed["status"] = "User-picked proposal; awaiting reference/frame review. Not applied to the live width lookup or collision cache."
             proposed["reference_selection"] = "User selected one sampled surface point per pad in the open pose. Local link coordinates and the containing triangle are recorded; points follow FK in other poses."
@@ -276,7 +288,7 @@ def run(args):
             with args.output.open("x", encoding="utf-8") as stream:
                 stream.write(json.dumps(proposed, indent=2, allow_nan=False) + "\n")
             print("\nProposal saved:", args.output, flush=True)
-            print("Live grasp_template.json, width_lookup.json and collision caches were not changed.", flush=True)
+            print("The live template, its width lookup and its collision cache were not changed.", flush=True)
 
 
 def main():

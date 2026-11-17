@@ -13,14 +13,61 @@ def resolve_path(value):
     return path.resolve() if path.is_absolute() else (ROOT / path).resolve()
 
 
+def grasp_template(config):
+    """Load the selected grasp type's template; the hardlink to geometry config."""
+    import sys
+
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from generate_mesh_and_pointcloud.rh56f1_urdf.core.paths import check_grasp_type, template_path
+    from generate_mesh_and_pointcloud.rh56f1_urdf.core.templates import load_template
+
+    return load_template(template_path(check_grasp_type(config.get('grasp_type', 'thumb_index'))))
+
+
+def apply_grasp_type(config):
+    """Copy the template's hand poses and this type's overrides into config['hand'].
+
+    The planner, the collision-cache keys and the executed close pose therefore
+    all come from one file. only close_controls may be overridden: observe and
+    pregrasp poses are exactly the cache keys the planner samples, so changing
+    them without rebuilding the cache would fail at motion time.
+    """
+    template = grasp_template(config)
+    hand = config['hand']
+    overrides = (hand.get('grasp_type_overrides') or {}).get(template['grasp_type'], {})
+    unknown = sorted(set(overrides) - {'close_controls'})
+    if unknown:
+        raise ValueError(
+            'hand.grasp_type_overrides.%s may only set close_controls; %s would change '
+            'collision-cache keys (rebuild the template and cache instead)'
+            % (template['grasp_type'], ', '.join(unknown)))
+    hand['grasp_type'] = template['grasp_type']
+    hand['observe_controls'] = list(template['poses']['observe']['controls'])
+    hand['pregrasp_controls'] = list(template['poses']['pregrasp']['controls'])
+    hand['close_controls'] = list(template['poses']['close']['controls'])
+    hand['transition_step_units'] = int(template['transition_step_units'])
+    if 'close_controls' in overrides:
+        hand['close_controls'] = list(overrides['close_controls'])
+    config['grasp_template'] = template
+    return config
+
+
 def load_config(path=DEFAULT_CONFIG):
-    config = json.loads(Path(path).read_text(encoding="utf-8"))
-    if config.get("schema_version") != 1:
+    return load_config_from(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+def load_config_from(config):
+    """Validate an already-loaded mapping; the collection script mutates it first."""
+    if config.get("schema_version") != 2:
         raise ValueError("Unsupported collection config")
     crop = config['camera'].get('crop_top_fraction', 1/3)
     if not math.isfinite(crop) or not 0 <= crop < 1:
         raise ValueError('camera.crop_top_fraction must be in [0, 1)')
     a,c,h = config['arm'],config['collision'],config['hand']
+    # Hand poses live in the grasp-type template, so a retargeted hand cannot
+    # describe one pose to the planner and another to the geometry cache.
+    apply_grasp_type(config)
     if type(c['max_hit_voxels']) is not int or c['max_hit_voxels'] < 0:
         raise ValueError('collision.max_hit_voxels must be a nonnegative integer')
     backoffs = c.get('depth_backoffs_mm', [0])

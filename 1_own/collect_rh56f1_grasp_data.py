@@ -16,7 +16,11 @@ python3 D435/camera_stream.py
 ip -details link show can0
 sudo ip link set can0 up type can bitrate 1000000
 cd /home/jonas/Project/AnyDexGrasp/1_own
-/home/jonas/miniconda3/envs/anydex/bin/python collect_rh56f1_grasp_data.py --once
+/home/jonas/miniconda3/envs/anydex/bin/python collect_rh56f1_grasp_data.py --once --grasp-type tripod
+
+--grasp-type thumb_index
+--grasp-type tripod
+--grasp-type envelope
 """
 import argparse
 from collections import Counter
@@ -32,7 +36,7 @@ OWN = Path(__file__).resolve().parent
 ROOT = OWN.parent
 sys.path[:0] = [str(ROOT), str(OWN), str(OWN / 'script')]
 
-from nero.config import DEFAULT_CONFIG, load_config, resolve_path
+from nero.config import DEFAULT_CONFIG, load_config_from, resolve_path
 from nero.kinematics import ik
 from nero.nero_worker import Arm, Hand, NoSolution
 from nero.rpc import socket_call
@@ -42,6 +46,7 @@ from nero.transforms import (load_handeye, matrix_pose, mount_from_model,
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.collision_cache import CollisionCache
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.convert_candidate import RH56F1Converter
 from generate_mesh_and_pointcloud.rh56f1_urdf.core.filter_collisions import RH56F1CollisionFilter
+from generate_mesh_and_pointcloud.rh56f1_urdf.core.paths import cache_path, table_path
 
 
 def write_json(path, value):
@@ -226,6 +231,7 @@ def infer_grasps(config, capture, inference, state, handeye, table_filter):
         max_points=i['max_points'], num_seed=i['num_seed'], top_k=i['top_k'],
         min_score=0, min_approach_z=i.get('min_approach_z'),
         opening_margin_mm=config['collision']['opening_margin_mm'],
+        grasp_type=config['hand']['grasp_type'],
         seed=0, preview=False, preview_count=5, table_filter=table_filter))
     return np.load(inference / 'grasps.npy', allow_pickle=False)
 
@@ -364,16 +370,22 @@ def main():
     parser.add_argument('--once', action='store_true', help='Single trial, then hold the observation pose')
     parser.add_argument('--no-preview', action='store_true', help='Skip the Open3D window')
     parser.add_argument('--output-root', type=Path)
+    parser.add_argument('--grasp-type', choices=['thumb_index', 'tripod', 'envelope'],
+                        help='Override config grasp_type for this session')
     args = parser.parse_args()
 
     config_path = args.config.resolve()
-    config = load_config(config_path)
+    config = json.loads(config_path.read_text(encoding='utf-8'))
+    if args.grasp_type:
+        config['grasp_type'] = args.grasp_type
+    config = load_config_from(config)
     config['path'] = str(config_path)
     handeye = load_handeye(resolve_path(config['calibration_file']))
     mount = mount_from_model(resolve_path(config['assembly_model']), config['mount'])
     c = config['collision']
-    converter = RH56F1Converter()
-    cache = CollisionCache()
+    grasp_type = config['hand']['grasp_type']
+    converter = RH56F1Converter(grasp_type=grasp_type)
+    cache = CollisionCache(cache_path(grasp_type), table_path(grasp_type))
     detector = RH56F1CollisionFilter(cache, c['approach_mm'] / 1000,
                                      c['path_step_mm'] / 1000, c['max_hit_voxels'])
 

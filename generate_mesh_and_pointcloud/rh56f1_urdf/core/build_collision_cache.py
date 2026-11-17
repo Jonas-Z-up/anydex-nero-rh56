@@ -1,4 +1,9 @@
-"""Generate only the full-hand collision samples needed by selected candidates."""
+"""Generate only the full-hand collision samples needed by selected candidates.
+
+Each grasp type owns its own cache directory, and the template actually used is
+part of the cache fingerprint, so editing a template invalidates its own cache
+and nothing else.
+"""
 
 import argparse
 import json
@@ -10,14 +15,17 @@ import numpy as np
 from .collision_cache import control_key, file_digest, fingerprint
 from .convert_candidate import RH56F1Converter
 from .generate_geometry import DEFAULT_MODEL, HandGeometry, surface_samples, voxel_centres, write_ply
-from .paths import HERE, CONFIG, DEFAULT_CACHE, DEFAULT_TABLE
+from .templates import load_template, transition_path
+from .paths import (HERE, CONFIG, DEFAULT_CACHE, DEFAULT_TABLE, GRASP_TYPES, check_grasp_type,
+                    cache_path, table_path, template_path)
 
 
-def geometry_sources(hand, table_path):
+def geometry_sources(hand, table_path, template_file):
     paths = {
         Path(table_path).resolve(), hand.mapper.urdf_path.resolve(),
-        CONFIG / "control_mapping.json", CONFIG / "grasp_template.json",
+        CONFIG / "control_mapping.json", Path(template_file).resolve(),
         HERE / "core/rh56f1_kinematics.py", HERE / "core/generate_geometry.py",
+        HERE / "core/templates.py",
         HERE / "core/build_collision_cache.py", HERE / "core/paths.py",
     }
     # The imported MJCF and the raw STL vertices are both used by HandGeometry.
@@ -26,27 +34,53 @@ def geometry_sources(hand, table_path):
     return [{"path": str(path.resolve()), "sha256": file_digest(path)} for path in sorted(paths)]
 
 
-def prepare_cache(keys, directory=DEFAULT_CACHE, table_path=DEFAULT_TABLE, extra_controls=()):
+def control_keys(controls_list):
+    return [control_key(list(controls)) for controls in controls_list]
+
+
+def required_controls(template):
+    """Every pose the runtime may ask for: transition samples and the close pose.
+
+    plan.check_plan samples the observe->pregrasp transition and checks the closed
+    pose too, and the cache lookup is exact, so each distinct sample needs an entry.
+    """
+    poses = list(transition_path(template))
+    poses.append(list(template["poses"]["close"]["controls"]))
+    unique = []
+    for controls in poses:
+        if controls not in unique:
+            unique.append(controls)
+    return unique
+
+
+def prepare_cache(keys, directory=DEFAULT_CACHE, table_path=DEFAULT_TABLE, extra_controls=(),
+                  template_path=None):
     converter = RH56F1Converter(table_path)
     entries = {entry["key"]: entry for entry in converter.entries}
     extra_keys = []
-    for controls in extra_controls:
-        key = control_key(controls)
-        entries[key] = dict(key=key,controls=controls)
+    if template_path is None:
+        template_file = CONFIG / ("grasp_template_%s.json" % converter.table["grasp_type"])
+    else:
+        template_file = Path(template_path)
+    template = load_template(template_file)
+    for controls in list(extra_controls) + required_controls(template):
+        key = control_key(list(controls))
+        entries[key] = dict(key=key, controls=list(controls))
         extra_keys.append(key)
     keys = sorted(set(keys)|set(extra_keys))
     if not keys or any(key not in entries for key in keys):
         raise ValueError("Specify at least one valid lookup key")
     directory = Path(directory)
-    hand = HandGeometry()
+    hand = HandGeometry(template_path=template_file)
     config = hand.template
-    sources = geometry_sources(hand, table_path)
+    sources = geometry_sources(hand, table_path, template_file)
     signature = fingerprint(sources)
     version_dir = directory / signature[:16]
     version_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = directory / "manifest.json"
     manifest = {
-        "schema_version": 1, "fingerprint": signature, "sources": sources,
+        "schema_version": 2, "fingerprint": signature, "sources": sources,
+        "grasp_type": config["grasp_type"], "template": str(template_file.resolve()),
         "width_lookup_sha256": file_digest(table_path),
         "geometry_frame": config["hand_frame"], "length_unit": "metre",
         "voxel_size_m": config["collision_voxel_size_m"],
@@ -93,17 +127,25 @@ def prepare_cache(keys, directory=DEFAULT_CACHE, table_path=DEFAULT_TABLE, extra
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--grasp-type", default="thumb_index", choices=list(GRASP_TYPES))
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--width-mm", nargs="+", type=float)
     source.add_argument("--input-grasps", type=Path, help="Nx17 GraspNet candidates, metres")
-    source.add_argument("--index-controls", nargs="+", type=int, help="Specific table controls, 1300..1740")
+    source.add_argument("--index-controls", nargs="+", type=int, help="Specific sweep controls, 1300..1740")
+    source.add_argument("--all-entries", action="store_true", help="Cache every width-table entry plus the transition poses")
     parser.add_argument("--opening-margin-mm", type=float, default=0)
-    parser.add_argument("--table", type=Path, default=DEFAULT_TABLE)
-    parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
-    parser.add_argument('--controls-json',type=Path,help='Additional full six-channel poses (JSON list); not width-table entries')
+    parser.add_argument("--table", type=Path)
+    parser.add_argument("--cache", type=Path)
+    parser.add_argument('--controls-json', type=Path, help='Additional full six-channel poses (JSON list); not width-table entries')
     args = parser.parse_args()
     try:
-        converter = RH56F1Converter(args.table)
+        grasp_type = check_grasp_type(args.grasp_type)
+        table = args.table or table_path(grasp_type)
+        cache = args.cache or cache_path(grasp_type)
+        template_file = template_path(grasp_type)
+        converter = RH56F1Converter(table)
+        if converter.table["grasp_type"] != grasp_type:
+            raise ValueError("Table %s belongs to %s, not %s" % (table, converter.table["grasp_type"], grasp_type))
         margin = args.opening_margin_mm / 1000
         if not np.isfinite(margin) or margin < 0:
             raise ValueError("Opening margin must be finite and nonnegative")
@@ -114,7 +156,13 @@ def main():
             if not keys:
                 raise ValueError("No convertible candidates; no cache files generated")
         elif args.index_controls is not None:
-            keys = ["index_%d" % value for value in args.index_controls]
+            entries = {entry["sweep_control"]: entry for entry in converter.entries}
+            missing = sorted(set(args.index_controls) - set(entries))
+            if missing:
+                raise ValueError("Sweep controls with no lookup entry: %s" % missing)
+            keys = [entries[value]["key"] for value in args.index_controls]
+        elif args.all_entries:
+            keys = [entry["key"] for entry in converter.entries]
         elif args.width_mm is not None:
             keys = [converter.convert(value / 1000, [0, 0, 0], np.eye(3), opening_margin_m=margin)["lookup_key"]
                     for value in args.width_mm]
@@ -122,8 +170,8 @@ def main():
             keys = []
         controls = json.loads(args.controls_json.read_text(encoding='utf-8')) if args.controls_json else []
         if not keys and not controls:
-            raise ValueError('Specify width-table candidates or --controls-json')
-        prepare_cache(keys, args.cache, args.table,extra_controls=controls)
+            raise ValueError('Specify width-table candidates, --all-entries or --controls-json')
+        prepare_cache(keys, cache, table, extra_controls=controls, template_path=template_file)
     except (ValueError, OSError, KeyError) as exc:
         parser.error(str(exc))
 

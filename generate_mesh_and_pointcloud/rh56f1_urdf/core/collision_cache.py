@@ -38,6 +38,10 @@ class CollisionCache:
         self.manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if file_digest(table_path) != self.manifest["width_lookup_sha256"]:
             raise ValueError("Width table changed; rebuild the collision cache")
+        table_type = json.loads(Path(table_path).read_text(encoding="utf-8")).get("grasp_type")
+        if self.manifest.get("grasp_type") != table_type:
+            raise ValueError("Collision cache belongs to %s but the table is %s" % (
+                self.manifest.get("grasp_type"), table_type))
         for source in self.manifest["sources"]:
             path = Path(source["path"])
             if not path.is_file() or file_digest(path) != source["sha256"]:
