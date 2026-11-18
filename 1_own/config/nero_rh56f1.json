@@ -124,7 +124,7 @@
     "close_hold_s": 1.0,
     "grasp_type_overrides": {
       "thumb_index": {},
-      "tripod": {},
+      "tripod": {"close_controls": [1740, 1740, 900, 900, 1100, 750]},
       "envelope": {}
     }
   },
@@ -157,5 +157,5 @@
     "min_joint_margin_deg": 12
   },
   "output_root": "1_own/data/rh56f1_trials",
-  "grasp_type": "thumb_index"
+  "grasp_type": "tripod"
 }
