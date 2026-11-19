@@ -123,9 +123,9 @@
     "move_timeout_s": 8,
     "close_hold_s": 1.0,
     "grasp_type_overrides": {
-      "thumb_index": {},
+      "thumb_index": {"close_controls": [1740, 1740, 1740, 900, 1100, 900]},
       "tripod": {"close_controls": [1740, 1740, 900, 900, 1100, 750]},
-      "envelope": {}
+      "envelope": {"close_controls": [900, 900, 900, 900, 1100, 600]}
     }
   },
   "inference": {

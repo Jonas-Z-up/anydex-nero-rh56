@@ -1,0 +1,240 @@
+{
+  "method": "Single-run offline CPU replay of existing scene/candidates using current config/calibration/assembly. No robot or camera connection, no GPU forward pass. Timings are observations, not production latency guarantees.",
+  "environment": {
+    "python": "3.8.20",
+    "numpy": "1.24.4",
+    "torch": "1.13.1+cu117",
+    "cuda_available": false
+  },
+  "screening_replays": [
+    {
+      "trial": "20261118_111242_754975",
+      "suffix": "_3",
+      "scene_points": 190335,
+      "candidates": 78,
+      "cache_init_s": 0.01635618700129271,
+      "screening_s": 5.6917901180004264,
+      "stats_inclusive": {
+        "plan_poses": {
+          "calls": 28,
+          "seconds": 4.83444298798895,
+          "failures": 15
+        },
+        "ik": {
+          "calls": 321,
+          "seconds": 5.074846357023489,
+          "failures": 15
+        },
+        "joint_margin": {
+          "calls": 13,
+          "seconds": 0.2482651620011893,
+          "failures": 0
+        },
+        "collision": {
+          "calls": 1,
+          "seconds": 0.5854904570005601,
+          "failures": 0
+        },
+        "approach_continuous": {
+          "calls": 1,
+          "seconds": 0.017802623000534368,
+          "failures": 0
+        }
+      },
+      "ik_success_s": 0.46832675402401946,
+      "ik_failed_s": 4.6065196029994695,
+      "checked": 28,
+      "reasons": {
+        "joint_margin": 12,
+        "接近位姿超出关节限位": 15,
+        "accepted": 1
+      },
+      "selected_input_index": 9,
+      "selected_depth_backoff_mm": 0,
+      "same_decisions_as_saved": true
+    },
+    {
+      "trial": "20261118_110332_222417",
+      "suffix": "",
+      "scene_points": 197400,
+      "candidates": 44,
+      "cache_init_s": 0.016206432999751996,
+      "screening_s": 36.43109496499892,
+      "stats_inclusive": {
+        "plan_poses": {
+          "calls": 132,
+          "seconds": 25.848806934021923,
+          "failures": 60
+        },
+        "ik": {
+          "calls": 1644,
+          "seconds": 27.24274304797291,
+          "failures": 60
+        },
+        "joint_margin": {
+          "calls": 72,
+          "seconds": 1.5217932979958277,
+          "failures": 0
+        },
+        "collision": {
+          "calls": 12,
+          "seconds": 9.048984020000717,
+          "failures": 0
+        }
+      },
+      "ik_success_s": 2.886882742976013,
+      "ik_failed_s": 24.355860304996895,
+      "checked": 132,
+      "reasons": {
+        "接近位姿超出关节限位": 60,
+        "joint_margin": 60,
+        "手部接近路径/最终位姿与场景碰撞": 12
+      },
+      "selected_input_index": null,
+      "selected_depth_backoff_mm": null,
+      "same_decisions_as_saved": true
+    }
+  ],
+  "collision_membership_experiment": {
+    "cases": 13,
+    "original_s": 9.119763052001872,
+    "sorted_search_s": 3.65967342699696,
+    "all_reports_identical": true,
+    "results": [
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 22,
+        "backoff_mm": 0,
+        "original_s": 0.6193007889996807,
+        "sorted_search_s": 0.18524803099899145,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 22,
+        "backoff_mm": 10,
+        "original_s": 0.5911433439996472,
+        "sorted_search_s": 0.15937355299865885,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 22,
+        "backoff_mm": 20,
+        "original_s": 0.5571654600007605,
+        "sorted_search_s": 0.13198041199939325,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 33,
+        "backoff_mm": 0,
+        "original_s": 0.6203142550002667,
+        "sorted_search_s": 0.20316130300125224,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 33,
+        "backoff_mm": 10,
+        "original_s": 0.5858667980010068,
+        "sorted_search_s": 0.1688992760009569,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 33,
+        "backoff_mm": 20,
+        "original_s": 0.5668531720002647,
+        "sorted_search_s": 0.13807388500026718,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 40,
+        "backoff_mm": 0,
+        "original_s": 1.1000826870003948,
+        "sorted_search_s": 0.7143060429989418,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 40,
+        "backoff_mm": 10,
+        "original_s": 1.0748266430000513,
+        "sorted_search_s": 0.7040497379985027,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 40,
+        "backoff_mm": 20,
+        "original_s": 1.0650430059995415,
+        "sorted_search_s": 0.6617537310012267,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 43,
+        "backoff_mm": 0,
+        "original_s": 0.6386816590002127,
+        "sorted_search_s": 0.20537715399950685,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 43,
+        "backoff_mm": 10,
+        "original_s": 0.5987416349998966,
+        "sorted_search_s": 0.16172320599980594,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_110332_222417",
+        "suffix": "",
+        "input_index": 43,
+        "backoff_mm": 20,
+        "original_s": 0.5632629480005562,
+        "sorted_search_s": 0.12657650599976478,
+        "identical_reports": true
+      },
+      {
+        "trial": "20261118_111242_754975",
+        "suffix": "_3",
+        "input_index": 9,
+        "backoff_mm": 0,
+        "original_s": 0.5384806559995923,
+        "sorted_search_s": 0.09915058899969154,
+        "identical_reports": true
+      }
+    ]
+  },
+  "io_microbenchmark": {
+    "checkpoint_bytes": 307636549,
+    "checkpoint_keys": [
+      "epoch",
+      "optimizer_state_dict",
+      "loss",
+      "model_state_dict"
+    ],
+    "cpu_deserialize_s": 0.12619517900020583,
+    "checkpoint_sha256_s": 0.1507849219997297,
+    "features_compress_s": 0.12585002899868414,
+    "features_uncompressed_s": 0.007963935000589117,
+    "compressed_bytes": 3897651,
+    "uncompressed_bytes": 4522866,
+    "cuda_available": false,
+    "torch_version": "1.13.1+cu117"
+  }
+}

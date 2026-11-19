@@ -1,0 +1,80 @@
+[
+  {
+    "trial": "20261118_110332_222417",
+    "suffix": "_2",
+    "selected_rank": 34,
+    "selected_native_pixel": [
+      614.9999911668185,
+      264.9999999265757
+    ],
+    "selected_final_center_pixel": [
+      609.0495630853611,
+      264.8537937538296
+    ],
+    "visual_reference_box": [
+      145,
+      220,
+      295,
+      405
+    ],
+    "candidates_with_native_seed_in_visual_box": 38,
+    "screening_reasons_in_visual_box": {
+      "接近位姿超出关节限位": 60,
+      "joint margin": 26,
+      "手部接近路径/最终位姿与场景碰撞": 1
+    },
+    "selected_hand_lowest_sample_height_mm": -3.1791697984413503
+  },
+  {
+    "trial": "20261118_111242_754975",
+    "suffix": "_2",
+    "selected_rank": 28,
+    "selected_native_pixel": [
+      638.9999954620098,
+      300.0000006671852
+    ],
+    "selected_final_center_pixel": [
+      634.4758661022613,
+      300.2640230594068
+    ],
+    "visual_reference_box": [
+      215,
+      210,
+      360,
+      465
+    ],
+    "candidates_with_native_seed_in_visual_box": 42,
+    "screening_reasons_in_visual_box": {
+      "手部接近路径/最终位姿与场景碰撞": 7,
+      "接近位姿超出关节限位": 44,
+      "joint margin": 18
+    },
+    "selected_hand_lowest_sample_height_mm": 2.58854180235088
+  },
+  {
+    "trial": "20261118_111538_356258",
+    "suffix": "_2",
+    "selected_rank": 7,
+    "selected_native_pixel": [
+      206.00000162023355,
+      269.9999996914218
+    ],
+    "selected_final_center_pixel": [
+      227.32052910324796,
+      252.45882629607354
+    ],
+    "visual_reference_box": [
+      195,
+      180,
+      355,
+      405
+    ],
+    "candidates_with_native_seed_in_visual_box": 30,
+    "screening_reasons_in_visual_box": {
+      "接近位姿超出关节限位": 18,
+      "手部接近路径/最终位姿与场景碰撞": 1,
+      "accepted": 1
+    },
+    "selected_hand_lowest_sample_height_mm": 113.2167872281426
+  }
+]
