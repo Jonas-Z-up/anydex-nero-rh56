@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import time
 
 import numpy as np
 
@@ -206,6 +207,15 @@ def preview(scene, colors, raw, count):
     o3d.visualization.draw_geometries(geometries, window_name="D435 / raw two-finger candidates / camera frame")
 
 
+def file_sha256(path):
+    """Streaming SHA256 digest; call once per session and pass into infer()."""
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
 def load_model(checkpoint, num_seed=2048):
     """Load once for the collection loop; the standalone CLI still calls infer()."""
     import torch
@@ -218,10 +228,10 @@ def load_model(checkpoint, num_seed=2048):
     return model.to("cuda:0").eval()
 
 
-def infer(args, model=None):
+def infer(args, model=None, *, scene=None, colors=None, camera=None,
+          converter=None, checkpoint_sha256=None, return_result=False):
     import torch
     import MinkowskiEngine as ME
-    from models.minkowski_graspnet_single_point import MinkowskiGraspNet
     from generate_mesh_and_pointcloud.rh56f1_urdf.core.convert_candidate import RH56F1Converter
     from generate_mesh_and_pointcloud.rh56f1_urdf.core.paths import GRASP_TYPES, table_path as lookup_path
 
@@ -229,12 +239,16 @@ def infer(args, model=None):
         raise ValueError("Output already exists; choose a new --output directory: %s" % args.output)
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA unavailable; run in the anydex environment in your GPU-enabled terminal")
-    scene = np.load(args.capture / "scene.npy", allow_pickle=False)
-    camera = json.loads((args.capture / "camera.json").read_text(encoding="utf-8"))
+    t_start = time.perf_counter()
+    if scene is None:
+        scene = np.load(args.capture / "scene.npy", allow_pickle=False)
+    if camera is None:
+        camera = json.loads((args.capture / "camera.json").read_text(encoding="utf-8"))
     if camera.get("units") != "metres" or camera.get("coordinate_frame") != "aligned_color_optical":
         raise ValueError("Expected capture_scene.py data in the aligned camera optical frame, metres")
-    colors_path = args.capture / "colors.npy"
-    colors = np.load(colors_path, allow_pickle=False) if colors_path.exists() else None
+    if colors is None and args.preview:
+        colors_path = args.capture / "colors.npy"
+        colors = np.load(colors_path, allow_pickle=False) if colors_path.exists() else None
     if colors is not None and (colors.shape != scene.shape or not np.isfinite(colors).all()):
         raise ValueError("colors.npy must match scene.npy and be finite")
     points = inference_points(scene, args.z_min, args.z_max, args.roi)
@@ -252,13 +266,24 @@ def infer(args, model=None):
     print("Scene points: %d; inference voxels: %d; used: %d" % (len(scene), voxel_count, len(points)), flush=True)
     torch.manual_seed(args.seed)
     torch.cuda.manual_seed_all(args.seed)
+    t_model_start = time.perf_counter()
+    reused_model = model is not None
     if model is None:
         model = load_model(args.checkpoint, args.num_seed)
+    model_load_s = time.perf_counter() - t_model_start
     coordinates, features = ME.utils.sparse_collate([coords], [torch.from_numpy(points)])
     sparse = ME.SparseTensor(features, coordinates, device=torch.device("cuda:0"))
-    print("Weights loaded (5 depths); running GPU inference...", flush=True)
+    preprocess_s = time.perf_counter() - t_start - model_load_s
+    print("Running GPU inference (%s)..." % ("reused model" if reused_model else "loaded weights"), flush=True)
+    torch.cuda.synchronize()
+    t_forward_start = time.perf_counter()
     with torch.no_grad():
-        raw, cgr = decode_predictions(model({"sinput": sparse, "point_clouds": [sparse.F]}), return_features=True)
+        end_points = model({"sinput": sparse, "point_clouds": [sparse.F]})
+    torch.cuda.synchronize()
+    forward_s = time.perf_counter() - t_forward_start
+    t_decode_start = time.perf_counter()
+    with torch.no_grad():
+        raw, cgr = decode_predictions(end_points, return_features=True)
     raw_count = len(raw)
     mask = np.isfinite(raw).all(axis=1) & (raw[:, 0] >= args.min_score) & (raw[:, 1] > 0.01) & (raw[:, 1] < 0.1)
     if args.min_approach_z is not None:
@@ -273,7 +298,10 @@ def infer(args, model=None):
     grasp_type = getattr(args, "grasp_type", "thumb_index")
     if grasp_type not in GRASP_TYPES:
         raise ValueError("Unknown grasp type: %s" % grasp_type)
-    converter = RH56F1Converter(grasp_type=grasp_type)
+    if converter is None:
+        converter = RH56F1Converter(grasp_type=grasp_type)
+    elif converter.grasp_type != grasp_type:
+        raise ValueError("Converter grasp_type %s does not match requested %s" % (converter.grasp_type, grasp_type))
     raw, width_rejected = compatible_widths(raw, float(converter.widths[-1]), args.opening_margin_mm / 1000)
     width_keep = np.ones(len(seed_rows), dtype=bool)
     for rejection in width_rejected:
@@ -288,13 +316,19 @@ def infer(args, model=None):
     converted = converter.from_numpy(adapted, opening_margin_m=args.opening_margin_mm / 1000)
     for candidate in converted["converted"] + converted["rejected"]:
         candidate["source_seed_row"] = int(seed_rows[candidate["input_index"]])
-    digest = hashlib.sha256()
-    with args.checkpoint.open("rb") as stream:
-        for block in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(block)
+    decode_filter_s = time.perf_counter() - t_decode_start
+    t_export_start = time.perf_counter()
+    if checkpoint_sha256 is None:
+        checkpoint_sha256 = file_sha256(args.checkpoint)
+    timings = {
+        "preprocess_s": round(preprocess_s, 4),
+        "model_load_s": round(model_load_s, 4),
+        "forward_s": round(forward_s, 4),
+        "decode_filter_s": round(decode_filter_s, 4),
+    }
     metadata = {
         "capture": str(args.capture.resolve()), "checkpoint": str(args.checkpoint.resolve()),
-        "checkpoint_sha256": digest.hexdigest(), "coordinate_frame": camera["coordinate_frame"],
+        "checkpoint_sha256": checkpoint_sha256, "coordinate_frame": camera["coordinate_frame"],
         "units": "metres", "network": {"num_depth": 5, "num_angle": 48, "half_views": False, "num_seed": args.num_seed},
         "inference": {"z_min_m": args.z_min, "z_max_m": args.z_max, "roi_xy_m": args.roi,
                       "voxel_size_m": args.voxel_size, "max_points": args.max_points,
@@ -325,26 +359,34 @@ def infer(args, model=None):
         },
         "depth_offset_consumed": True, "additional_approach_offset_m": 0,
         "collision_scene": str((args.capture / "scene.npy").resolve()),
+        "timings_s": timings,
         "scope": "Offline candidates only. No arm/hand commands, no learned RH56F1 decision model.",
     }
     args.output.mkdir(parents=True, exist_ok=False)
     np.save(args.output / "raw_grasps.npy", raw)
     np.save(args.output / "grasps.npy", adapted)
-    np.savez_compressed(args.output / "cgr_features.npz", **feature_export)
-    (args.output / "inference.json").write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    np.savez(args.output / "cgr_features.npz", **feature_export)
     (args.output / "rh56f1_candidates.json").write_text(json.dumps(converted, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    timings["export_io_s"] = round(time.perf_counter() - t_export_start, 4)
+    timings["total_s"] = round(time.perf_counter() - t_start, 4)
+    (args.output / "inference.json").write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     print("Exported: %d; RH56F1 convertible: %d; conversion rejected: %d" % (
-        len(raw), len(converted["converted"]), len(converted["rejected"])))
-    print("Width rejected before NMS/top-k:", len(width_rejected))
+        len(raw), len(converted["converted"]), len(converted["rejected"])), flush=True)
+    print("Inference timing: total=%.3fs (preprocess=%.3fs, model_load=%.3fs, forward=%.3fs, decode=%.3fs, export=%.3fs)" % (
+        timings["total_s"], timings["preprocess_s"], timings["model_load_s"],
+        timings["forward_s"], timings["decode_filter_s"], timings["export_io_s"]), flush=True)
+    print("Width rejected before NMS/top-k:", len(width_rejected), flush=True)
     if table_filter['enabled']:
-        print("Table seeds rejected before NMS/top-k:", table_filter['rejected_count'])
-    print("Results:", args.output.resolve())
+        print("Table seeds rejected before NMS/top-k:", table_filter['rejected_count'], flush=True)
+    print("Results:", args.output.resolve(), flush=True)
     if not len(raw):
         print("No compatible candidates. Inspect the scene, inference range and width_rejected_before_nms in inference.json; do not generate collision caches yet.")
     elif not converted["converted"]:
         print("No RH56F1-compatible widths. Inspect rh56f1_candidates.json before generating caches.")
     if args.preview:
         preview(scene, colors, raw, args.preview_count)
+    if return_result:
+        return dict(grasps=adapted, converted=converted, timings_s=timings)
 
 
 def main():

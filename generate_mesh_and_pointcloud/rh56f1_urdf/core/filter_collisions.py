@@ -20,6 +20,17 @@ def row_keys(cells):
     return cells.view(np.dtype([("x", "<i8"), ("y", "<i8"), ("z", "<i8")])).reshape(-1)
 
 
+def membership_sorted(query, occupied):
+    """Sorted-array membership check equivalent to np.isin(query, occupied)."""
+    if not len(query) or not len(occupied):
+        return np.zeros(len(query), dtype=bool)
+    positions = np.searchsorted(occupied, query)
+    inside = positions < len(occupied)
+    matched = np.zeros(len(query), dtype=bool)
+    matched[inside] = occupied[positions[inside]] == query[inside]
+    return matched
+
+
 def valid_points(points):
     points = np.asarray(points, dtype=float)
     if points.ndim != 2 or points.shape[1] != 3 or not len(points):
@@ -54,7 +65,20 @@ class RH56F1CollisionFilter:
             self.prepared[key] = (geometry, np.sort(row_keys(cells)), cells.min(0), cells.max(0), size)
         return self.prepared[key]
 
-    def check(self, scene_points, candidate):
+    def _count_hits(self, final_local, backoff, local_direction, occupied, low, high, size):
+        if not len(final_local):
+            return 0
+        local = final_local + backoff * local_direction
+        cells = np.floor(local / size).astype(np.int64)
+        cells = cells[np.all((cells >= low) & (cells <= high), axis=1)]
+        if not len(cells):
+            return 0
+        # Count distinct occupied hand cells hit by scene data, not raw
+        # points: duplicating depth points must not change the decision.
+        query = np.unique(row_keys(cells))
+        return int(membership_sorted(query, occupied).sum())
+
+    def check(self, scene_points, candidate, *, full_report=True):
         scene_points = valid_points(scene_points)
         key = candidate["lookup_key"]
         geometry, occupied, low, high, size = self.geometry(key)
@@ -78,15 +102,60 @@ class RH56F1CollisionFilter:
         lower = low * size - np.maximum(sweep, 0)
         upper = (high + 1) * size - np.minimum(sweep, 0)
         final_local = final_local[np.all((final_local >= lower) & (final_local <= upper), axis=1)]
-        counts = []
-        for backoff in self.backoffs:
-            local = final_local + backoff * local_direction
-            cells = np.floor(local / size).astype(np.int64)
-            cells = cells[np.all((cells >= low) & (cells <= high), axis=1)]
-            # Count distinct occupied hand cells hit by scene data, not raw
-            # points: duplicating depth points must not change the decision.
-            query = np.unique(row_keys(cells))
-            counts.append(int(np.isin(query, occupied, assume_unique=True).sum()))
+        if not full_report:
+            # Screening mode: check the final pose first (highest rejection
+            # rate), then the approach start, then interior samples, stopping
+            # on the first pose exceeding allowed hit voxels.
+            if not len(final_local):
+                return {
+                    "collision": False, "final_collision": False,
+                    "path_only_collision": False,
+                    "max_hit_voxels": 0, "final_hit_voxels": 0,
+                    "first_collision_backoff_m": None,
+                    "checked_poses": len(self.backoffs),
+                    "early_stopped": False, "voxel_size_m": size,
+                    "allowed_hit_voxels": self.max_hit_voxels,
+                }
+            if len(self.backoffs) > 1:
+                order = [len(self.backoffs) - 1, 0] + list(range(1, len(self.backoffs) - 1))
+            else:
+                order = [0]
+            max_hits = 0
+            final_hits = 0
+            checked = 0
+            for idx in order:
+                backoff = float(self.backoffs[idx])
+                count = self._count_hits(final_local, backoff, local_direction, occupied, low, high, size)
+                checked += 1
+                if idx == len(self.backoffs) - 1:
+                    final_hits = count
+                if count > max_hits:
+                    max_hits = count
+                if count > self.max_hit_voxels:
+                    final_hit = bool(final_hits > self.max_hit_voxels)
+                    return {
+                        "collision": True, "final_collision": final_hit,
+                        "path_only_collision": bool(not final_hit),
+                        "max_hit_voxels": max_hits, "final_hit_voxels": final_hits,
+                        "first_collision_backoff_m": backoff,
+                        "checked_poses": checked,
+                        "early_stopped": checked < len(self.backoffs),
+                        "voxel_size_m": size,
+                        "allowed_hit_voxels": self.max_hit_voxels,
+                    }
+            return {
+                "collision": False, "final_collision": False,
+                "path_only_collision": False,
+                "max_hit_voxels": max_hits, "final_hit_voxels": final_hits,
+                "first_collision_backoff_m": None,
+                "checked_poses": checked,
+                "early_stopped": False, "voxel_size_m": size,
+                "allowed_hit_voxels": self.max_hit_voxels,
+            }
+        counts = [
+            self._count_hits(final_local, backoff, local_direction, occupied, low, high, size)
+            for backoff in self.backoffs
+        ]
         hits = np.array(counts) > self.max_hit_voxels
         first = np.flatnonzero(hits)
         return {
@@ -108,7 +177,7 @@ class RH56F1CollisionFilter:
         cells = np.floor(((scene-hand[:3, 3]) @ hand[:3, :3] + backoff_m*direction)/size).astype(np.int64)
         rows = np.flatnonzero(np.all((cells >= low) & (cells <= high), axis=1))
         keys, first = np.unique(row_keys(cells[rows]), return_index=True)
-        rows = rows[first[np.isin(keys, occupied, assume_unique=True)]]
+        rows = rows[first[membership_sorted(keys, occupied)]]
         if len(rows) > limit:
             rows = rows[np.linspace(0, len(rows)-1, limit, dtype=int)]
         return scene[rows]

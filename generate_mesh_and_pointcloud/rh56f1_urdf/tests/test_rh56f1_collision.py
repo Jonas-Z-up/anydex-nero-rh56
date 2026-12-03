@@ -63,6 +63,28 @@ class RH56F1CollisionTests(unittest.TestCase):
         self.assertEqual(result["hit_voxels_per_pose"][-1], 0)
         self.assertGreater(max(result["hit_voxels_per_pose"]), 0)
 
+    def test_early_stop_matches_full_report_and_short_circuits(self):
+        detector = RH56F1CollisionFilter(CubeCache(), approach_distance_m=0.04, path_step_m=0.002)
+        cases = [
+            ([[0.005, 0.005, 0.005]], True, True, 1),          # final pose hits immediately
+            ([[-0.035, 0.005, 0.005]], True, False, 2),        # final clear, start hits
+            ([[-0.015, 0.005, 0.005]], True, False, None),     # interior pose hits early
+            ([[0.5, 0.5, 0.5]], False, False, len(detector.backoffs)),  # clear
+        ]
+        for scene, expect_collision, expect_final, expect_checked in cases:
+            full = detector.check(scene, candidate(), full_report=True)
+            fast = detector.check(scene, candidate(), full_report=False)
+            self.assertEqual(fast["collision"], full["collision"])
+            self.assertEqual(fast["collision"], expect_collision)
+            self.assertEqual(fast["final_collision"], expect_final)
+            if expect_checked is not None:
+                self.assertEqual(fast["checked_poses"], expect_checked)
+            if expect_collision:
+                self.assertLess(fast["checked_poses"], len(detector.backoffs))
+                self.assertTrue(fast["early_stopped"])
+            else:
+                self.assertFalse(fast["early_stopped"])
+
     def test_diagnostic_hits_are_observed_points_in_distinct_cells_at_the_reported_pose(self):
         rotation=np.array([[0,-1,0],[1,0,0],[0,0,1]])
         translation=np.array([.4,-.2,.3])
